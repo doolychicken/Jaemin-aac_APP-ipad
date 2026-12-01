@@ -174,8 +174,14 @@ def main():
             offline.add_init_script(MOCK_SPEECH)
             offline_page = offline.new_page()
             offline_page.goto(url)
-            offline_page.wait_for_function("navigator.serviceWorker.controller && typeof render === 'function'", timeout=60000)
-            offline_page.wait_for_function("document.getElementById('offlineStatusText').textContent.includes('준비 완료')", timeout=120000)
+            # The first controller change also reloads the page. Wait for the installed
+            # cache before checking the banner on a page already under its control.
+            offline_page.wait_for_function(
+                "async () => !!navigator.serviceWorker.controller && !!(await caches.match('./offline-ready.json'))",
+                timeout=60000,
+            )
+            offline_page.reload()
+            offline_page.wait_for_function("document.getElementById('offlineStatusText').textContent.includes('준비 완료')")
             offline.set_offline(True)
             offline_page.reload()
             offline_page.wait_for_function("typeof render === 'function' && document.querySelector('#buttonGrid button')")

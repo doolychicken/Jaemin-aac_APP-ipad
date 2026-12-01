@@ -6,6 +6,15 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const context = { self: {}, window: { addEventListener() {} }, console };
 vm.createContext(context);
 vm.runInContext(read('js/data/speech-manifest.js') + '\n' + read('js/core/offline-speech.js'), context);
+const swContext = {
+  self: { OFFLINE_SPEECH: context.self.OFFLINE_SPEECH, registration: { scope: 'https://example.test/app/' }, addEventListener() {} },
+  importScripts() {}, URL
+};
+const assets = vm.runInNewContext(read('sw.js') + '\nPRECACHE_ASSETS', swContext);
+if (process.argv.includes('--list-assets')) {
+  console.log(JSON.stringify(assets));
+  process.exit(0);
+}
 const data = vm.runInContext(read('js/data/study-data.js') + '\n' + read('js/data/app-data.js') + '\nDATA', context);
 const missing = [];
 let count = 0;
@@ -33,11 +42,6 @@ for (const text of ['오늘은 2026년 9월 29일 화요일입니다. 날씨는 
   '11. 장애인 콜택시 타요', 'ㄱㄴㄷ']) {
   if (!context.window.offlineSpeech.plan(text)) missing.push(['dynamic', text]);
 }
-const swContext = {
-  self: { OFFLINE_SPEECH: context.self.OFFLINE_SPEECH, registration: { scope: 'https://example.test/app/' }, addEventListener() {} },
-  importScripts() {}, URL
-};
-const assets = vm.runInNewContext(read('sw.js') + '\nPRECACHE_ASSETS', swContext);
 for (const asset of assets) if (!fs.existsSync(path.join(root, asset))) missing.push(['file', asset]);
 function assetsIn(object) {
   if (!object || typeof object !== 'object') return;

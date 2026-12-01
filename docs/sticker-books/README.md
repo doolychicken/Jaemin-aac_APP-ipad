@@ -9,7 +9,10 @@
 | --- | --- | --- |
 | `scripts/sticker_books/bathroom.py` | 화장실·생활 연습 | `images/bathroom_book/` |
 | `scripts/sticker_books/home.py` | 주방·거실·침실 | `images/home_books/` |
-| `scripts/sticker_books/storage.py` | 냉장고·옷장·이불장·옷 입히기 | `images/storage_dress/` |
+| `scripts/sticker_books/storage.py` | 냉장고·화장대·이불장·옷 입히기와 침실 메뉴 연결 | `images/storage_dress/` |
+| `scripts/sticker_books/wardrobes.py` | 어린이·아빠·엄마 옷장별 사진과 배치 | `images/storage_dress/` |
+| `scripts/sticker_books/storage_art.py` | 수납 스티커의 사진 영역 계산 | `images/storage_dress/` |
+| `scripts/sticker_books/bathroom_art.py` | 화장실과 화장대에서 함께 쓰는 로션·드라이기 영역 | `images/bathroom_book/items.png` |
 | `scripts/sticker_books/food.py` | 공용 음식·믹서기·머그컵·식판 | `images/sticker_food/` |
 
 `js/data/`의 생성 결과를 직접 고치지 않습니다. 제작 원본에서 사진 영역과 배치 좌표를 수정하고 재생성합니다.
@@ -20,6 +23,8 @@
 
 - 앱 공부 → 식판, 또는 스티커북 → 식판 차리기.
 - 주방 → 냉장고 채우기 → 기존 활동·음료·음식과 간식·채소·과일.
+- 침실 → 화장대 정리하기, 어린이 옷장, 아빠 옷장, 엄마 옷장, 이불장 정리하기.
+- 어린이 배경은 `kids-wardrobe-room-v4.png`, 아빠·엄마 공용 배경은 `dad-wardrobe-room-v4.png`입니다. 옷걸이 위치와 사진 원본, 세 옷장의 저장 기록은 `wardrobes.py`와 `storage.py`에서 관리합니다.
 - 진도는 책별 저장 키와 활동별 스티커 ID 순서로 저장됩니다.
 - 기존 활동에 추가할 때는 ID 순서를 유지하고 뒤에 붙입니다. 기존 냉장고 8개 활동도 유지합니다.
 - 새 활동을 추가하면 `js/data/study-data.js`에 경로를 등록합니다.

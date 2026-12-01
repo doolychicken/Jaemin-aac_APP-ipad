@@ -82,6 +82,10 @@ def main():
             page.locator('#offlineRetry').click()
             page.wait_for_function("navigator.serviceWorker.controller && document.querySelector('#offlineStatusText').textContent.includes('준비 완료')", timeout=60000)
             print('PASS: retry completes all offline files', flush=True)
+            # Start the offline reload from a page already served by the activated worker.
+            page.wait_for_function("navigator.serviceWorker.controller?.state === 'activated'")
+            page.reload()
+            page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('준비 완료')")
             context.set_offline(True)
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('오프라인 사용 중')")
