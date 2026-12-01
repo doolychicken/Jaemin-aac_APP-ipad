@@ -22,7 +22,11 @@ def drag(page, piece, target):
 
 
 def check_layout(page, width, height):
-    page.set_viewport_size({"width": width, "height": height})
+    size = {"width": width, "height": height}
+    if page.viewport_size != size:
+        revision = page.evaluate("renderRevision")
+        page.set_viewport_size(size)
+        page.wait_for_function("revision => renderRevision > revision", arg=revision)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.wait_for_function("""height => {
         const controls = [...document.querySelectorAll('.study-play img, .study-play button, .study-play__bay')];
