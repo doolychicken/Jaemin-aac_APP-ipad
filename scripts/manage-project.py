@@ -106,7 +106,10 @@ def check(browser):
                 ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'scripts/audit-assets.ps1'],
                 ['git', 'diff', '--check']]
     if browser:
-        commands += [[sys.executable, 'scripts/'+name] for name in ['test-app.py', 'test-sticker-book.py', 'test-home-sticker-books.py', 'test-storage-dress.py', 'test-food-stickers.py', 'test-offline.py']]
+        commands += [[sys.executable, 'scripts/'+name] for name in [
+            'test-app.py', 'test-quick-talk.py', 'test-sticker-book.py', 'test-home-sticker-books.py',
+            'test-storage-dress.py', 'test-food-stickers.py', 'test-offline.py',
+        ]]
     for command in commands:
         print('CHECK:', ' '.join(command), flush=True)
         subprocess.run(command, cwd=ROOT, check=True)

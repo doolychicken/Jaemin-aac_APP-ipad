@@ -2664,19 +2664,12 @@ function renderQuickTalkCards(container, items) {
   const status = document.createElement("div");
   status.className = "quick-talk-status";
   status.setAttribute("role", "status");
-  status.textContent = "하고 싶은 말을 골라요";
-  const responses = DATA.screens.quickTalk.choiceLabels;
   const choose = (card, phrase) => {
     container.querySelector(".is-selected")?.classList.remove("is-selected");
     card.classList.add("is-selected");
     status.textContent = phrase;
     speak(phrase, { quickTalk: true });
   };
-  container.append(window.createOxChoices(responses, (answer, button) => choose(button, responses[answer ? 0 : 1])));
-  const support = document.createElement("div");
-  support.className = "quick-talk-support";
-  support.setAttribute("role", "group");
-  support.setAttribute("aria-label", "도움과 휴식, 마치기");
   for (const item of items) {
     const card = document.createElement("button");
     card.type = "button";
@@ -2686,6 +2679,7 @@ function renderQuickTalkCards(container, items) {
       const ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", item.crop.join(" "));
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
       svg.setAttribute("aria-hidden", "true");
       const img = document.createElementNS(ns, "image");
       img.setAttribute("href", item.image);
@@ -2707,13 +2701,9 @@ function renderQuickTalkCards(container, items) {
       img.draggable = false;
       card.append(img);
     }
-    const label = document.createElement("span");
-    label.textContent = item.label;
-    card.append(label);
     card.addEventListener("click", () => choose(card, item.speech));
-    (item.support ? support : container).append(card);
+    container.append(card);
   }
-  if (support.childElementCount) container.append(support);
   container.append(status);
 }
 

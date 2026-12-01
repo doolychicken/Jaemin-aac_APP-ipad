@@ -24,10 +24,6 @@
 .ox-answer:disabled { opacity: .54; }
 .ox-mark { font-size: clamp(38px, 7vw, 72px); font-weight: 800; line-height: 1; }
 .ox-answer strong { font-size: clamp(16px, 3vw, 30px); word-break: keep-all; }
-.quick-talk-grid > .ox-choices { grid-column: 1 / -1; }
-.quick-talk-grid .ox-answer { min-height: 52px; border-radius: 14px; }
-.quick-talk-grid .ox-mark { font-size: clamp(29px, 4vw, 44px); }
-.quick-talk-grid .ox-answer strong { font-size: clamp(16px, 2.5vw, 24px); }
 .ox-game {
   display: grid;
   justify-items: center;

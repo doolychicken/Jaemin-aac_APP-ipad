@@ -411,9 +411,8 @@ const DATA = {
     },
     // ── 메인 ──────────────────────────────────────────────────────────────────
     quickTalk: {
-      title: "바로 말하기", helper: "사진을 누르면 내 말을 들려줘요.",
+      title: "바로 말하기", helper: "",
       hero: [], layout: "quickTalk", showPlayer: false,
-      choiceLabels: ["할래요", "안 할래요"],
       items: [
         { label: "에그타르트", speech: "에그타르트 주세요", image: "./images/meal_eggtart.png" },
         { label: "우유", speech: "우유 주세요", image: "./images/meal_milk_large_v2.png" },
@@ -425,10 +424,7 @@ const DATA = {
         { label: "아이패드", speech: "아이패드 주세요", image: "./images/ipad.png" },
         { label: "유튜브", speech: "유튜브 보고 싶어요", image: "./images/youtube.png" },
         { label: "산책하기", speech: "산책 가고 싶어요", image: "./images/shoes.png" },
-        { label: "자동차 타기", speech: "자동차 타고 싶어요", image: "./images/dad_carkey.png" },
-        { label: "도와줘요", speech: "도와줘요", image: "./images/emotions/help.jpg", support: true },
-        { label: "쉬고 싶어요", speech: "쉬고 싶어요", image: "./images/quick_talk/take-a-break.webp", support: true },
-        { label: "다 했어요", speech: "다 했어요", image: "./images/quick_talk/all-done.webp", support: true }
+        { label: "자동차 타기", speech: "자동차 타고 싶어요", image: "./images/dad_carkey.png" }
       ]
     },
     main: {
