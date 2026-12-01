@@ -21,7 +21,7 @@ try:
   page.locator('#buttonGrid').get_by_text('바로 말하기',exact=True).click()
   page.wait_for_selector('.quick-talk-card')
   expected=page.evaluate('DATA.screens.quickTalk.items.map(i=>i.speech)')
-  assert len(expected)==11
+  assert len(expected)==12 and expected[-1]=='바나나 주세요'
   for i,phrase in enumerate(expected):
    page.locator('.quick-talk-card').nth(i).tap()
    assert page.evaluate('currentKey()')=='quickTalk'
@@ -32,7 +32,7 @@ try:
   for w,h in [(1180,820),(820,1180),(390,844)]:
    page.set_viewport_size(dict(width=w,height=h))
    page.wait_for_timeout(200) # The app redraws the current route after a resize.
-   assert page.locator('#buttonGrid .quick-talk-card').count()==11
+   assert page.locator('#buttonGrid .quick-talk-card').count()==12
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
    if w>600:
     assert page.locator('#buttonGrid').evaluate('(e)=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==(3 if h>w else 4)
@@ -89,5 +89,5 @@ try:
   assert page.locator(f'[data-kiosk-step="3"] [data-kiosk-meal="{meal}"]').is_visible()
   assert not errors,errors
   browser.close()
- print(f'PASS {engine}: 11 photo cards, proportional images, speech and return to the kiosk at five screen sizes')
+ print(f'PASS {engine}: 12 photo cards, proportional images, speech and return to the kiosk at five screen sizes')
 finally:server.shutdown()

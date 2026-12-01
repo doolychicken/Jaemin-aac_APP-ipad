@@ -1,5 +1,5 @@
 (function () {
-  const VERSION = 'v468';
+  const VERSION = 'v469';
   const status = document.getElementById('offlineStatus');
   const label = document.getElementById('offlineStatusText');
   const retry = document.getElementById('offlineRetry');

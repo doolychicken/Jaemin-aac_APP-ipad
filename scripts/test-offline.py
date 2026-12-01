@@ -125,6 +125,19 @@ def main():
             assert page.evaluate('window.recordedStops') > 0
             print('PASS: new speech cancels previous recorded audio', flush=True)
 
+            page.evaluate("pushScreen('quickTalk', '바로 말하기'); render();")
+            banana = page.get_by_role('button', name='바나나 주세요', exact=True)
+            page.wait_for_function(
+                "document.querySelector('.quick-talk-card[aria-label=\"바나나 주세요\"] img')?.naturalWidth > 0"
+            )
+            spoken_before = page.evaluate('window.recordedEnds')
+            banana.click()
+            page.wait_for_function(
+                "before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=spoken_before
+            )
+            assert page.evaluate("currentKey()") == 'quickTalk'
+            print('PASS: the banana photo and its spoken request work offline', flush=True)
+
             page.evaluate("pushScreen('morningRoutine', '아침 일정'); render();")
             assert page.locator('.morning-board').count() == 1
             page.locator('.mr-date').click()
@@ -229,7 +242,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v468'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v469'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

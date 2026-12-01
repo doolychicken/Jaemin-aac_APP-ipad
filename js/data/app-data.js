@@ -424,7 +424,8 @@ const DATA = {
         { label: "아이패드", speech: "아이패드 주세요", image: "./images/ipad.png" },
         { label: "유튜브", speech: "유튜브 보고 싶어요", image: "./images/youtube.png" },
         { label: "산책하기", speech: "산책 가고 싶어요", image: "./images/shoes.png" },
-        { label: "자동차 타기", speech: "자동차 타고 싶어요", image: "./images/dad_carkey.png" }
+        { label: "자동차 타기", speech: "자동차 타고 싶어요", image: "./images/dad_carkey.png" },
+        { label: "바나나", speech: "바나나 주세요", image: "./images/mart_items/banana.png" }
       ]
     },
     main: {
