@@ -215,6 +215,109 @@
   pointer-events: none;
 }
 
+.study-play--calendar .study-play__picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1.2vw, 12px);
+}
+
+.study-play__date-marker {
+  display: grid;
+  gap: 3px;
+  padding: 6px 2px;
+  text-align: center;
+  font-size: clamp(13px, 2vw, 19px);
+  color: #635440;
+  background: #fbf5e9;
+  border: 2px solid #eadbc3;
+  border-radius: 12px;
+}
+
+.study-play__date-marker strong {
+  font-size: clamp(15px, 2.6vw, 25px);
+}
+
+.study-play__date-marker.is-filled {
+  color: #255b43;
+  background: #e2f1e7;
+  border-color: #98c5a8;
+}
+
+.study-play__date-marker.is-current {
+  color: #714618;
+  background: #ffedbd;
+  border-color: #bd741e;
+}
+
+.study-play--calendar .study-play__board {
+  background: #fff9ec;
+  border: 1px solid #ead8ba;
+}
+
+.study-play__date-heading,
+.study-play__month-heading {
+  margin: 0;
+  font-size: clamp(20px, 4vw, 30px);
+  color: #684822;
+}
+
+.study-play button.study-play__date-target {
+  min-height: clamp(93px, 19svh, 148px);
+  width: min(100%, 300px);
+  padding: 4px 10px;
+  border: 3px dashed #bd741e;
+  background: #fffdf6;
+  color: #49331a;
+  font-size: clamp(35px, 8vw, 64px);
+}
+
+.study-play button.study-play__date-piece {
+  min-width: clamp(102px, 15vw, 156px);
+  min-height: clamp(64px, 13svh, 100px);
+  padding: 4px 8px;
+  border-radius: 14px;
+  font-size: clamp(23px, 4vw, 38px);
+}
+
+.study-play--calendar .study-play__pieces {
+  flex-wrap: wrap;
+}
+
+.study-play__month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 440px);
+  text-align: center;
+  font-size: clamp(14px, 2.75vw, 24px);
+  font-variant-numeric: tabular-nums;
+}
+
+.study-play__weekday,
+.study-play__day {
+  display: grid;
+  place-items: center;
+  min-height: clamp(29px, 5svh, 42px);
+  border-radius: 8px;
+}
+
+.study-play__weekday {
+  font-weight: 750;
+  color: #795c38;
+}
+
+.study-play__day {
+  background: #fffdf5;
+}
+
+.study-play__day[aria-current="date"] {
+  font-weight: 850;
+  color: white;
+  background: #a75517;
+  outline: 2px solid #a75517;
+  outline-offset: 1px;
+}
+
 @media (min-width: 800px) and (orientation: landscape) {
   .study-play {
     grid-template-columns: minmax(0, 1fr) minmax(244px, 29%);
@@ -234,6 +337,10 @@
     padding: 12px 8px;
     background: #e8f3ed;
     border-radius: 18px;
+  }
+
+  .study-play--calendar .study-play__tray {
+    background: #fff2d8;
   }
 }
 

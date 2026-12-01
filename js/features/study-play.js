@@ -2,6 +2,30 @@
   const counts = ["한 대", "두 대", "세 대", "네 대", "다섯 대"];
   const targets = ["한 대를 주차해요", "두 대를 주차해요", "세 대를 주차해요", "네 대를 주차해요", "다섯 대를 주차해요"];
   const parkingComplete = ["한 대 주차했어요", "두 대 주차했어요", "세 대 주차했어요", "네 대 주차했어요", "다섯 대 주차했어요"];
+  const weekdays = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+  const seoulDate = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric"
+  });
+
+  function makeCalendar() {
+    const parts = Object.fromEntries(seoulDate.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    const year = Number(parts.year);
+    const month = Number(parts.month);
+    const day = Number(parts.day);
+    const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+    const firstDay = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+    const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return {
+      year, month, day, firstDay, days,
+      sentence: `오늘은 ${year}년 ${month}월 ${day}일 ${weekdays[weekday]}입니다.`,
+      cards: [
+        { label: "연도", answer: `${year}년`, other: `${year - 1}년` },
+        { label: "월", answer: `${month}월`, other: `${month % 12 + 1}월` },
+        { label: "일", answer: `${day}일`, other: `${day % days + 1}일` },
+        { label: "요일", answer: weekdays[weekday], other: weekdays[(weekday + 1) % 7] }
+      ]
+    };
+  }
 
   function element(tag, className, label) {
     const node = document.createElement(tag);
@@ -76,6 +100,8 @@
     let parkingLimit;
     let parkingNumber;
     let parked;
+    let calendar;
+    let calendarStep;
     let feedback;
 
     function finishBadgeChoice(letter, person) {
@@ -210,6 +236,67 @@
       pieces.append(car);
     }
 
+    function drawCalendar(board, picker, status, pieces) {
+      const today = calendar;
+      const card = today.cards[calendarStep];
+      today.cards.forEach(({ label, answer }, index) => {
+        const filled = index < calendarStep;
+        const marker = element("div", "study-play__date-marker");
+        marker.classList.toggle("is-filled", filled);
+        marker.classList.toggle("is-current", index === calendarStep);
+        marker.append(element("span", "", label), element("strong", "", filled ? answer : "—"));
+        picker.append(marker);
+      });
+
+      if (!card) {
+        const heading = element("h2", "study-play__month-heading", `${today.year}년 ${today.month}월`);
+        const month = element("div", "study-play__month");
+        month.setAttribute("role", "group");
+        month.setAttribute("aria-label", heading.textContent + " 달력");
+        weekdays.forEach((weekday) => month.append(element("span", "study-play__weekday", weekday[0])));
+        for (let i = 0; i < today.firstDay; i += 1) month.append(element("span", ""));
+        for (let date = 1; date <= today.days; date += 1) {
+          const cell = element("span", "study-play__day", String(date));
+          if (date === today.day) cell.setAttribute("aria-current", "date");
+          month.append(cell);
+        }
+        board.append(heading, month);
+        status.textContent = "오늘 날짜를 완성했어요!";
+        pieces.append(
+          button("study-play__action", "오늘 날짜 듣기", () => speak(today.sentence), "listen"),
+          button("study-play__tab", "다시 하기", () => {
+            calendar = makeCalendar();
+            calendarStep = 0;
+            draw();
+          }, "again")
+        );
+        return;
+      }
+
+      board.append(element("p", "study-play__date-heading", `오늘의 ${card.label}`));
+      const target = button("study-play__model study-play__date-target", card.answer, () => speak(card.answer), "model");
+      target.setAttribute("aria-label", `${card.answer} 듣기`);
+      board.append(target);
+      status.textContent = "같은 카드를 놓아요";
+      const choices = [card.answer, card.other];
+      if ((today.day + calendarStep) % 2) choices.reverse();
+      choices.forEach((value, index) => {
+        const choose = () => {
+          if (value !== card.answer) {
+            feedback.textContent = "같은 카드를 찾아봐요";
+            speak(card.answer);
+            return;
+          }
+          calendarStep += 1;
+          speak(calendarStep === today.cards.length ? today.sentence : card.answer);
+          draw();
+        };
+        const piece = button("study-play__piece study-play__date-piece", value, choose, `date-${index}`);
+        enableDrop(piece, () => [target], choose);
+        pieces.append(piece);
+      });
+    }
+
     function draw() {
       const focused = gridEl.contains(document.activeElement) && document.activeElement.matches(":focus-visible")
         ? document.activeElement.dataset.studyFocus : "";
@@ -221,6 +308,7 @@
       feedback = element("p", "study-play__status");
       feedback.setAttribute("role", "status");
       if (screen.activity === "badge") drawBadge(board, picker, feedback, pieces);
+      else if (screen.activity === "calendar") drawCalendar(board, picker, feedback, pieces);
       else drawParking(board, picker, feedback, pieces);
       tray.append(feedback, pieces);
       activity.append(picker, board, tray);
@@ -239,6 +327,10 @@
           parkingLimit = 3;
           parkingNumber = 1;
           parked = new Set();
+          if (nextScreen.activity === "calendar") {
+            calendar = makeCalendar();
+            calendarStep = 0;
+          }
         }
         screen = nextScreen;
         heroEl.style.display = "none";

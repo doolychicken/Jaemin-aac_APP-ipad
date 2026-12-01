@@ -1,4 +1,5 @@
-"""Check the name badge and car parking activities at iPad screen sizes."""
+"""Check the name badge, car parking and today calendar at iPad screen sizes."""
+from datetime import datetime, timezone
 from functools import partial
 from http.server import ThreadingHTTPServer
 from importlib.util import module_from_spec, spec_from_file_location
@@ -38,6 +39,47 @@ def check_layout(page, width, height):
     }""", arg=height, timeout=5000)
 
 
+def check_calendar(page):
+    # This instant is Feb 28 in the test browser's timezone and Feb 29 in Korea.
+    page.clock.set_fixed_time(datetime(2028, 2, 28, 15, 15, tzinfo=timezone.utc))
+    base.go(page, "studyAppLearning")
+    base.tile(page, "날짜").tap()
+    menu = page.locator(".date-mode-select")
+    menu.get_by_text("한 장씩 하기", exact=True).wait_for()
+    menu.get_by_text("오늘 달력", exact=True).tap()
+    activity = page.locator(".study-play--calendar")
+    activity.wait_for()
+    target = activity.locator(".study-play__date-target")
+    choices = activity.locator(".study-play__date-piece")
+    chosen = activity.locator(".study-play__date-marker.is-filled strong")
+    check_layout(page, 1024, 768)
+    choices.get_by_text("2027년", exact=True).tap()
+    assert chosen.count() == 0
+    assert "같은 카드" in activity.get_by_role("status").inner_text()
+    drag(page, choices.get_by_text("2028년", exact=True), target)
+    assert chosen.all_text_contents() == ["2028년"]
+    check_layout(page, 768, 1024)
+    for answer in ("2월", "29일", "화요일"):
+        choices.get_by_text(answer, exact=True).tap()
+    assert chosen.all_text_contents() == ["2028년", "2월", "29일", "화요일"]
+    assert activity.locator(".study-play__day").count() == 29
+    assert activity.locator("[aria-current=date]").inner_text() == "29"
+    assert activity.locator("[aria-current=date]").evaluate("cell => [...cell.parentNode.children].indexOf(cell) % 7") == 2
+    sentence = "오늘은 2028년 2월 29일 화요일입니다."
+    assert page.evaluate("window.spoken.at(-1)") == sentence
+    activity.get_by_role("button", name="오늘 날짜 듣기").tap()
+    assert page.evaluate("window.spoken.at(-1)") == sentence
+    check_layout(page, 1024, 768)
+    page.clock.set_fixed_time(datetime(2028, 2, 29, 15, 0, tzinfo=timezone.utc))
+    activity.get_by_role("button", name="다시 하기").tap()
+    for answer in ("2028년", "3월", "1일", "수요일"):
+        choices.get_by_text(answer, exact=True).tap()
+    assert activity.locator(".study-play__day").count() == 31
+    assert activity.locator("[aria-current=date]").inner_text() == "1"
+    page.locator("#backButton").tap()
+    assert menu.get_by_text("한 장씩 하기", exact=True).is_visible()
+
+
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(base.QuietHandler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -46,7 +88,8 @@ def main():
             use_webkit = "--webkit" in sys.argv
             browser = playwright.webkit.launch() if use_webkit else playwright.chromium.launch(channel="chrome")
             context = browser.new_context(
-                viewport={"width": 1024, "height": 768}, has_touch=True, service_workers="block"
+                viewport={"width": 1024, "height": 768}, has_touch=True, service_workers="block",
+                timezone_id="America/Los_Angeles"
             )
             context.add_init_script(base.MOCK_SPEECH)
             page = context.new_page()
@@ -112,11 +155,12 @@ def main():
             assert page.evaluate("window.spoken.at(-1)") == "다섯 대 주차했어요"
             activity.get_by_role("button", name="다시 하기").tap()
             assert bays.count() == 1 and park_count() == 0
+            check_calendar(page)
             assert not errors, errors
             browser.close()
     finally:
         server.shutdown()
-    print("PASS: study menus, touch taps, drag-and-drop, speech, reset and landscape/portrait layout")
+    print("PASS: study menus, touch and drag, speech, tablet layout, and Seoul date across leap day")
 
 
 if __name__ == "__main__":

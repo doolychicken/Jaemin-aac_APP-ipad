@@ -1002,6 +1002,7 @@ function renderDateHome() {
     helperEl.textContent = "날짜 활동 방법을 골라요.";
 
     const modes = [
+      { nav: "studyTodayCalendar", title: "오늘 달력", icon: "☀", sub: "오늘 날짜를 골라 달력에 표시해요." },
       { mode: "cards", title: "카드 맞추기", icon: "123", sub: "빈칸을 누르고 숫자를 골라요." },
       { mode: "puzzle", title: "드래그 퍼즐", icon: "↔", sub: "카드를 끌어서 맞춰요." },
       { mode: "blankPuzzle", title: "빈칸 채우기", icon: "?", sub: "년 월 일 요일을 채워요." },
@@ -1026,6 +1027,12 @@ function renderDateHome() {
       btn.appendChild(title);
       btn.appendChild(sub);
       btn.addEventListener("click", () => {
+        if (item.nav) {
+          speak(item.title);
+          pushScreen(item.nav, item.title);
+          render();
+          return;
+        }
         dateActivityMode = item.mode;
         if (item.mode === "stepFlow" || item.mode === "boardFill") {
           dateCardFocus = "year";

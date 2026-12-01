@@ -206,6 +206,18 @@ def main():
             page.wait_for_function("before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=spoken_before)
             print('PASS: name badge, car parking and the new recorded count work offline', flush=True)
 
+            page.evaluate("pushScreen('studyTodayCalendar', '오늘 달력'); render();")
+            for _ in range(4):
+                answer = page.locator('.study-play__date-target').inner_text()
+                page.get_by_role('button', name=answer, exact=True).click()
+            assert page.locator('.study-play__day[aria-current=date]').is_visible()
+            spoken_before = page.evaluate('window.recordedEnds')
+            page.get_by_role('button', name='오늘 날짜 듣기', exact=True).click()
+            page.wait_for_function(
+                "before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=spoken_before
+            )
+            print('PASS: the calendar shows and reads the current date offline', flush=True)
+
             page.evaluate("pushScreen('playSchool_music', '악기 소리 놀이'); render();")
             signatures = []
             for instrument in ['piano', 'drum', 'guitar', 'bell']:
@@ -242,7 +254,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v469'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v470'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

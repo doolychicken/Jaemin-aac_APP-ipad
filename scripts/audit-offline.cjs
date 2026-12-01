@@ -38,6 +38,7 @@ vm.runInContext(read('js/data/life-prep-data.js'), context);
 const lifePrep = context.window.LIFE_PREP;
 walk(lifePrep, 'LIFE_PREP');
 for (const text of ['오늘은 2026년 9월 29일 화요일입니다. 날씨는 맑음입니다.',
+  '오늘은 2028년 2월 29일 화요일입니다.',
   '우유 아니야. 사과를 주세요', '하나로마트에 가요 완료!', '양치하기 완료했어요', '월요일 스케줄 수정',
   '11. 장애인 콜택시 타요', 'ㄱㄴㄷ']) {
   if (!context.window.offlineSpeech.plan(text)) missing.push(['dynamic', text]);

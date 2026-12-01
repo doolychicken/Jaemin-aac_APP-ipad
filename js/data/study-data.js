@@ -78,7 +78,7 @@ function buildStudyScreensMap() {
     { label: "옷입히기", nav: "stickerDress", image: "./images/storage_dress/dress-base.png" },
     { label: "재민이 놀이학교", nav: "playSchoolHome", image: "./images/traffic_game/car_red.png" },
     { label: "숫자",   nav: "studyNumbers",    image: "./images/knobpuzzle_numbers.png" },
-    { label: "날짜",   nav: "dateHome", image: "./images/real_items/calendar_learning.jpg", dateMode: "stepFlow" },
+    { label: "날짜",   nav: "dateHome", image: "./images/real_items/calendar_learning.jpg" },
     { label: "이름",   nav: "studyNames",      image: "./images/person/me.png" },
     { label: "사람",   nav: "studyPeople",     image: "./images/outing_person_me.png" },
     { label: "얼굴", nav: "studyFacePartsMenu", image: "./images/face_game/jaemin_face_complete.png" },
@@ -469,6 +469,12 @@ function buildStudyScreensMap() {
     layout: "studyPlay",
     activity: "parking",
     image: "./images/traffic_game/car_blue.png"
+  };
+
+  rest.studyTodayCalendar = {
+    title: "오늘 달력",
+    layout: "studyPlay",
+    activity: "calendar"
   };
 
   rest.studyNumberPuzzle = {
