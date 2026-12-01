@@ -1,0 +1,244 @@
+.grid--study-play {
+  display: block;
+}
+
+.study-play {
+  --study-ink: #163e3c;
+  --study-green: #1c695b;
+  display: grid;
+  gap: 12px;
+  width: min(100%, 1020px);
+  margin-inline: auto;
+  padding: clamp(10px, 2vw, 22px);
+  box-sizing: border-box;
+  color: var(--study-ink);
+  background: #f5faf6;
+  border: 1px solid #d0e3d9;
+  border-radius: 24px;
+}
+
+.study-play button {
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.study-play button:focus-visible {
+  outline: 4px solid #bd661c;
+  outline-offset: 3px;
+}
+
+.study-play__picker,
+.study-play__letters,
+.study-play__pieces {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 20px);
+}
+
+.study-play__tab {
+  min-height: 46px;
+  min-width: 70px;
+  padding: 6px 14px;
+  border: 1px solid #98bcb0;
+  border-radius: 14px;
+  color: var(--study-ink);
+  background: white;
+}
+
+.study-play__tab[aria-pressed="true"],
+.study-play__action {
+  border-color: var(--study-green);
+  color: white;
+  background: var(--study-green);
+}
+
+.study-play__board {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 15px;
+  border-radius: 18px;
+  background: #deefe5;
+  padding: clamp(12px, 2vw, 24px);
+}
+
+.study-play__badge {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.study-play__badge img {
+  width: clamp(112px, 25svh, 225px);
+  height: clamp(112px, 25svh, 225px);
+  object-fit: contain;
+  border-radius: 16px;
+  background: white;
+}
+
+.study-play button.study-play__model {
+  font-size: clamp(21px, 4vw, 32px);
+  color: var(--study-ink);
+  background: white;
+  border: 1px solid #98bcb0;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 2px 16px;
+}
+
+.study-play__letter,
+.study-play button.study-play__syllable {
+  display: grid;
+  place-items: center;
+  width: clamp(65px, 14vw, 105px);
+  height: clamp(62px, 12svh, 94px);
+  box-sizing: border-box;
+  border-radius: 14px;
+  font-size: clamp(33px, 7vw, 60px);
+  line-height: 1;
+}
+
+.study-play__letter {
+  border: 2px solid #b8d3c7;
+  background: #eef7f0;
+}
+
+.study-play__letter.study-play__next {
+  color: #526e68;
+  border: 3px dashed #2b776b;
+  background: white;
+}
+
+.study-play__letter.study-play__placed {
+  background: #bcdfc7;
+  border-color: #5c9579;
+}
+
+.study-play__tray {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+  justify-items: center;
+}
+
+.study-play__status {
+  margin: 0;
+  font-size: clamp(16px, 2.5vw, 22px);
+  font-weight: 740;
+  min-height: 1.5em;
+}
+
+.study-play__piece {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  color: var(--study-ink);
+  background: white;
+  border: 2px solid #77a99e;
+  box-shadow: 0 4px 0 #c0dcd0;
+}
+
+.study-play__piece.study-play__dragging {
+  z-index: 3;
+  cursor: grabbing;
+  box-shadow: 0 5px 16px #183b3959;
+}
+
+.study-play__action {
+  min-height: 56px;
+  min-width: 148px;
+  padding: 8px 24px;
+  border: 1px solid;
+  border-radius: 14px;
+}
+
+.study-play--parking .study-play__board {
+  background: #203b4c;
+}
+
+.study-play button.study-play__number {
+  min-width: 80px;
+  padding: 2px 16px;
+  font-size: clamp(38px, 9svh, 78px);
+  line-height: 1.15;
+  color: #263b47;
+  border: 3px solid #f1c76c;
+  border-radius: 16px;
+  background: #fff3cf;
+}
+
+.study-play__garage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  gap: clamp(5px, 1vw, 12px);
+}
+
+.study-play__bay {
+  display: grid;
+  place-items: center;
+  width: clamp(54px, calc(100% / var(--study-bays) - 10px), 146px);
+  height: clamp(62px, 16svh, 138px);
+  box-sizing: border-box;
+  border: 2px dashed #b5d2dc;
+  border-radius: 10px;
+  color: #c7dee5;
+  font-size: clamp(24px, 5vw, 46px);
+  font-weight: 700;
+}
+
+.study-play__bay.study-play__parked {
+  border-style: solid;
+  border-color: #91d4ac;
+  background: #375968;
+}
+
+.study-play__car {
+  width: clamp(125px, 23vw, 230px);
+  height: clamp(82px, 17svh, 148px);
+  border-radius: 17px;
+  padding: 5px;
+}
+
+.study-play__car img,
+.study-play__bay img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (min-width: 800px) and (orientation: landscape) {
+  .study-play {
+    grid-template-columns: minmax(0, 1fr) minmax(244px, 29%);
+  }
+
+  .study-play__picker {
+    grid-column: 1 / -1;
+  }
+
+  .study-play__board {
+    min-height: min(50svh, 410px);
+    box-sizing: border-box;
+  }
+
+  .study-play__tray {
+    align-content: center;
+    padding: 12px 8px;
+    background: #e8f3ed;
+    border-radius: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .study-play__garage {
+    max-width: 228px;
+  }
+}

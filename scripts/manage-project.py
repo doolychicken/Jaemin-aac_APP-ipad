@@ -107,7 +107,7 @@ def check(browser):
                 ['git', 'diff', '--check']]
     if browser:
         commands += [[sys.executable, 'scripts/'+name] for name in [
-            'test-app.py', 'test-quick-talk.py', 'test-sticker-book.py', 'test-home-sticker-books.py',
+            'test-app.py', 'test-quick-talk.py', 'test-study-play.py', 'test-sticker-book.py', 'test-home-sticker-books.py',
             'test-storage-dress.py', 'test-food-stickers.py', 'test-offline.py',
         ]]
     for command in commands:

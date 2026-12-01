@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=466');
+importScripts('./js/data/speech-manifest.js?v=468');
 
-const CACHE_VERSION = 'v467';
+const CACHE_VERSION = 'v468';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -24,6 +24,7 @@ const PRECACHE_ASSETS = [
   './css/features/morning-routine.css',
   './js/features/morning-routine.js',
   './css/features/study-puzzle.css',
+  './css/features/study-play.css',
   './css/features/recycling-game.css',
   './css/features/mart-cart-game.css',
   './css/features/traffic-light-game.css',
@@ -169,6 +170,7 @@ const PRECACHE_ASSETS = [
   ...self.OFFLINE_SPEECH.assets,
   './js/features/schedule.js',
   './js/features/study-puzzle.js',
+  './js/features/study-play.js',
   './js/features/recycling-game.js',
   './js/features/mart-cart-game.js',
   './js/features/traffic-light-game.js',

@@ -101,6 +101,7 @@ function buildStudyScreensMap() {
   ].map(([letter, speech]) => ({ label: letter, icon: letter, speech }));
 
   const nameStudyItems = [
+    { label: "이름표 만들기", nav: "studyNameBadge", image: "./images/person/me.png" },
     { label: "홍재민 버전1", nav: "studyNamePuzzleJaemin", image: "./images/person/me.png", speech: "내 이름은 홍재민이야" },
     { label: "홍재민 버전2", nav: "studyNamePuzzleJaeminV2", image: "./images/knobpuzzle_numbers.png", speech: "내 이름은 홍재민이야" },
     { label: "아빠 홍진혁 버전1", nav: "studyNamePuzzleDad", image: "./images/person/dad.png", speech: "아빠 이름은 홍진혁이야" },
@@ -454,12 +455,20 @@ function buildStudyScreensMap() {
     helper: "숫자 공부를 선택하세요.",
     hero: [],
     items: [
+      { label: "자동차 주차장", nav: "studyCarParking", image: "./images/traffic_game/car_blue.png" },
       { label: "숫자 퍼즐", nav: "studyNumberPuzzle", image: "./images/knobpuzzle_numbers.png" },
       { label: "숫자 퍼즐 2", nav: "studyNumberPuzzle2", image: "./images/knobpuzzle_numbers2.png" },
       { label: "숫자 카드", nav: "studySticker_6", image: "./images/real_items/calendar_learning.jpg" }
     ],
     layout: "main",
     showPlayer: false
+  };
+
+  rest.studyCarParking = {
+    title: "자동차 주차장",
+    layout: "studyPlay",
+    activity: "parking",
+    image: "./images/traffic_game/car_blue.png"
   };
 
   rest.studyNumberPuzzle = {
@@ -638,6 +647,17 @@ function buildStudyScreensMap() {
     items: nameStudyItems,
     layout: "main",
     showPlayer: false
+  };
+
+  rest.studyNameBadge = {
+    title: "이름표 만들기",
+    layout: "studyPlay",
+    activity: "badge",
+    people: [
+      { label: "나", name: "홍재민", image: "./images/person/me.png", speech: "내 이름은 홍재민이야", distractors: "김진리" },
+      { label: "아빠", name: "홍진혁", image: "./images/person/dad.png", speech: "아빠 이름은 홍진혁이야", distractors: "김재리" },
+      { label: "엄마", name: "김주리", image: "./images/person/mom.png", speech: "엄마 이름은 김주리야", distractors: "홍재혁" }
+    ]
   };
 
   rest.studyPeople = {

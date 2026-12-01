@@ -179,6 +179,20 @@ def main():
             assert page.evaluate("window.offlineSpeech.play('글자를 끌어서 파란 칸에 놓아요')") is True
             print('PASS: family, life associations and name game work offline with recorded guidance', flush=True)
 
+            page.evaluate("pushScreen('studyNameBadge', '이름표 만들기'); render();")
+            for letter in '홍재민':
+                page.locator('.study-play__syllable').get_by_text(letter, exact=True).click()
+            assert page.locator('.study-play__placed').all_text_contents() == list('홍재민')
+            page.evaluate("pushScreen('studyCarParking', '자동차 주차장'); render();")
+            page.get_by_role('button', name='자동차 한 대 주차하기').click()
+            page.get_by_role('button', name='다음 숫자').click()
+            page.get_by_role('button', name='자동차 한 대 주차하기').click()
+            spoken_before = page.evaluate('window.recordedEnds')
+            page.get_by_role('button', name='자동차 한 대 주차하기').click()
+            assert page.locator('.study-play__parked img').count() == 2
+            page.wait_for_function("before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=spoken_before)
+            print('PASS: name badge, car parking and the new recorded count work offline', flush=True)
+
             page.evaluate("pushScreen('playSchool_music', '악기 소리 놀이'); render();")
             signatures = []
             for instrument in ['piano', 'drum', 'guitar', 'bell']:
@@ -215,7 +229,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v467'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v468'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

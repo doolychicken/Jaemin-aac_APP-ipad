@@ -252,6 +252,8 @@ const studyPuzzleFeature = window.createStudyPuzzleFeature({
   render
 });
 
+const studyPlayFeature = window.createStudyPlayFeature({ gridEl, heroEl, helperEl, speak });
+
 const recyclingGameFeature = window.createRecyclingGameFeature({
   appMainEl,
   spotlightViewEl,
@@ -3229,6 +3231,12 @@ function render() {
   } else if (screen.layout === "studyPuzzle") {
     activeFeature = studyPuzzleFeature;
     studyPuzzleFeature.render(screen);
+  } else if (screen.layout === "studyPlay") {
+    appMainEl.classList.remove("app--spotlight");
+    spotlightViewEl.style.display = "none";
+    spotlightBtnEl.onclick = null;
+    activeFeature = studyPlayFeature;
+    studyPlayFeature.render(screen);
   } else if (screen.layout === "recyclingGame") {
     activeFeature = recyclingGameFeature;
     recyclingGameFeature.render({ ...screen, key });
@@ -3289,6 +3297,7 @@ function render() {
     && screen.layout !== "stickerBook"
     && screen.layout !== "playSchool"
     && screen.layout !== "studyPuzzle"
+    && screen.layout !== "studyPlay"
     && screen.layout !== "recyclingGame"
     && screen.layout !== "martCartGame"
     && screen.layout !== "trafficLightGame"
