@@ -154,11 +154,14 @@ def main():
             off.wait_for_function("""async () => {
                 const cache=await caches.open('jaemin-aac-v465');
                 const paths=['./images/bathroom_book/boy-two.png','./js/features/sticker-book.js','./images/home_books/kitchen-table-square.png'];
-                return (await Promise.all(paths.map(path=>cache.match(path)))).every(Boolean);
+                return navigator.serviceWorker.controller?.state === 'activated'
+                    && (await Promise.all([...paths, './offline-ready.json'].map(path=>cache.match(path)))).every(Boolean);
             }""")
             off.reload(); off.wait_for_function('navigator.serviceWorker.controller !== null')
             off.wait_for_function("document.getElementById('offlineStatusText').textContent.includes('준비 완료')")
             offline.set_offline(True); off.reload()
+            off.wait_for_function("document.getElementById('offlineStatusText').textContent.includes('오프라인 사용 중')")
+            off.set_default_timeout(15000)
             off.evaluate("pushScreen('stickerBathroom_items','생활용품 놓기'); render()")
             off.wait_for_selector('.sb-card:not(:disabled)')
             assert off.locator('.sb-loading').count()==0
@@ -180,18 +183,27 @@ def main():
                 off.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=8); off.mouse.up()
                 assert off.locator('.sb-next').count()==1
             assert off.evaluate('window.nativeSpeechCalls')==0
-            for book,chapter,total in [('Kitchen','fixtures',10),('Kitchen','items',25),('Kitchen','cooking',3),('Living','fixtures',9),('Living','items',8),('Bedroom','fixtures',8),('Vanity','items',7),('Wardrobe','items',25),('Linen','items',6),('Fridge','drinks',10),('Fridge','meals',9),('Fridge','vegetables',6),('Fridge','fruit',9),('Tray','rice',9),('Tray','meal',9),('Tray','fruit',9),('Tray','snack',9)]:
-                off.evaluate(f"pushScreen('sticker{book}_{chapter}','스티커북'); render()")
-                for index in range(total):
-                    off.wait_for_selector('.sb-card:not(:disabled)')
-                    before=off.evaluate('window.recordedEnds')
-                    off.locator('.sb-listen').click()
-                    off.wait_for_function('(before) => window.recordedEnds > before',arg=before)
-                    a=off.locator('.sb-card').bounding_box(); b=off.locator('.sb-target').bounding_box()
-                    off.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2); off.mouse.down()
-                    off.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=8); off.mouse.up()
-                    off.locator('.sb-next').click()
-                assert off.locator('.sb-tray--complete').count()==1
+            # The room suites complete every placement. Here exercise actual offline
+            # image loading, recorded speech, and dragging through each remaining route.
+            chapters = off.evaluate("""() => STICKER_BOOKS
+              .filter(book => !['bathroom','dress'].includes(book.id))
+              .flatMap(book => book.chapters
+                .filter(chapter => chapter.id !== 'items' || !['bedroom','fridge'].includes(book.id))
+                .map(chapter => book.nav + '_' + chapter.id))""")
+            for nav in chapters:
+                off.evaluate("nav => { pushScreen(nav, '스티커북'); render(); }", nav)
+                card=off.locator('.sb-card:not(:disabled)')
+                card.wait_for()
+                pid=card.get_attribute('data-piece')
+                before=off.evaluate('window.recordedEnds')
+                off.locator('.sb-listen').click()
+                off.wait_for_function('(before) => window.recordedEnds > before',arg=before)
+                a=card.bounding_box(); b=off.locator('.sb-target').bounding_box()
+                off.mouse.move(a['x']+a['width']/2,a['y']+a['height']/2); off.mouse.down()
+                off.mouse.move(b['x']+b['width']/2,b['y']+b['height']/2,steps=8); off.mouse.up()
+                assert off.locator(f'.sb-placed[data-placed="{pid}"]').count()==1,(nav,pid)
+                off.locator('.sb-next').click()
+                print(f'PASS offline route: {nav}',flush=True)
             assert off.evaluate('window.nativeSpeechCalls')==0
             print('PASS: cached code/photos and placement after offline reload',flush=True)
             offline.close(); browser.close()

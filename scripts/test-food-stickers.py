@@ -25,6 +25,7 @@ def main():
             assert page.locator('[data-chapter]').count()==4
             for book,chapters in [('Tray',{'rice':9,'meal':9,'fruit':9,'snack':9}),
                                   ('Fridge',{'drinks':10,'meals':9,'vegetables':6,'fruit':9})]:
+                placed_in_fridge = 0
                 for chapter,total in chapters.items():
                     page.evaluate(f"pushScreen('sticker{book}_{chapter}','스티커북');render()")
                     for i in range(total):
@@ -36,7 +37,9 @@ def main():
                         page.locator('.sb-next').click()
                     page.wait_for_selector('.sb-tray--complete')
                     page.wait_for_selector('.sb-loading',state='detached')
-                    assert page.locator('.sb-placed').count()==total
+                    placed_in_fridge += total if book == 'Fridge' else 0
+                    expected = placed_in_fridge if book == 'Fridge' else total
+                    assert page.locator('.sb-placed').count()==expected,(book,chapter)
                     page.screenshot(path=str(out/f'{book}-{chapter}.png'))
             page.reload()
             page.evaluate("pushScreen('stickerTray_rice','식판');render()")
@@ -52,7 +55,7 @@ def main():
                 page.screenshot(path=str(out/f'tray-{w}-{h}.png'))
             assert not errors,errors
             browser.close()
-            print('PASS: 67 new food/tray placements, direct category, resume/undo, four layouts')
+            print('PASS: 70 food/tray placements, shared fridge contents, resume/undo and four layouts')
     finally:server.shutdown()
 
 if __name__=='__main__':main()
