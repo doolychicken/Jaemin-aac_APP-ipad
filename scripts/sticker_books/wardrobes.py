@@ -40,8 +40,9 @@ wardrobe_layout=[
   ('white-sneakers',680,936,148,82),('sandals',938,936,145,82)]),
  ('tie-watch','넥타이·시계·손수건 칸',(1126,79,363,155),(1307,80),[
   ('tie',1180,230,105,128),('wristwatch',1306,230,105,114),('towel',1428,230,104,83)]),
- ('hat-belt','모자·허리띠 칸',(1126,249,363,153),(1307,264),[
-  ('cap',1212,396,150,110),('belt',1398,396,143,103)]),
+ ('hat-belt','모자·안경·허리띠 칸',(1126,249,363,153),(1307,264),[
+  ('cap',1189,396,116,110),('belt',1427,396,111,103),
+  ('glasses',1315,342,109,49),('sunglasses',1315,396,109,49)]),
  ('scarf-gloves','목도리·장갑 칸',(1126,417,363,154),(1307,430),[
   ('scarf',1212,562,151,139),('gloves',1398,562,133,116)]),
  ('underwear','양말·속옷 칸',(1126,589,363,146),(1307,600),[
@@ -60,7 +61,8 @@ kids_layout=[
  ('bags','가방 칸',(57,735,313,205),(210,723),[('bag',210,933,155,182)]),
  ('folded','접은 옷 칸',(370,735,755,205),(740,723),[
   ('folded-shirt',500,933,169,152),('pants',740,933,154,143),('pajamas',980,933,171,151)]),
- ('hats','모자 칸',(1156,79,333,155),(1322,83),[('cap',1322,230,158,124)]),
+ ('hats','모자·안경 칸',(1156,79,333,155),(1322,83),[
+  ('cap',1234,230,139,124),('glasses',1410,163,125,51),('sunglasses',1410,227,125,51)]),
  ('belt-watch','허리띠·시계 칸',(1156,249,333,153),(1322,258),[
   ('belt',1248,396,125,103),('wristwatch',1408,396,112,119)]),
  ('scarf-gloves','목도리·장갑 칸',(1156,417,333,154),(1322,430),[
@@ -70,6 +72,18 @@ kids_layout=[
  ('shoes','신발 칸',(1156,752,333,188),(1322,774),[
   ('shoes',1240,933,106,109),('sandals',1412,933,122,102)]),
 ]
+
+def wardrobe_eyewear():
+    asset = 'wardrobe-eyewear'
+    with Image.open(ROOT / f'images/storage_dress/{asset}.png') as sheet:
+        width, height = sheet.size
+    entries = [('glasses', '안경'), ('sunglasses', '선글라스')]
+    return {
+        sticker_id: piece(sticker_id, label, asset, (index * width // 2, 0, (index + 1) * width // 2, height),
+                          (0, 0, 100, 'w'))
+        for index, (sticker_id, label) in enumerate(entries)
+    }
+
 
 def base_wardrobe(items, extra_boxes):
     extra_defs=[('underwear','팬티',(1070,500,110,'w')),('hanger','옷걸이',(360,125,140,'w')),
@@ -138,6 +152,9 @@ def build_adult(wardrobe_items):
      shorts=piece('shorts','반바지','dad-wardrobe-shorts',(0,0,*sheet.size),(0,0,100,'w'))
     wardrobe_by_id['shorts']=shorts
     adult_items.append(shorts)
+    eyewear = wardrobe_eyewear()
+    wardrobe_by_id.update(eyewear)
+    adult_items.extend(eyewear.values())
     return adult_items, wardrobe_shelves(wardrobe_layout, wardrobe_by_id)
 
 
@@ -174,11 +191,15 @@ def build_mother():
      maxw,maxh={'shorts':(170,197),'hanger':(154,181)}.get(position,(maxw,maxh))
      return mom_by_position[position]['id'],cx,bottom,maxw,maxh,*top
 
+    eyewear = wardrobe_eyewear()
+    mom_by_position.update(eyewear)
     mom_layout=[
      (zone,'스카프·시계·손수건 칸' if zone=='tie-watch' else label,bounds,anchor,[mom_slot(slot) for slot in slots])
      for zone,label,bounds,anchor,slots in wardrobe_layout
     ]
-    mom_items=[mom_by_position[slot[0]] for _,_,_,_,slots in wardrobe_layout for slot in slots]
+    mom_items=[mom_by_position[slot[0]] for _,_,_,_,slots in wardrobe_layout for slot in slots
+               if slot[0] not in eyewear]
+    mom_items.extend(eyewear.values())
     mom_zones=wardrobe_shelves(mom_layout,{item['id']:item for item in mom_items})
     return mom_items, mom_zones
 
@@ -212,6 +233,7 @@ def build_child(wardrobe_items):
     for index,(pid,label) in enumerate([('winter-coat','겨울 외투'),('shorts','반바지')]):
      box=(index*width//2,0,(index+1)*width//2,height)
      kids_items.append(piece(pid,label,seasonal_sheet,box,(0,0,100,'w')))
+    kids_items.extend(wardrobe_eyewear().values())
     kids_by_id={item['id']:item for item in kids_items}
     kids_by_id['scarf']['rotate']=90
     return kids_items, wardrobe_shelves(kids_layout, kids_by_id)

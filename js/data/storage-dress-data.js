@@ -1961,13 +1961,13 @@ window.STICKER_BOOKS.push(...[
               252
             ],
             "target": [
-              0.740234375,
-              0.28932016820580475,
-              0.09765625,
-              0.09739858179419525
+              0.736328125,
+              0.3113971800791557,
+              0.07552083333333333,
+              0.07532156992084432
             ],
             "storageZone": "hat-belt",
-            "positionCue": "모자·허리띠 칸"
+            "positionCue": "모자·안경·허리띠 칸"
           },
           {
             "id": "bag",
@@ -2168,13 +2168,13 @@ window.STICKER_BOOKS.push(...[
               220
             ],
             "target": [
-              0.8636067708333334,
-              0.30208333333333337,
-              0.09309895833333333,
-              0.08463541666666666
+              0.8929036458333334,
+              0.3210227272727273,
+              0.072265625,
+              0.06569602272727272
             ],
             "storageZone": "hat-belt",
-            "positionCue": "모자·허리띠 칸"
+            "positionCue": "모자·안경·허리띠 칸"
           },
           {
             "id": "long-sleeve",
@@ -2497,6 +2497,52 @@ window.STICKER_BOOKS.push(...[
             ],
             "storageZone": "rail",
             "positionCue": "옷걸이 칸"
+          },
+          {
+            "id": "glasses",
+            "label": "안경",
+            "image": "./images/storage_dress/wardrobe-eyewear.png",
+            "sheet": [
+              2172,
+              724
+            ],
+            "crop": [
+              92,
+              241,
+              902,
+              294
+            ],
+            "target": [
+              0.8206380208333334,
+              0.29928933966186255,
+              0.07096354166666667,
+              0.034695035338137475
+            ],
+            "storageZone": "hat-belt",
+            "positionCue": "모자·안경·허리띠 칸"
+          },
+          {
+            "id": "sunglasses",
+            "label": "선글라스",
+            "image": "./images/storage_dress/wardrobe-eyewear.png",
+            "sheet": [
+              2172,
+              724
+            ],
+            "crop": [
+              1180,
+              230,
+              911,
+              320
+            ],
+            "target": [
+              0.8206380208333334,
+              0.34932851948408344,
+              0.07096354166666667,
+              0.03739023051591657
+            ],
+            "storageZone": "hat-belt",
+            "positionCue": "모자·안경·허리띠 칸"
           }
         ]
       }
@@ -2560,7 +2606,7 @@ window.STICKER_BOOKS.push(...[
       },
       {
         "id": "hat-belt",
-        "label": "모자·허리띠 칸",
+        "label": "모자·안경·허리띠 칸",
         "target": [
           0.8509114583333334,
           0.2578125
@@ -3116,13 +3162,13 @@ window.STICKER_BOOKS.push(...[
               282
             ],
             "target": [
-              0.740234375,
-              0.28522343366093367,
-              0.09765625,
-              0.10149531633906633
+              0.736328125,
+              0.30822903869778867,
+              0.07552083333333334,
+              0.07848971130221132
             ],
             "storageZone": "hat-belt",
-            "positionCue": "모자·허리띠 칸"
+            "positionCue": "모자·안경·허리띠 칸"
           },
           {
             "id": "belt",
@@ -3139,13 +3185,13 @@ window.STICKER_BOOKS.push(...[
               221
             ],
             "target": [
-              0.8636067708333334,
-              0.3037555653561828,
-              0.09309895833333333,
-              0.0829631846438172
+              0.8929036458333334,
+              0.3223207535282258,
+              0.072265625,
+              0.0643979964717742
             ],
             "storageZone": "hat-belt",
-            "positionCue": "모자·허리띠 칸"
+            "positionCue": "모자·안경·허리띠 칸"
           },
           {
             "id": "winter-scarf",
@@ -3261,6 +3307,52 @@ window.STICKER_BOOKS.push(...[
             ],
             "storageZone": "folded",
             "positionCue": "잠옷 칸"
+          },
+          {
+            "id": "glasses",
+            "label": "안경",
+            "image": "./images/storage_dress/wardrobe-eyewear.png",
+            "sheet": [
+              2172,
+              724
+            ],
+            "crop": [
+              92,
+              241,
+              902,
+              294
+            ],
+            "target": [
+              0.8206380208333334,
+              0.29928933966186255,
+              0.07096354166666667,
+              0.034695035338137475
+            ],
+            "storageZone": "hat-belt",
+            "positionCue": "모자·안경·허리띠 칸"
+          },
+          {
+            "id": "sunglasses",
+            "label": "선글라스",
+            "image": "./images/storage_dress/wardrobe-eyewear.png",
+            "sheet": [
+              2172,
+              724
+            ],
+            "crop": [
+              1180,
+              230,
+              911,
+              320
+            ],
+            "target": [
+              0.8206380208333334,
+              0.34932851948408344,
+              0.07096354166666667,
+              0.03739023051591657
+            ],
+            "storageZone": "hat-belt",
+            "positionCue": "모자·안경·허리띠 칸"
           }
         ]
       }
@@ -3324,7 +3416,7 @@ window.STICKER_BOOKS.push(...[
       },
       {
         "id": "hat-belt",
-        "label": "모자·허리띠 칸",
+        "label": "모자·안경·허리띠 칸",
         "target": [
           0.8509114583333334,
           0.2578125
@@ -3507,13 +3599,13 @@ window.STICKER_BOOKS.push(...[
               257
             ],
             "target": [
-              0.8210978031776913,
+              0.7638061365110246,
               0.103515625,
               0.07915856031128406,
               0.12109375
             ],
             "storageZone": "hats",
-            "positionCue": "모자 칸"
+            "positionCue": "모자·안경 칸"
           },
           {
             "id": "bag",
@@ -3929,6 +4021,52 @@ window.STICKER_BOOKS.push(...[
             ],
             "storageZone": "rail",
             "positionCue": "옷걸이 칸"
+          },
+          {
+            "id": "glasses",
+            "label": "안경",
+            "image": "./images/storage_dress/wardrobe-eyewear.png",
+            "sheet": [
+              2172,
+              724
+            ],
+            "crop": [
+              92,
+              241,
+              902,
+              294
+            ],
+            "target": [
+              0.8772786458333334,
+              0.11939180293791574,
+              0.08138020833333333,
+              0.03978788456208426
+            ],
+            "storageZone": "hats",
+            "positionCue": "모자·안경 칸"
+          },
+          {
+            "id": "sunglasses",
+            "label": "선글라스",
+            "image": "./images/storage_dress/wardrobe-eyewear.png",
+            "sheet": [
+              2172,
+              724
+            ],
+            "crop": [
+              1180,
+              230,
+              911,
+              320
+            ],
+            "target": [
+              0.8772786458333334,
+              0.1788009827799122,
+              0.08138020833333334,
+              0.04287870472008782
+            ],
+            "storageZone": "hats",
+            "positionCue": "모자·안경 칸"
           }
         ]
       }
@@ -3978,7 +4116,7 @@ window.STICKER_BOOKS.push(...[
       },
       {
         "id": "hats",
-        "label": "모자 칸",
+        "label": "모자·안경 칸",
         "target": [
           0.8606770833333334,
           0.0810546875
