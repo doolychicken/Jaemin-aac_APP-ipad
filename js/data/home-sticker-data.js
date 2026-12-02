@@ -1071,6 +1071,16 @@ window.STICKER_BOOKS = [Object.assign(window.STICKER_BOOK, {id: "bathroom", labe
         "id": "items",
         "title": "생활용품 놓기",
         "subtitle": "거실에서 쓰는 물건을 알맞은 자리에 놓아요",
+        "sceneProps": [
+          {
+            "id": "plant-stand",
+            "image": "./images/home_books/living-plant-stand.png",
+            "sheet": [1638, 960],
+            "crop": [26, 155, 1582, 708],
+            "target": [0.826, 0.842, 0.163, 0.145],
+            "fit": true
+          }
+        ],
         "pieces": [
           {
             "id": "slippers",
@@ -1152,12 +1162,8 @@ window.STICKER_BOOKS = [Object.assign(window.STICKER_BOOK, {id: "bathroom", labe
               943,
               1185
             ],
-            "target": [
-              0.029296875,
-              0.748046875,
-              0.09584596958509141,
-              0.1806640625
-            ]
+            "target": [0.87, 0.730, 0.068, 0.128],
+            "positionCue": "화분 선반 위"
           },
           {
             "id": "watering-can",
@@ -1173,12 +1179,8 @@ window.STICKER_BOOKS = [Object.assign(window.STICKER_BOOK, {id: "bathroom", labe
               1229,
               861
             ],
-            "target": [
-              0.12630208333333334,
-              0.833984375,
-              0.07291666666666667,
-              0.07662479658258747
-            ]
+            "target": [0.844, 0.882, 0.077, 0.078],
+            "positionCue": "선반 아래 수납칸"
           },
           {
             "id": "plant-sprayer",
@@ -1194,12 +1196,8 @@ window.STICKER_BOOKS = [Object.assign(window.STICKER_BOOK, {id: "bathroom", labe
               656,
               1144
             ],
-            "target": [
-              0.20377604166666666,
-              0.7822265625,
-              0.03210591491841492,
-              0.083984375
-            ]
+            "target": [0.935, 0.880, 0.031, 0.080],
+            "positionCue": "선반 아래 수납칸"
           },
           {
             "id": "sofa-cushion",

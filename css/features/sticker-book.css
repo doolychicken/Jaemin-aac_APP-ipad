@@ -60,7 +60,7 @@
 .sb-storage-label[data-zone="desserts"] { background: #f4eaff; color: #624174; }
 .sb-storage-label[data-zone="fruit"] { background: #fff0f1; color: #7a334b; }
 .sb-storage-label[data-zone="vegetables"] { background: #e9f5e7; }
-.sb-placed { position: absolute; pointer-events: none; }
+.sb-placed, .sb-scene-prop { position: absolute; pointer-events: none; }
 .sb-sprite { display: block; width: 100%; height: 100%; overflow: hidden; pointer-events: none; user-select: none; }
 .sb-target { position: absolute; padding: 0; border: 0; background: transparent; border-radius: 8px; touch-action: none !important; }
 .sb-guide { position: absolute; opacity: 0; }

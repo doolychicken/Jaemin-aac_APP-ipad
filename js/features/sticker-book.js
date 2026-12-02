@@ -141,15 +141,12 @@
       if (catalog.sharedStorage) return piece.target;
       const [x, y, w, h] = piece.target;
       // Keep the remotes within the console surface and the air conditioner's front panel.
-      if (catalog.id === 'living' && (piece.id === 'remote' || piece.id === 'acremote')) return piece.target;
+      if (catalog.id === 'living' && ['remote', 'acremote', 'flowering-pot', 'watering-can', 'plant-sprayer'].includes(piece.id)) {
+        return piece.target;
+      }
       if (catalog.id === 'living' && piece.id === 'purifier') {
         const scale = 1.45;
         return [x - w * (scale - 1) / 2, y - h * (scale - 1), w * scale, h * scale];
-      }
-      if (catalog.id === 'living' && piece.id === 'watering-can') {
-        const scale = 1.4;
-        // Leave the sprayer and the plant clear while staying on the same patch of floor.
-        return [x + .006, y + .052, w * scale, h * scale];
       }
       const [left, top, frameWidth, frameHeight] = frame;
       const artWidth = w * catalog.width;
@@ -353,6 +350,13 @@
       background.alt = '스티커를 붙이는 ' + roomName + ' 배경'; background.draggable = false;
       stage.appendChild(background);
       const layer = el('div', 'sb-piece-layer'); stage.appendChild(layer);
+      for (const prop of chapter.sceneProps || []) {
+        const holder = el('div', 'sb-scene-prop');
+        holder.dataset.prop = prop.id;
+        position(holder, prop.target);
+        holder.append(sprite(prop));
+        layer.append(holder);
+      }
       if (catalog.sharedStorage) {
         const key = piece => piece.image + ':' + piece.crop.join(',');
         const visible = new Set();
@@ -582,6 +586,7 @@
       observer = new ResizeObserver(resize); observer.observe(canvasWrap); resize();
       const localEpoch = epoch;
       const urls = new Set([catalog.room, catalog.empty, ...chapter.pieces.map(p => p.image)]);
+      for (const prop of chapter.sceneProps || []) urls.add(prop.image);
       if (catalog.sharedStorage) {
         catalog.chapters.forEach(group => group.pieces.forEach(piece => urls.add(piece.image)));
       } else if (chapter.id === 'routines' || catalog.compose) {

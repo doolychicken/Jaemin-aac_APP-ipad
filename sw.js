@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=475');
 
-const CACHE_VERSION = 'v475';
+const CACHE_VERSION = 'v476';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -93,6 +93,7 @@ const PRECACHE_ASSETS = [
   './images/home_books/living-stickers-v2.png',
   './images/home_books/living-cushion-scale.png',
   './images/home_books/living-flowering-pot.png',
+  './images/home_books/living-plant-stand.png',
   './images/home_books/living-watering-can.png',
   './images/home_books/living-plant-sprayer.png',
   './images/home_books/bedroom-room.png',

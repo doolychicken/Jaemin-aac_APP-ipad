@@ -21,15 +21,16 @@ for (const book of context.window.STICKER_BOOKS) {
     const route = data[book.nav + '_' + chapter.id];
     assert(route && route.chapter === chapter.id, `Missing chapter route ${book.id}/${chapter.id}`);
     const pieces = new Set();
-    for (const piece of chapter.pieces) {
+    for (const piece of [...chapter.pieces, ...(chapter.sceneProps || [])]) {
       const name = `${book.id}/${chapter.id}/${piece.id}`;
       assert(!pieces.has(piece.id), `Duplicate piece ${name}`); pieces.add(piece.id);
       const [x,y,w,h] = piece.target;
       assert([x,y,w,h].every(Number.isFinite) && x>=0 && y>=0 && w>0 && h>0 && x+w<=1.001 && y+h<=1.001, `Target outside scene ${name}`);
       const [a,b,c,d] = piece.crop;
       assert(a>=0 && b>=0 && c>0 && d>0 && a+c<=piece.sheet[0] && b+d<=piece.sheet[1], `Crop outside source ${name}`);
-      assets.add(piece.image); placements++;
+      assets.add(piece.image);
     }
+    placements += chapter.pieces.length;
   }
   for (const activity of book.activities || []) assert(data[activity.nav], `Missing activity ${activity.nav}`);
 }

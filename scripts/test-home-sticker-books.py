@@ -101,6 +101,16 @@ def main():
       page.locator('.sb-next').click()
      page.wait_for_selector('.sb-loading',state='detached')
      assert page.locator('.sb-tray--complete').count()==1
+     if id=='living' and chapter=='items':
+      stand=page.locator('[data-prop="plant-stand"]').bounding_box()
+      pot=page.locator('[data-placed="flowering-pot"]').bounding_box()
+      water=page.locator('[data-placed="watering-can"]').bounding_box()
+      spray=page.locator('[data-placed="plant-sprayer"]').bounding_box()
+      assert stand['y'] <= pot['y']+pot['height'] <= stand['y']+stand['height']*.24
+      assert stand['x'] < water['x'] < water['x']+water['width'] < spray['x'] < spray['x']+spray['width'] < stand['x']+stand['width']
+      for tool in (water,spray):
+       assert stand['y'] < tool['y'] < tool['y']+tool['height'] < stand['y']+stand['height']
+      assert abs(water['y']+water['height']-spray['y']-spray['height'])<2
      if id=='kitchen' and chapter=='items':
       check_kitchen_setting(page,out)
      page.screenshot(path=str(out/f'{id}-{chapter}-complete.png'))
