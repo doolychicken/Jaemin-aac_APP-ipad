@@ -12,6 +12,7 @@ base = module_from_spec(spec)
 spec.loader.exec_module(base)
 
 CAPTURE = """(() => {
+  if (typeof AudioNode === 'undefined') return;
   const connect = AudioNode.prototype.connect;
   const start = AudioBufferSourceNode.prototype.start;
   AudioNode.prototype.connect = function (destination, ...args) {
@@ -61,7 +62,8 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with base.sync_playwright() as playwright:
-            browser = (playwright.webkit.launch() if "--webkit" in sys.argv
+            use_webkit = "--webkit" in sys.argv
+            browser = (playwright.webkit.launch() if use_webkit
                        else playwright.chromium.launch(channel="chrome", timeout=60000))
             context = browser.new_context(
                 viewport={"width": 1024, "height": 768}, has_touch=True, service_workers="block"
@@ -69,6 +71,10 @@ def main():
             context.add_init_script(CAPTURE)
             page = context.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/")
+            if use_webkit and not page.evaluate("Boolean(window.AudioContext || window.webkitAudioContext)"):
+                print("SKIP: this WebKit build does not expose Web Audio", flush=True)
+                browser.close()
+                return
             base.tile(page, "바로 말하기").tap()
             cards = page.locator("#buttonGrid .quick-talk-card")
             cards.first.wait_for()
