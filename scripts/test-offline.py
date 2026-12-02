@@ -219,16 +219,19 @@ def main():
             print('PASS: the calendar shows and reads the current date offline', flush=True)
 
             page.evaluate("pushScreen('playSchool_watersteps', '물 마시기 순서'); render();")
-            for index in range(3):
-                page.locator(f'[data-water-step="{index}"]').click()
-            assert page.locator('.ws-review').count() == 3
-            page.wait_for_function("document.querySelector('.ws-review .ws-drink')?.naturalWidth > 0")
+            page.locator('.ws-empty-cup').click()
+            page.locator('.ws-cup-target').click()
+            page.locator('.ws-release').click()
+            assert page.locator('.ws-stream').is_visible()
+            page.locator('.ws-full-cup').click()
+            page.locator('.ws-hand-target').click()
+            page.wait_for_function("document.querySelector('.ws-waiting')?.naturalWidth > 0 && document.querySelector('.ws-drinking')?.naturalWidth > 0")
             spoken_before = page.evaluate('window.recordedEnds')
-            page.get_by_role('button', name='물 마시기', exact=True).click()
+            page.locator('.ws-board[data-water-phase="complete"]').wait_for()
             page.wait_for_function(
                 "before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=spoken_before
             )
-            print('PASS: water sequence photos and action audio are available offline', flush=True)
+            print('PASS: offline water cup interaction, animation, photos and audio', flush=True)
 
             page.evaluate("pushScreen('playSchool_music', '악기 소리 놀이'); render();")
             signatures = []
@@ -266,7 +269,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v472'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v473'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

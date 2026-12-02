@@ -322,19 +322,44 @@ def match_transport(page):
 
 def drink_water(page):
     board = page.locator(".ws-board")
-    choices = board.locator(".ws-choices")
-    choices.locator('[data-water-step="1"]').tap()
-    assert board.locator(".ws-review").count() == 0
-    assert "다시" in board.get_by_role("status").inner_text()
-    choices.locator('[data-water-step="0"]').drag_to(board.locator(".ws-current"))
-    assert board.locator(".ws-review").count() == 1
-    choices.locator('[data-water-step="1"]').tap()
-    assert_photos(choices)
-    choices.locator('[data-water-step="2"]').tap()
-    assert board.locator(".ws-review strong").all_text_contents() == ["컵 놓기", "물 받기", "물 마시기"]
+    release = named(page, "물방울 출수 버튼")
+    base_target = board.locator(".ws-cup-target")
+    receiver = board.locator(".ws-receiver")
+    empty_cup = board.locator(".ws-empty-cup")
+    assert release.is_disabled()
+    base_target.tap()
+    empty_cup.drag_to(receiver)
+    assert board.get_attribute("data-water-phase") == "place"
+    empty_cup.drag_to(base_target)
+    assert release.is_enabled()
+    assert board.locator(".ws-docked-cup").is_visible()
+    release.tap()
+    assert board.get_attribute("data-water-phase") == "filling"
+    assert board.locator(".ws-stream").is_visible()
+    assert board.locator(".ws-cup-water").evaluate("water => getComputedStyle(water).animationName") == "ws-rise"
+    page.evaluate("render()")  # The animation must finish even if the tablet redraws the scene.
+    full_cup = board.locator(".ws-full-cup")
+    full_cup.wait_for()
+    assert board.locator(".ws-stream").count() == 0
+    full_cup.drag_to(board.locator(".ws-hand-target"))
+    assert board.get_attribute("data-water-phase") == "drinking"
+    assert board.locator(".ws-transfer").is_visible()
+    page.locator('.ws-board[data-water-phase="complete"]').wait_for()
+    assert board.locator(".ws-drinking").evaluate("photo => getComputedStyle(photo).opacity") == "1"
     assert_photos(board)
-    page.locator(".ps-reward-actions button").tap()
-    assert board.locator(".ws-review").count() == 0
+    page.locator(".ps-reward-actions").get_by_role("button", name="다 했어요", exact=True).tap()
+    named(page, "한 번 더").tap()
+    assert board.get_attribute("data-water-phase") == "place"
+
+    # A child can select the cup with two taps if dragging is tiring.
+    empty_cup.tap()
+    assert base_target.evaluate("target => target.classList.contains('ws-tap-ready')")
+    base_target.tap()
+    release.tap()
+    full_cup.wait_for()
+    full_cup.tap()
+    board.locator(".ws-hand-target").tap()
+    page.locator('.ws-board[data-water-phase="complete"]').wait_for()
 
 
 def shop_mart(page):

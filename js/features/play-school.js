@@ -56,12 +56,19 @@
     ];
     let musicVolume = 0.3;
     let musicRequest = 0;
+    let activityEffect = null;
+    function stopActivityEffect() {
+      activityEffect?.pause();
+      activityEffect = null;
+    }
     function stopInstruments() {
       musicRequest++;
       instruments.stop();
       gridEl.querySelectorAll('[data-instrument]').forEach(node => node.classList.remove('ps-playing'));
     }
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { stopInstruments(); dragCleanup?.(); } });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { stopInstruments(); stopActivityEffect(); dragCleanup?.(); }
+    });
     const saved = window.appStorage.load(KEY, { settings: DEFAULTS, stats: {} }, value =>
       value && value.settings && [2, 3].includes(value.settings.choices)
       && [3, 5].includes(value.settings.rounds) && ['slow', 'still'].includes(value.settings.motion)
@@ -91,6 +98,7 @@
       dragCleanup?.();
       tasks.clear();
       stopInstruments();
+      stopActivityEffect();
       gridEl.scrollTop = 0;
       document.querySelectorAll('.ps-drag-ghost').forEach(el => el.remove());
       state = null;
@@ -108,9 +116,11 @@
       return node;
     }
     function photo(item, className = 'ps-photo') {
-      if (item.book) {
-        const book = window.STICKER_BOOKS.find(book => book.id === item.book);
-        const piece = book.chapters.flatMap(chapter => chapter.pieces).find(piece => piece.id === item.piece);
+      if (item.book || item.crop) {
+        const piece = item.book
+          ? window.STICKER_BOOKS.find(book => book.id === item.book).chapters
+            .flatMap(chapter => chapter.pieces).find(piece => piece.id === item.piece)
+          : item;
         const svgNS = 'http://www.w3.org/2000/svg';
         const frame = document.createElementNS(svgNS, 'svg');
         const crop = document.createElementNS(svgNS, 'svg');
@@ -344,11 +354,12 @@
       say(state.id === 'drive' ? '자동차 출발' : state.id === 'name' ? '내 이름은 홍재민이야' : '찾았어요. 잘했어요');
       render();
     }
+    function roundLimit() { return state.id === 'watersteps' ? 1 : settings.rounds; }
     function next() {
       if (!state || state.phase !== 'reward' || state.paused) return;
       tasks.clear();
       state.round++;
-      if (state.round >= settings.rounds) {
+      if (state.round >= roundLimit()) {
         state.phase = 'complete';
         stats[state.id].completed++;
         save();
@@ -596,6 +607,7 @@
       row.appendChild(button('쉬어요', () => {
         tasks.clear();
         stopInstruments();
+        stopActivityEffect();
         state.paused = true;
         say('쉬어요');
         render();
@@ -664,8 +676,9 @@
       const header = element('div', 'ps-game-header');
       header.appendChild(element('span', 'ps-eyebrow', game.title));
       const progress = element('div', 'ps-progress');
-      progress.setAttribute('aria-label', '전체 ' + settings.rounds + '번 중 ' + Math.min(state.round + 1, settings.rounds) + '번째');
-      for (let i = 0; i < settings.rounds; i++) progress.appendChild(element('span', i <= state.round ? 'is-done' : ''));
+      const rounds = roundLimit();
+      progress.setAttribute('aria-label', '전체 ' + rounds + '번 중 ' + Math.min(state.round + 1, rounds) + '번째');
+      for (let i = 0; i < rounds; i++) progress.appendChild(element('span', i <= state.round ? 'is-done' : ''));
       if (game.id !== 'music' && (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
       gridEl.appendChild(header);
       if (state.paused) {
@@ -700,6 +713,14 @@
           after(delay, action) {
             tasks.setTimeout(() => { if (active()) action(); }, delay);
           },
+          playEffect(url, volume) {
+            if (!settings.sound || !active()) return;
+            stopActivityEffect();
+            activityEffect = new Audio(url);
+            activityEffect.volume = volume;
+            activityEffect.play().catch(() => {});
+          },
+          stopEffect: stopActivityEffect,
           say(text) {
             tasks.clear();
             return say(text);
@@ -722,7 +743,7 @@
         });
         if (state.phase === 'reward') {
           const actions = element('div', 'ps-reward-actions');
-          actions.appendChild(button(state.round + 1 === settings.rounds ? '다 했어요' : '다음', next, 'ps-primary'));
+          actions.appendChild(button(state.round + 1 === rounds ? '다 했어요' : '다음', next, 'ps-primary'));
           gridEl.appendChild(actions);
         }
         gridEl.appendChild(footer());

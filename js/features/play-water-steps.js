@@ -1,76 +1,132 @@
 (function () {
-  const steps = [
-    { label: '컵 놓기', speech: '정수기 앞에 컵을 놓아요' },
-    { label: '물 받기', speech: '컵에 물을 받아요' },
-    { label: '물 마시기', speech: '컵에 담긴 물을 마셔요', image: './images/play_household/drink-water.png' }
+  const stageNames = ['place', 'button', 'filling', 'give', 'drinking'];
+  const prompts = [
+    '정수기 아래에 컵을 놓아요',
+    '물방울 버튼을 눌러요',
+    '물이 차고 있어요',
+    '물컵을 아이에게 주세요',
+    '물을 마셔요'
   ];
-  const prompt = '물을 마실 때 무엇부터 할까요?';
-  const cup = { book: 'kitchen', piece: 'glass' };
+  const cup = {
+    image: './images/home_books/kitchen-tools-v2.png',
+    sheet: [1536, 1024],
+    crop: [131, 77, 241, 394]
+  };
   const purifier = { book: 'kitchen', piece: 'purifier' };
-
-  function illustration(ctx, index) {
-    const step = steps[index];
-    if (step.image) return ctx.photo(step, 'ws-art ws-drink');
-    const scene = ctx.element('span', 'ws-art ws-purifier' + (index ? ' ws-filling' : ''));
-    scene.setAttribute('aria-hidden', 'true');
-    scene.append(ctx.photo(purifier, 'ws-machine'), ctx.photo(cup, 'ws-glass'));
-    if (index) scene.append(ctx.element('span', 'ws-water'));
-    return scene;
-  }
+  const waiting = { image: './images/play_household/receive-water.png' };
+  const drinking = { image: './images/play_household/drink-water.png' };
+  const pourMs = 1800;
+  const sipMs = 1600;
 
   window.renderPlayWaterSteps = function (ctx) {
-    const { state, board, element, button } = ctx;
+    const { state, board, element, button, photo } = ctx;
+    const step = state.step;
     const complete = state.phase === 'reward';
-    const filled = complete ? steps.length : state.step;
     board.classList.add('ws-board');
-    board.append(element('h2', 'ws-heading', complete ? '물 마시는 순서를 완성했어요!' : '다음에 할 일을 골라요'));
+    board.classList.toggle('ws-still', ctx.settings.motion === 'still');
+    board.dataset.waterPhase = complete ? 'complete' : stageNames[step];
+    board.style.setProperty('--ws-pour-time', pourMs + 'ms');
+    board.style.setProperty('--ws-sip-time', sipMs + 'ms');
+    const instruction = element('h2', 'ws-heading', complete ? '물을 마셨어요!' : prompts[step]);
+    instruction.setAttribute('role', 'status');
+    board.append(instruction);
 
-    const order = element('ol', 'ws-order');
-    let target;
-    steps.forEach((step, index) => {
-      const slot = element('li', 'ws-slot' + (index === filled ? ' ws-current' : ''));
-      slot.append(element('span', 'ws-number', String(index + 1)));
-      if (index < filled) {
-        const review = button('', () => ctx.say(step.speech), 'ws-card ws-review');
-        review.setAttribute('aria-label', step.label);
-        review.append(illustration(ctx, index), element('strong', '', step.label));
-        slot.append(review);
-      } else {
-        slot.append(element('span', 'ws-empty', index === filled ? '여기에 놓아요' : ''));
-        if (index === filled) target = slot;
+    function changeStep(next) {
+      if (!board.isConnected) return;
+      state.step = next;
+      state.waterSelected = false;
+      if (next === 2 || next === 4) state.waterEffectStart = performance.now();
+      ctx.draw();
+    }
+
+    function finishEffect(duration, action) {
+      const elapsed = Math.min(duration, performance.now() - state.waterEffectStart);
+      board.style.setProperty('--ws-effect-delay', -elapsed + 'ms');
+      ctx.after(duration - elapsed, action);
+    }
+
+    function cupArt(filled = false) {
+      const art = element('span', 'ws-cup-art');
+      art.setAttribute('aria-hidden', 'true');
+      art.append(photo(cup, 'ws-glass'));
+      if (filled) art.append(element('span', 'ws-cup-water'));
+      return art;
+    }
+
+    const scene = element('div', 'ws-scene');
+    const counter = element('div', 'ws-counter');
+    const machine = element('div', 'ws-machine-frame');
+    machine.append(photo(purifier, 'ws-machine'));
+    counter.append(machine);
+
+    const place = button('', () => {
+      if (state.waterSelected) changeStep(1);
+    }, 'ws-cup-target');
+    place.setAttribute('aria-label', '정수기 아래 컵 놓는 자리');
+    place.append(cupArt());
+    if (step === 0) machine.append(place);
+
+    const release = button('', () => {
+      if (state.step !== 1 || !board.isConnected) return;
+      ctx.playEffect('./audio/watersound.mp3', 0.35);
+      changeStep(2);
+    }, 'ws-release');
+    release.setAttribute('aria-label', '물방울 출수 버튼');
+    release.disabled = step !== 1;
+    release.append(element('span', 'ws-droplet'));
+    machine.append(release);
+    if (step === 1 || step === 2) {
+      const docked = element('div', 'ws-docked-cup');
+      docked.append(cupArt(step === 2));
+      machine.append(docked);
+    }
+    if (step === 2) {
+      const stream = element('span', 'ws-stream');
+      stream.setAttribute('aria-hidden', 'true');
+      machine.append(stream);
+      finishEffect(pourMs, () => {
+        ctx.stopEffect();
+        changeStep(3);
+      });
+    }
+
+    const receiver = element('div', 'ws-receiver');
+    const portrait = element('div', 'ws-portrait');
+    portrait.append(photo(waiting, 'ws-child ws-waiting'), photo(drinking, 'ws-child ws-drinking'));
+    receiver.append(portrait);
+    const hand = button('', () => {
+      if (state.waterSelected) changeStep(4);
+    }, 'ws-hand-target');
+    hand.setAttribute('aria-label', '아이에게 물컵 건네기');
+    if (step === 3) receiver.append(hand);
+    if (step === 4 && !complete) {
+      const transfer = element('span', 'ws-transfer');
+      transfer.append(cupArt(true));
+      portrait.append(transfer);
+      finishEffect(sipMs, () => ctx.win('물을 마셨어요!'));
+    }
+
+    if (step === 0 || step === 3) {
+      const full = step === 3;
+      const target = full ? hand : place;
+      const source = button('', () => {
+        state.waterSelected = !state.waterSelected;
+        markSelection();
+        if (state.waterSelected && source.matches(':focus-visible')) target.focus({ preventScroll: true });
+      }, 'ws-cup-button ' + (full ? 'ws-full-cup' : 'ws-empty-cup'));
+      source.setAttribute('aria-label', full ? '물이 든 컵' : '빈 컵');
+      source.append(cupArt(full));
+      function markSelection() {
+        source.setAttribute('aria-pressed', String(!!state.waterSelected));
+        target.classList.toggle('ws-tap-ready', !!state.waterSelected);
       }
-      order.append(slot);
-    });
-    board.append(order);
-    if (complete) return;
+      markSelection();
+      ctx.bindDrag(source, target, () => changeStep(full ? 4 : 1));
+      (full ? machine : counter).append(source);
+    }
 
-    const status = element('p', 'ws-status', '사진을 골라 순서대로 붙여요');
-    status.setAttribute('role', 'status');
-    const choices = element('div', 'ws-choices');
-    const options = filled === 0 ? [1, 0] : filled === 1 ? [1, 2] : [2];
-    options.forEach(index => {
-      const step = steps[index];
-      const choose = () => {
-        if (!choices.isConnected) return;
-        if (index !== filled) {
-          status.textContent = '괜찮아요. 다시 골라요.';
-          return;
-        }
-        state.step = filled + 1;
-        if (state.step === steps.length) {
-          ctx.win('물 마시는 순서를 완성했어요!');
-        } else {
-          ctx.say(step.speech);
-          ctx.draw();
-        }
-      };
-      const card = button('', choose, 'ws-card');
-      card.dataset.waterStep = String(index);
-      card.append(illustration(ctx, index), element('strong', '', step.label));
-      ctx.bindDrag(card, target, choose);
-      choices.append(card);
-    });
-    board.append(choices, status);
-    ctx.promptOnce(prompt);
+    scene.append(counter, receiver);
+    board.append(scene);
+    if ([0, 1, 3].includes(step)) ctx.promptOnce(prompts[step]);
   };
 })();
