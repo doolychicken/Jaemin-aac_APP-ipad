@@ -446,6 +446,30 @@ def blend_fruit(page):
             named(page, "한 번 더").tap()
 
 
+def water_plant(page):
+    board = page.locator(".kc-water-plant")
+    can = board.locator('[data-kitchen-tool="watering-can"]')
+    to_sink = board.locator(".kc-watering-sink-target")
+    to_pot = board.locator(".kc-watering-pot-target")
+    assert_photos(board)
+    assert not to_pot.count()
+    can.drag_to(to_sink)
+    board.locator(".kc-watering-faucet").tap()
+    assert board.locator(".kc-watering-stream--fill").is_visible()
+    assert not to_pot.count()
+    to_pot.wait_for()
+    to_pot.tap()
+    assert board.get_attribute("data-kitchen-stage") == "2"
+    can.tap()
+    to_pot.tap()
+    assert board.locator(".kc-watering-stream--pour path").count() == 3
+    page.evaluate("render()")
+    page.locator(".ps-reward-actions").wait_for()
+    assert board.get_attribute("data-kitchen-stage") == "3"
+    assert not board.locator(".kc-watering-stream").count()
+    assert_photos(board)
+
+
 def sort_recycling(page):
     game = page.locator(".recycling-game--materials")
     source = game.locator(".recycling-object")
@@ -519,7 +543,8 @@ def main():
             page.get_by_label("고르는 그림 수").select_option("3")
             page.locator(".ps-settings summary").click()
             games = [("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water),
-                     ("fryegg", fry_egg), ("fruitblend", blend_fruit), ("tablesetting", set_table),
+                     ("fryegg", fry_egg), ("fruitblend", blend_fruit), ("waterplant", water_plant),
+                     ("tablesetting", set_table),
                      ("objectnames", find_names), ("yesno", learn_yes_no), ("elevator", ride_elevator),
                      ("lifeprep", prepare_life_items), ("transportmatch", match_transport)]
             for game, check in games:

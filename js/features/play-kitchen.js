@@ -43,6 +43,12 @@
     '믹서기에 우유를 부어요', '뚜껑을 닫아요',
     '믹서기 버튼을 눌러요', '갈린 주스를 컵에 따라요', '주스 컵을 아이에게 주세요', '주스를 마셨어요!'
   ];
+  const wateringCan = { id: 'watering-can', label: '물뿌리개', book: 'living', piece: 'watering-can' };
+  const floweringPot = { book: 'living', piece: 'flowering-pot' };
+  const wateringPrompts = [
+    '물뿌리개를 싱크대에 놓아요', '수도꼭지를 눌러 물을 받아요',
+    '물이 든 물뿌리개를 화분으로 옮겨요', '화분에 물을 줬어요!'
+  ];
 
   function activity(ctx, kind, prompts) {
     const { board, state, element } = ctx;
@@ -129,6 +135,71 @@
     control.append(ctx.photo(item, 'kc-tool-photo'), ctx.element('strong', '', item.label));
     tray.append(control);
   }
+
+  function wateringCanArt(ctx, filled) {
+    const art = ctx.element('span', 'kc-watering-can-art');
+    art.append(ctx.photo(wateringCan, 'kc-water-photo'));
+    if (filled) art.append(ctx.element('span', 'kc-can-water'));
+    return art;
+  }
+
+  function wateringStream(paths, kind) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 320 360');
+    svg.setAttribute('class', 'kc-watering-stream kc-watering-stream--' + kind);
+    svg.setAttribute('aria-hidden', 'true');
+    for (const curve of paths) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', curve);
+      svg.append(path);
+    }
+    return svg;
+  }
+
+  window.renderPlayWaterPlant = function (ctx) {
+    const { state, element, button, photo } = ctx;
+    const { tray, scene, advance, animate, motion } = activity(ctx, 'water-plant', wateringPrompts);
+    const step = state.step;
+    const filling = motion === 'fill-can';
+    const pouring = motion === 'water-pot';
+    const done = step === 3;
+    const sinkSide = element('div', 'kc-watering-station kc-watering-sink');
+    const potSide = element('div', 'kc-watering-station kc-watering-pot');
+    sinkSide.append(element('span', 'kc-station-label', '싱크대'), photo(kitchen('sink', '싱크대'), 'kc-watering-sink-photo'));
+    potSide.append(element('span', 'kc-station-label', '화분'), photo(floweringPot, 'kc-flowering-pot'));
+    scene.append(sinkSide, potSide);
+
+    if (step === 0) {
+      const place = dropZone(ctx, '싱크대에 물뿌리개 놓기', () => advance(1), 'kc-watering-sink-target');
+      sinkSide.append(place.target);
+      supply(ctx, tray, place, wateringCan);
+      return;
+    }
+
+    const waterSound = './audio/watersound.mp3';
+    if (step === 1 && !filling) {
+      const faucet = button('💧', () => animate('fill-can', 2, 1600, waterSound), 'kc-watering-faucet');
+      faucet.setAttribute('aria-label', '수도꼭지 눌러 물 받기');
+      sinkSide.append(faucet);
+    }
+    if (step === 2 && !pouring) {
+      const water = dropZone(ctx, '화분에 물 주기', () => animate('water-pot', 3, 2100, waterSound), 'kc-watering-pot-target');
+      const can = water.source(wateringCan.id, '물이 든 물뿌리개', 'kc-watering-can kc-watering-tool');
+      can.append(wateringCanArt(ctx, true));
+      sinkSide.append(can);
+      potSide.append(water.target);
+    } else {
+      const can = element('span', 'kc-watering-can');
+      can.append(wateringCanArt(ctx, filling));
+      if (pouring || done) potSide.append(can);
+      else sinkSide.append(can);
+    }
+    if (filling) sinkSide.append(wateringStream(['M144 111 Q144 143 149 177', 'M146 112 Q146 150 151 174'], 'fill'));
+    if (pouring) potSide.append(wateringStream([
+      'M158 151 Q158 192 113 263', 'M158 151 Q163 194 121 264', 'M158 151 Q166 196 129 265'
+    ], 'pour'));
+  };
 
   function cupArt(ctx, fill) {
     const art = ctx.element('span', 'kc-cup-art');
