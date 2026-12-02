@@ -342,9 +342,10 @@
   }
 }
 @media (max-width: 560px) {
+  .recycling-game--materials { flex-shrink: 0; }
   .recycling-game--materials .recycling-bins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .recycling-bin-body { width: min(100%, 102px); }
-  .recycling-object--material { height: clamp(132px, 23svh, 190px); }
+  .recycling-bin-body { width: min(100%, 92px); }
+  .recycling-object--material { height: clamp(118px, 19svh, 168px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .recycling-drop-photo { animation: none; display: none; }
