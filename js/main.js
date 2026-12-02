@@ -46,6 +46,9 @@ function breadcrumbText() {
 }
 const mainPager = window.createTilePager({
   getScopeKey: () => navStack.map((x) => x.key).join("/"),
+  getPageSize: () => currentKey() === "photoAacHome" && window.matchMedia("(max-width: 760px)").matches
+    ? 4
+    : undefined,
   render,
   speak
 });
@@ -2628,6 +2631,7 @@ function isMainMenuScreenKey() {
 function shouldHideQuickToiletOnScreen() {
   const key = currentKey();
   return isMainMenuScreenKey()
+    || key === "photoAacHome"
     || key === "studyTeachingAids"
     || key === "studyAppLearning"
     || key.startsWith("schedule")
@@ -2818,7 +2822,7 @@ function renderButtons(items, layout) {
   const visibleItems = sideNavItems.length
     ? pageInfo.items.filter((item) => item.label !== "다음" && item.label !== "이전")
     : pageInfo.items;
-  const extraGridClass = `${currentKey() === "mealDrink" ? " grid--meal-drink" : ""}${currentKey() === "toilet" ? " grid--toilet" : ""}${currentKey() === "studyTeachingAids" ? " grid--teaching-aids" : ""}${compactMainMenu ? " grid--mobile-main-menu" : ""}`;
+  const extraGridClass = `${currentKey() === "mealDrink" ? " grid--meal-drink" : ""}${currentKey() === "toilet" ? " grid--toilet" : ""}${currentKey() === "studyTeachingAids" ? " grid--teaching-aids" : ""}${compactMainMenu ? " grid--mobile-main-menu" : ""}${currentKey() === "photoAacHome" ? " grid--photo-aac-home" : ""}`;
   const autoSideNavCount = usesSideFrame && pageInfo.paged
     ? Number(pageInfo.page > 0) + Number(pageInfo.page < pageInfo.totalPages - 1)
     : 0;
