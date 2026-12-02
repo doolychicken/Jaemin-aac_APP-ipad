@@ -10,6 +10,7 @@
   const turner = kitchen('turner', '뒤집개');
   const friedEgg = kitchen('fried-egg', '계란프라이');
   const plate = kitchen('plate', '접시');
+  const utensils = { spoon: kitchen('spoon', '숟가락'), fork: kitchen('fork', '포크') };
   const drinks = './images/sticker_food/drinks.png';
   const drinkCrop = crop => ({ image: drinks, sheet: [1086, 1448], crop });
   const blenderLid = drinkCrop([146, 1060, 142, 58]);
@@ -18,6 +19,7 @@
   const milk = { id: 'milk', label: '우유', ...drinkCrop([422, 737, 246, 316]) };
   const cup = { image: './images/home_books/kitchen-tools-v2.png', sheet: [1536, 1024], crop: [131, 77, 241, 394] };
   const waiting = { image: './images/play_household/receive-water.png' };
+  const readyForBite = { image: './images/play_household/eat-egg-ready.webp' };
   const peelingBanana = { image: './images/photo_aac/actions_16.jpg' };
   const fruits = {
     banana: {
@@ -31,11 +33,13 @@
     }
   };
 
+  const fryStep = { plate: 6, scoop: 7, feed: 8, done: 9 };
   const fryPrompts = [
     '프라이팬을 가스레인지에 올려요', '손잡이를 돌려 불을 켜요', '팬에 식용유를 둘러요',
     '팬 위에서 달걀을 깨요', '뒤집개로 달걀을 뒤집어요', '손잡이를 돌려 불을 꺼요',
     '계란프라이를 접시에 담아요',
-    '계란프라이가 완성됐어요!'
+    '숟가락으로 뜨거나 포크로 찍어요', '프라이 한입을 아이에게 먹여요',
+    '계란프라이를 한입 먹었어요!'
   ];
   const blendStep = { choose: 0, peel: 1, fruit: 2, milk: 3, lid: 4, blend: 5, pour: 6, serve: 7, done: 8 };
   const blendPrompts = [
@@ -209,26 +213,70 @@
     return art;
   }
 
+  function utensilWithBite(ctx, utensil) {
+    const art = ctx.element('span', 'kc-bite-art');
+    art.append(ctx.photo(utensil, 'kc-bite-utensil'), ctx.photo(friedEgg, 'kc-egg-bite'));
+    return art;
+  }
+
+  function serveFriedEgg(ctx, tray, scene, advance, animate, motion) {
+    const { state, element, photo } = ctx;
+    const step = state.step;
+    const plateSide = element('div', 'kc-eating-panel kc-eating-plate');
+    const portrait = element('div', 'kc-eating-panel kc-eating-child');
+    plateSide.append(photo(plate, 'kc-meal-plate'), photo(friedEgg,
+      step === fryStep.scoop ? 'kc-meal-egg' : 'kc-meal-egg kc-meal-egg--tasted'));
+    portrait.append(photo(step === fryStep.feed ? readyForBite : waiting, 'kc-eating-portrait'));
+    scene.classList.add('kc-eating-scene');
+    scene.append(plateSide, portrait);
+
+    if (step === fryStep.scoop) {
+      const scoop = dropZone(ctx, '접시에서 계란프라이 뜨기', id => {
+        state.kitchenUtensil = id;
+        advance(fryStep.feed);
+      }, 'kc-scoop-target');
+      plateSide.append(scoop.target);
+      Object.values(utensils).forEach(utensil => supply(ctx, tray, scoop, utensil));
+      return;
+    }
+
+    const utensil = utensils[state.kitchenUtensil] || utensils.spoon;
+    if (motion === 'eat-bite') {
+      const bite = element('span', 'kc-feeding-path');
+      bite.append(utensilWithBite(ctx, utensil));
+      portrait.append(bite);
+    } else if (step === fryStep.feed) {
+      const feed = dropZone(ctx, '아이에게 한입 먹이기', () => animate('eat-bite', fryStep.done, 1350), 'kc-mouth-target');
+      const name = utensil.id === 'fork' ? '포크에 찍은 프라이' : '숟가락에 담긴 프라이';
+      const control = feed.source(utensil.id, name, 'kc-tool kc-fed-tool');
+      control.append(utensilWithBite(ctx, utensil), element('strong', '', utensil.label));
+      portrait.append(feed.target);
+      tray.append(control);
+    }
+  }
+
   window.renderPlayFriedEgg = function (ctx) {
     const { state, element, button, photo } = ctx;
     const { tray, scene, advance, animate, motion } = activity(ctx, 'fry', fryPrompts);
     const step = state.step;
-    const plateStep = fryPrompts.length - 2;
-    const plating = step === plateStep && !motion;
-    const plated = step > plateStep || motion === 'plate';
-    const burning = step >= 2 && step < 6;
-    scene.classList.toggle('kc-serving-scene', step >= plateStep);
+    if (step >= fryStep.scoop) {
+      serveFriedEgg(ctx, tray, scene, advance, animate, motion);
+      return;
+    }
+    const plating = step === fryStep.plate && !motion;
+    const burning = step >= 2 && step < fryStep.plate;
+    scene.classList.toggle('kc-serving-scene', step === fryStep.plate);
     scene.append(photo(stove, 'kc-stove'));
     if (burning) scene.append(element('span', 'kc-flame'));
     if (step > 0) scene.append(photo(pan, 'kc-pan'));
     if (step >= 3 || motion === 'oil') scene.append(element('span', 'kc-oil-pool'));
-    if (step >= 4 && step < plateStep) scene.append(photo(friedEgg, 'kc-cooked-egg'));
-    if (step >= plateStep) scene.append(photo(plate, 'kc-serving-plate'));
-    if (plated) scene.append(photo(friedEgg, 'kc-plated-egg'));
+    if (step >= 4 && step < fryStep.plate) scene.append(photo(friedEgg, 'kc-cooked-egg'));
+    if (step === fryStep.plate) scene.append(photo(plate, 'kc-serving-plate'));
+    if (motion === 'plate') scene.append(photo(friedEgg, 'kc-plated-egg'));
 
     const knob = button('', () => {
       if (step === 1) advance(2);
-      if (step === 5) advance(plateStep);
+      if (step === 5) advance(fryStep.plate);
     }, 'kc-knob' + (burning ? ' kc-knob-on' : ''));
     knob.setAttribute('aria-label', step >= 2 ? '가스레인지 불 끄기' : '가스레인지 불 켜기');
     knob.disabled = step !== 1 && step !== 5;
@@ -236,7 +284,7 @@
     scene.append(knob);
 
     if (plating) {
-      const zone = dropZone(ctx, '접시에 계란프라이 담기', () => animate('plate', plateStep + 1, 620), 'kc-plate-target');
+      const zone = dropZone(ctx, '접시에 계란프라이 담기', () => animate('plate', fryStep.scoop, 620), 'kc-plate-target');
       const cooked = zone.source(friedEgg.id, friedEgg.label, 'kc-cooked-egg kc-egg-tool');
       cooked.append(photo(friedEgg, 'kc-egg-photo'));
       scene.append(cooked, zone.target);

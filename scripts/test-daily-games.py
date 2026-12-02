@@ -362,7 +362,7 @@ def drink_water(page):
     page.locator('.ws-board[data-water-phase="complete"]').wait_for()
 
 
-def fry_egg(page):
+def fry_egg(page, utensil="fork"):
     board = page.locator(".kc-fry")
     knob = board.locator(".kc-knob")
     tool = lambda name: board.locator(f'[data-kitchen-tool="{name}"]')
@@ -387,8 +387,18 @@ def fry_egg(page):
     assert not board.locator(".kc-plated-egg").count()
     assert not page.locator(".ps-reward-actions").count()
     tool("fried-egg").drag_to(board.locator(".kc-plate-target"))
-    board.locator(".kc-plated-egg").wait_for()
+    board.locator(".kc-meal-egg").wait_for()
+    assert tool("spoon").is_visible() and tool("fork").is_visible()
+    assert not page.locator(".ps-reward-actions").count()
+    tool(utensil).drag_to(board.locator(".kc-scoop-target"))
+    assert board.locator(".kc-fed-tool").count() == 1
+    assert tool(utensil).locator(".kc-egg-bite").is_visible()
+    assert_photos(board)
+    tool(utensil).drag_to(board.locator(".kc-mouth-target"))
+    assert board.locator(".kc-feeding-path").is_visible()
     page.locator(".ps-reward-actions").wait_for()
+    assert board.get_attribute("data-kitchen-stage") == "9"
+    assert board.locator(".kc-meal-egg--tasted").is_visible()
     assert not board.locator(".kc-cooked-egg").count()
     assert_photos(board)
 

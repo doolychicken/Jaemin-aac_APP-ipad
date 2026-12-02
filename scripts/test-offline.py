@@ -245,7 +245,11 @@ def main():
             page.locator('.kc-knob').click()
             assert page.locator('.kc-fry .kc-serving-plate').is_visible()
             place_kitchen_tool('fried-egg', '.kc-plate-target')
-            page.locator('.kc-fry[data-kitchen-stage="7"] .kc-plated-egg').wait_for()
+            page.locator('.kc-fry[data-kitchen-stage="7"] .kc-meal-egg').wait_for()
+            place_kitchen_tool('spoon', '.kc-scoop-target')
+            page.wait_for_function("document.querySelector('.kc-eating-portrait')?.naturalWidth > 0")
+            place_kitchen_tool('spoon', '.kc-mouth-target')
+            page.locator('.kc-fry[data-kitchen-stage="9"] .kc-meal-egg--tasted').wait_for()
 
             page.evaluate("""() => {
                 window.motorPlayed = false;
@@ -333,7 +337,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v484'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v485'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

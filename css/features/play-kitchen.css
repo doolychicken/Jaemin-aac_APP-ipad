@@ -194,6 +194,62 @@
   from { transform: translateY(-32%) scale(1.12); }
   to { transform: none; }
 }
+.kc-fry .kc-eating-scene {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(5px, 1.3vw, 14px);
+  aspect-ratio: auto;
+  border: 0;
+  background: none;
+}
+.kc-eating-panel {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid #cbded6;
+  border-radius: clamp(10px, 2vw, 20px);
+  overflow: hidden;
+}
+.kc-eating-plate { background: linear-gradient(150deg, #f4e4d2, #dfbd96); }
+.kc-meal-plate, .kc-meal-egg, .kc-eating-portrait { position: absolute; }
+.kc-meal-plate { inset: 10%; width: 80%; height: 80%; }
+.kc-meal-egg { inset: 24%; width: 52%; height: 52%; }
+.kc-meal-egg--tasted {
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 83% 44%, 74% 51%, 68% 65%, 77% 78%, 100% 82%, 100% 100%, 0 100%);
+}
+.kc-eating-portrait { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kc-scoop-target { inset: 17%; }
+.kc-mouth-target { top: 38%; left: 43%; width: 39%; height: 34%; }
+.kc-bite-art { display: block; position: relative; pointer-events: none; }
+.kc-fed-tool .kc-bite-art { height: clamp(74px, 15svh, 140px); aspect-ratio: .36; }
+.kc-feeding-path .kc-bite-art { width: 100%; height: 100%; }
+.kc-bite-utensil { display: block; width: 100%; height: 100%; }
+.kc-egg-bite {
+  position: absolute;
+  top: -2%;
+  left: 8%;
+  width: 84%;
+  height: 21%;
+  clip-path: ellipse(45% 40% at 50% 50%);
+}
+.kc-feeding-path {
+  position: absolute;
+  left: 66%;
+  top: 30%;
+  width: 17%;
+  height: 44%;
+  transform: rotate(-90deg);
+  animation: kc-feed-bite var(--kc-time) var(--kc-delay) ease-in-out both;
+}
+.kc-feeding-path .kc-egg-bite { animation: kc-bite-eaten var(--kc-time) var(--kc-delay) linear both; }
+@keyframes kc-feed-bite {
+  0% { transform: translate(116%, 20%) rotate(-75deg); }
+  42%, 64% { transform: rotate(-90deg); }
+  100% { transform: translate(180%, 28%) rotate(-75deg); }
+}
+@keyframes kc-bite-eaten {
+  0%, 48% { opacity: 1; }
+  57%, 100% { opacity: 0; }
+}
 .kc-turner-flip { z-index: 6; width: 12%; height: 48%; left: 43%; bottom: 40%; animation: kc-lift var(--kc-time) var(--kc-delay) ease-in-out both; }
 [data-kitchen-motion="flip"] .kc-cooked-egg { animation: kc-flip var(--kc-time) var(--kc-delay) ease-in-out both; }
 @keyframes kc-lift {
