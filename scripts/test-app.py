@@ -46,6 +46,12 @@ def tile(page, label):
     return page.locator("button.tile").filter(has=page.get_by_text(label, exact=True))
 
 
+def open_home_activities(page):
+    if page.evaluate("currentKey()") == "main":
+        page.locator("#buttonGrid .tile-nav-arrow--next").click()
+        page.wait_for_function("currentKey() === 'main_p2'")
+
+
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -67,6 +73,19 @@ def main():
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(url)
             page.wait_for_function("typeof render === 'function' && document.querySelector('#buttonGrid button')")
+
+            menu = page.locator("#buttonGrid")
+            assert page.locator("#screenTitle").inner_text() == "공부하기"
+            assert menu.locator(".tile-label").all_text_contents() == ["교구선택", "앱 공부"]
+            open_home_activities(page)
+            assert menu.locator(".tile-label").all_text_contents() == [
+                "바로 말하기", "아침 일정", "강화물", "교구선택", "사진 AAC", "재민이 놀이학교"
+            ]
+            page.wait_for_function("""() => [...document.querySelectorAll('#buttonGrid .tile img')]
+              .every(img => img.complete && img.naturalWidth > 0)""")
+            menu.locator(".tile-nav-arrow--prev").click()
+            assert page.evaluate("navStack.map(entry => entry.key)") == ["main"]
+            checks.append("study categories are the first page and six activities are on the next page")
 
             # A speech-delayed navigation must not undo a later Home action.
             go(page, "mealHome")

@@ -26,6 +26,7 @@ def main():
             page = context.new_page()
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(f'http://127.0.0.1:{server.server_port}/')
+            base.open_home_activities(page)
             page.get_by_text('재민이 놀이학교', exact=True).click()
             page.get_by_role('button', name='숫자 · 짝 맞추기', exact=True).click()
             assert page.locator('.ps-game-card').count() == 3
@@ -96,6 +97,7 @@ def main():
             page.get_by_label('고르는 그림 수').select_option('3')
             page.get_by_label('숫자 놀이 범위').select_option('5')
             page.reload()
+            base.open_home_activities(page)
             page.get_by_text('재민이 놀이학교', exact=True).click()
             page.wait_for_selector('.ps-collection')
             assert page.locator('.ps-sticker.is-collected').count() == 1

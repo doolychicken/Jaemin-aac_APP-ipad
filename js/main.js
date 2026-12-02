@@ -27,7 +27,7 @@ const openInYoutubeButton= document.getElementById("openInYoutubeButton");
 const returnHintEl       = document.getElementById("returnHint");
 
 // ── 네비게이션 상태 ──────────────────────────────────────────────────────────
-const navStack = [{ key: "main", label: "메인" }];
+const navStack = [{ key: "main", label: DATA.screens.main.title }];
 let selectedYoutube = "";
 let renderRevision = 0;
 let navigationRequest = 0;
@@ -46,9 +46,10 @@ function breadcrumbText() {
 }
 const mainPager = window.createTilePager({
   getScopeKey: () => navStack.map((x) => x.key).join("/"),
-  getPageSize: () => currentKey() === "photoAacHome" && window.matchMedia("(max-width: 760px)").matches
-    ? 4
-    : undefined,
+  getPageSize: () => {
+    if (isMainMenuScreenKey()) return 6;
+    if (currentKey() === "photoAacHome" && window.matchMedia("(max-width: 760px)").matches) return 4;
+  },
   render,
   speak
 });
@@ -777,7 +778,9 @@ function prefetchScreenImages(screenKey) {
 }
 
 function prefetchLikelyNextScreens(screenKey) {
-  if (screenKey === "outingPlace") {
+  if (screenKey === "main") {
+    prefetchScreenImages("main_p2");
+  } else if (screenKey === "outingPlace") {
     prefetchScreenImages("outingSchool");
   } else if (screenKey === "outingSchool") {
     prefetchScreenImages("outingSchoolFriends");
@@ -2623,8 +2626,7 @@ function hasVisibleToiletTile() {
   });
 }
 
-function isMainMenuScreenKey() {
-  const key = currentKey();
+function isMainMenuScreenKey(key = currentKey()) {
   return key === "main" || key.startsWith("main_p");
 }
 
@@ -2789,7 +2791,10 @@ function renderButtons(items, layout) {
   }
   const isMain  = layout === "main";
   const isMedia = layout === "media";
-  const compactMainMenu = isMainMenuScreenKey() && window.matchMedia("(max-width: 760px)").matches;
+  const isStudyLanding = currentKey() === "main";
+  const isActivityMenu = currentKey() === "main_p2";
+  const compactMainMenu = isMainMenuScreenKey() && !isStudyLanding && !isActivityMenu
+    && window.matchMedia("(max-width: 760px)").matches;
   const usesSideFrame = (isMain || isMedia) && !compactMainMenu;
   const screen = DATA.screens[currentKey()] || {};
   const filteredItems = filterCompletedTeachingAidItems(items || []);
@@ -2822,7 +2827,8 @@ function renderButtons(items, layout) {
   const visibleItems = sideNavItems.length
     ? pageInfo.items.filter((item) => item.label !== "다음" && item.label !== "이전")
     : pageInfo.items;
-  const extraGridClass = `${currentKey() === "mealDrink" ? " grid--meal-drink" : ""}${currentKey() === "toilet" ? " grid--toilet" : ""}${currentKey() === "studyTeachingAids" ? " grid--teaching-aids" : ""}${compactMainMenu ? " grid--mobile-main-menu" : ""}${currentKey() === "photoAacHome" ? " grid--photo-aac-home" : ""}`;
+  const photoMenu = isStudyLanding || isActivityMenu || currentKey() === "photoAacHome";
+  const extraGridClass = `${currentKey() === "mealDrink" ? " grid--meal-drink" : ""}${currentKey() === "toilet" ? " grid--toilet" : ""}${currentKey() === "studyTeachingAids" ? " grid--teaching-aids" : ""}${compactMainMenu ? " grid--mobile-main-menu" : ""}${photoMenu ? " grid--photo-menu" : ""}${isStudyLanding ? " grid--study-landing" : ""}${isActivityMenu ? " grid--activity-menu" : ""}`;
   const autoSideNavCount = usesSideFrame && pageInfo.paged
     ? Number(pageInfo.page > 0) + Number(pageInfo.page < pageInfo.totalPages - 1)
     : 0;
@@ -2866,6 +2872,18 @@ function renderButtons(items, layout) {
 
     const imageSpotlightScreens = ["outingPlace", "placeHome", "outingHomeplus", "outingSchool", "outingSchoolFriends", "outingSchool_p2", "outingSchool_p3"];
     const isPageControl = item.label === "다음" || item.label === "이전";
+    if (isPageControl && item.nav && isMainMenuScreenKey() && isMainMenuScreenKey(item.nav)) {
+      const previous = navStack.findIndex(entry => entry.key === item.nav);
+      if (previous >= 0) {
+        navStack.length = previous + 1;
+        selectedYoutube = "";
+      } else {
+        pushScreen(item.nav, DATA.screens[item.nav].title);
+      }
+      speak(speechText);
+      render();
+      return;
+    }
     const isPhotoAacCard = navStack.some((entry) => entry.key === "photoAacHome")
       && currentKey() !== "photoAacHome"
       && !!item.image

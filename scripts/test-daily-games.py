@@ -537,6 +537,7 @@ def main():
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(f"http://127.0.0.1:{server.server_port}/")
+            base.open_home_activities(page)
             page.get_by_text("재민이 놀이학교", exact=True).tap()
             named(page, "생활 놀이").tap()
             page.locator(".ps-settings summary").click()

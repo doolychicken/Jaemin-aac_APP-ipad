@@ -5929,14 +5929,14 @@ body {
   }
 }
 
-.grid.grid--side-pager.grid--photo-aac-home {
+.grid.grid--side-pager.grid--photo-menu {
   grid-template-columns: repeat(3, minmax(0, 245px)) minmax(70px, 110px) !important;
   grid-template-rows: repeat(2, clamp(132px, 31svh, 245px));
   align-content: start;
   gap: clamp(8px, 1.4vw, 15px);
 }
 
-.grid.grid--side-pager.grid--photo-aac-home > .tile {
+.grid.grid--side-pager.grid--photo-menu > .tile {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   width: 100% !important;
@@ -5946,18 +5946,18 @@ body {
   aspect-ratio: auto;
 }
 
-.grid.grid--photo-aac-home > .tile img {
+.grid.grid--photo-menu > .tile img {
   height: 100%;
 }
 
-.grid.grid--photo-aac-home > .tile .tile-label {
+.grid.grid--photo-menu > .tile .tile-label {
   min-height: 0;
   padding-block: 2px;
   color: #18324b;
   text-shadow: none;
 }
 
-.grid.grid--photo-aac-home > .tile-nav-arrow {
+.grid.grid--photo-menu > .tile-nav-arrow {
   width: 100%;
   height: 100%;
   aspect-ratio: auto;
@@ -5968,19 +5968,35 @@ body {
   text-shadow: none;
 }
 
-.grid.grid--photo-aac-home > .tile-nav-arrow--prev { grid-row: 1; }
-.grid.grid--photo-aac-home > .tile-nav-arrow--next { grid-row: 2; }
+.grid.grid--photo-menu > .tile-nav-arrow--prev { grid-row: 1; }
+.grid.grid--photo-menu > .tile-nav-arrow--next { grid-row: 2; }
 
-.grid.grid--photo-aac-home > .tile-nav-arrow::before {
+.grid.grid--photo-menu > .tile-nav-arrow::before {
   width: clamp(32px, 6vw, 54px);
   height: clamp(32px, 6vw, 54px);
   font-size: clamp(1rem, 3vw, 1.75rem);
 }
 
+.grid.grid--side-pager.grid--study-landing {
+  grid-template-columns: repeat(2, minmax(0, 245px)) minmax(70px, 110px) !important;
+  grid-template-rows: clamp(160px, 33svh, 245px);
+}
+
+.grid.grid--study-landing > .tile-nav-arrow--next {
+  grid-column: 3;
+  grid-row: 1;
+}
+
 @media (max-width: 760px) {
-  .grid.grid--side-pager.grid--photo-aac-home {
+  .grid.grid--side-pager.grid--photo-menu {
     grid-template-columns: repeat(2, minmax(0, 210px)) minmax(50px, 76px) !important;
     grid-template-rows: repeat(2, clamp(124px, 28svh, 210px));
+  }
+  .grid.grid--side-pager.grid--study-landing {
+    grid-template-rows: clamp(145px, 30svh, 210px);
+  }
+  .grid.grid--side-pager.grid--activity-menu {
+    grid-template-rows: repeat(3, clamp(108px, 22svh, 180px));
   }
 }
 

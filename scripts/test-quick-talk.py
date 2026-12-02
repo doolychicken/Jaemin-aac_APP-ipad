@@ -18,6 +18,7 @@ try:
   context.add_init_script(base.MOCK_SPEECH)
   page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(f'http://127.0.0.1:{server.server_port}/')
+  base.open_home_activities(page)
   page.locator('#buttonGrid').get_by_text('바로 말하기',exact=True).click()
   page.wait_for_selector('.quick-talk-card')
   expected=page.evaluate('DATA.screens.quickTalk.items.map(i=>i.speech)')
@@ -41,6 +42,7 @@ try:
    page.screenshot(path=str(out/f'quick-talk-{engine}-{w}x{h}.png'))
   page.set_viewport_size(dict(width=1024,height=768))
   page.locator('#homeButton').tap()
+  base.open_home_activities(page)
   page.get_by_text('재민이 놀이학교',exact=True).tap()
   page.locator('[data-game=kiosk]').tap()
   selected=page.locator('[data-kiosk-meal]').first
