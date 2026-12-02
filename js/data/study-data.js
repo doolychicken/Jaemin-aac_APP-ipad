@@ -340,6 +340,24 @@ function buildStudyScreensMap() {
     }
   };
 
+  const recyclingMaterials = [
+    { kind: "paper", label: "종이", object: "신문지", speech: "종이 통에 넣었어요", crop: [8, 150, 516, 296] },
+    { kind: "can", label: "캔", object: "음료수 캔", speech: "캔 통에 넣었어요", crop: [647, 11, 244, 490] },
+    { kind: "vinyl", label: "비닐", object: "비닐봉지", speech: "비닐 통에 넣었어요", crop: [1058, 11, 422, 487] },
+    { kind: "foam", label: "스티로폼", object: "스티로폼 조각", speech: "스티로폼 통에 넣었어요", crop: [11, 571, 506, 435] },
+    { kind: "glass", label: "유리", object: "유리병", speech: "유리 통에 넣었어요", crop: [687, 522, 162, 495] }
+  ].map(material => ({ ...material, image: "./images/recycling-materials.png", sheet: [1536, 1024] }));
+
+  rest.studyRecyclingMaterials = {
+    title: "분리수거 놀이",
+    layout: "recyclingGame",
+    recycling: {
+      materials: true,
+      bins: recyclingMaterials,
+      items: recyclingMaterials.map(({ kind, object, image, sheet, crop }) => ({ kind, label: object, image, sheet, crop }))
+    }
+  };
+
   rest.studyFacePartsGame = {
     title: "얼굴 완성",
     helper: "눈, 코, 입, 눈썹, 귀를 얼굴에 붙여보세요.",

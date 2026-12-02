@@ -25,6 +25,7 @@
 }
 
 .recycling-object {
+  padding: 8px;
   width: clamp(190px, 25vh, 280px);
   aspect-ratio: 1 / 1;
   border: 3px solid #bae6fd;
@@ -50,6 +51,10 @@
 }
 
 .recycling-object--ghost {
+  position: fixed;
+  z-index: 9999;
+  margin: 0;
+  pointer-events: none;
   opacity: 0.92;
   transform: scale(0.9);
   box-shadow: 0 28px 64px rgba(15, 59, 130, 0.3);
@@ -145,6 +150,7 @@
 .recycling-bin--glass { color: #7c3aed; }
 .recycling-bin--plastic { color: #0891b2; }
 .recycling-bin--foam { color: #db2777; }
+.recycling-bin--vinyl { color: #9b5c22; }
 
 .recycling-complete {
   grid-row: 1 / -1;
@@ -190,4 +196,130 @@
   .recycling-bins {
     grid-template-columns: repeat(3, minmax(120px, 1fr));
   }
+}
+
+.recycling-game--materials {
+  grid-template-rows: auto auto auto auto;
+  gap: clamp(5px, 1.5svh, 13px);
+  align-content: center;
+  min-height: 0;
+  width: min(100%, 1060px);
+  margin-inline: auto;
+  padding: clamp(8px, 1.5vw, 16px);
+  box-sizing: border-box;
+  overflow: visible;
+  border: 1px solid #cbe0d7;
+  border-radius: 22px;
+  background: #f6faf6;
+}
+
+.recycling-game--materials .recycling-status {
+  margin: 0;
+  color: #246252;
+  font-size: clamp(15px, 2.5vw, 22px);
+}
+
+.recycling-object--material {
+  width: clamp(165px, 34vw, 290px);
+  height: clamp(140px, 28svh, 235px);
+  border-color: #a2ccbc;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 4px 0 #dcece3;
+  gap: 5px;
+}
+
+.recycling-object--material[aria-pressed="true"] { outline: 4px solid #38866b; }
+.recycling-object--material.is-dragging { opacity: .35; }
+.recycling-object--material.is-sorted { visibility: hidden; }
+.recycling-object--material.recycling-object--ghost { transform: none; }
+
+.recycling-object--material .recycling-object-image {
+  width: min(92%, 250px);
+  height: 100%;
+  min-height: 0;
+  box-shadow: none;
+}
+.recycling-object--material .recycling-object-label {
+  color: #204c42;
+  text-shadow: none;
+  font-size: clamp(19px, 3vw, 28px);
+}
+.recycling-hint {
+  margin: 0;
+  min-height: 1.5em;
+  text-align: center;
+  color: #254f45;
+  font-size: clamp(16px, 2.8vw, 23px);
+  font-weight: 800;
+}
+.recycling-game--materials .recycling-bins {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 12px);
+}
+.recycling-game--materials .recycling-bin {
+  position: relative;
+  height: clamp(115px, 24svh, 195px);
+  min-width: 0;
+  grid-template-rows: 13px minmax(0, 1fr) auto;
+  gap: 4px;
+  padding: 6px 3px 8px;
+  border-width: 2px;
+  border-color: currentColor;
+  background: linear-gradient(#fff 0 13%, var(--bin-tint) 13% 100%);
+  box-shadow: 0 3px 7px #183b3920;
+}
+.recycling-game--materials .recycling-bin-lid {
+  width: 74%;
+  height: 10px;
+  opacity: 1;
+}
+.recycling-game--materials .recycling-bin-image {
+  width: min(88%, 150px);
+  height: 100%;
+  background: transparent;
+  box-shadow: none;
+}
+.recycling-game--materials .recycling-bin-label { font-size: clamp(14px, 2.5vw, 22px); }
+.recycling-game--materials .recycling-bin.is-correct {
+  border-color: #287a4a;
+  outline: 4px solid #6ab985;
+  background: #d8f4db;
+}
+.recycling-game--materials .recycling-bin--paper { color: #287b49; --bin-tint: #e5f3dc; }
+.recycling-game--materials .recycling-bin--can { color: #236198; --bin-tint: #e4f1fa; }
+.recycling-game--materials .recycling-bin--vinyl { color: #915214; --bin-tint: #fff0d6; }
+.recycling-game--materials .recycling-bin--foam { color: #9a3f63; --bin-tint: #f8e9ed; }
+.recycling-game--materials .recycling-bin--glass { color: #674b9a; --bin-tint: #eee8fb; }
+
+.recycling-drop-photo {
+  position: absolute;
+  top: -38%;
+  left: 29%;
+  z-index: 2;
+  width: 42%;
+  height: 54%;
+  pointer-events: none;
+  animation: recycling-drop .58s ease-in both;
+}
+@keyframes recycling-drop {
+  0% { transform: translateY(-26%) scale(.9); opacity: 1; }
+  63% { transform: translateY(74%) scale(.56); opacity: 1; }
+  100% { transform: translateY(94%) scale(.28); opacity: 0; }
+}
+
+@media (min-width: 561px) and (min-height: 870px) and (orientation: portrait) {
+  .recycling-object--material {
+    width: clamp(260px, 45vw, 356px);
+    height: clamp(250px, 32svh, 325px);
+  }
+  .recycling-game--materials .recycling-bin { height: clamp(184px, 25svh, 232px); }
+}
+@media (max-width: 560px) {
+  .recycling-game--materials .recycling-bins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .recycling-game--materials .recycling-bin { height: clamp(96px, 16svh, 128px); }
+  .recycling-object--material { height: clamp(132px, 23svh, 190px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recycling-drop-photo { animation: none; display: none; }
 }

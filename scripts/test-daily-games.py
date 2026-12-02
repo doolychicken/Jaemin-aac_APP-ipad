@@ -427,6 +427,42 @@ def blend_fruit(page):
             named(page, "한 번 더").tap()
 
 
+def sort_recycling(page):
+    game = page.locator(".recycling-game--materials")
+    source = game.locator(".recycling-object")
+    bins = game.locator(".recycling-bin")
+    expected = ["paper", "can", "vinyl", "foam", "glass"]
+    assert bins.evaluate_all("nodes => nodes.map(bin => bin.dataset.kind)") == expected
+    assert_photos(game)
+    first = source.get_attribute("data-kind")
+    wrong = game.locator(f".recycling-bin:not([data-kind='{first}'])").first
+    wrong.tap()
+    assert source.get_attribute("data-kind") == first
+    source.drag_to(wrong)
+    assert "다른 통" in game.get_by_role("status").inner_text()
+    assert source.get_attribute("data-kind") == first
+
+    seen = []
+    for index in range(5):
+        kind = source.get_attribute("data-kind")
+        seen.append(kind)
+        target = bins.and_(game.locator(f'[data-kind="{kind}"]'))
+        if index == 1:
+            source.tap()
+            assert source.get_attribute("aria-pressed") == "true"
+            target.tap()
+        else:
+            source.drag_to(target)
+        assert target.evaluate("bin => bin.classList.contains('is-correct')")
+        assert target.locator(".recycling-drop-photo").count() == 1
+        if index < 4:
+            game.locator(".recycling-status").get_by_text(f"{index + 2} / 5", exact=True).wait_for()
+    assert set(seen) == set(expected)
+    assert game.locator(".recycling-complete-score").inner_text() == "5개를 맞췄어요"
+    named(page, "처음부터 다시").tap()
+    assert source.is_visible()
+
+
 def shop_mart(page):
     cart = page.locator(".mart-cart-cart")
     assert page.locator(".mart-cart-round").inner_text() == "1/4"
@@ -475,6 +511,17 @@ def main():
             shop_mart(page)
             assert named(page, "생활 놀이").get_attribute("aria-pressed") == "true"
             print("PASS: mart cart, checkout, continue and return to play school", flush=True)
+            page.locator("[data-game=recycling]").tap()
+            sort_recycling(page)
+            page.locator("#backButton").tap()
+            assert page.locator("[data-game=recycling]").is_visible()
+            base.go(page, "studyRecyclingGame")
+            page.locator('.recycling-bin[data-kind="plastic"]').wait_for()
+            legacy = page.locator(".recycling-object")
+            kind = legacy.get_attribute("data-kind")
+            legacy.drag_to(page.locator(f'.recycling-bin[data-kind="{kind}"]'))
+            page.locator(".recycling-status").get_by_text("미션 2/10", exact=True).wait_for()
+            print("PASS: five recycling materials, tap alternative, restart and previous game", flush=True)
             assert not errors, errors
             browser.close()
     finally:

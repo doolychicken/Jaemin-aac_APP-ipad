@@ -148,7 +148,7 @@ def main():
             print('PASS: morning date/weather board and hospital speech work offline', flush=True)
 
             page.evaluate("pushScreen('playSchoolHome', '놀이학교'); render();")
-            assert page.locator('.ps-game-card').count() == 12
+            assert page.locator('.ps-game-card').count() == 13
             page.get_by_role('button', name='먼저 해봐요', exact=True).click()
             assert page.locator('.ps-game-card').count() == 2
             page.locator('[data-game="carwash"]').click()
@@ -165,7 +165,7 @@ def main():
             page.wait_for_function("before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=recorded_before_order)
             page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).click()
             page.get_by_role('button', name='전체', exact=True).click()
-            assert page.locator('.ps-game-card').count() == 27
+            assert page.locator('.ps-game-card').count() == 28
             page.locator('[data-game="match"]').click()
             page.locator('[data-choice="juice"]').drag_to(page.locator('.ps-drop-target').first)
             assert page.locator('.ps-reward-actions').count() == 1
@@ -268,6 +268,26 @@ def main():
             assert page.locator('.kc-sipping').get_attribute('src').endswith('drink-banana.png')
             print('PASS: both kitchen activities, real motor audio and smoothie photo work offline', flush=True)
 
+            page.evaluate("pushScreen('studyRecyclingMaterials', '분리수거 놀이'); render();")
+            assert page.evaluate("""async () => {
+                const image = new Image();
+                image.src = document.querySelector('.recycling-object svg image').getAttribute('href');
+                await image.decode();
+                return image.naturalWidth > 0;
+            }""")
+            for turn in range(5):
+                item = page.locator('.recycling-object')
+                material = item.get_attribute('data-kind')
+                spoken_before = page.evaluate('window.recordedEnds')
+                item.drag_to(page.locator(f'.recycling-bin[data-kind="{material}"]'))
+                if turn < 4:
+                    page.get_by_text(f'{turn + 2} / 5', exact=True).wait_for()
+            assert page.locator('.recycling-complete-score').inner_text() == '5개를 맞췄어요'
+            page.wait_for_function(
+                "before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=spoken_before
+            )
+            print('PASS: all five recycling materials and recorded feedback work offline', flush=True)
+
             page.evaluate("pushScreen('playSchool_music', '악기 소리 놀이'); render();")
             signatures = []
             for instrument in ['piano', 'drum', 'guitar', 'bell']:
@@ -304,7 +324,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v474'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v475'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)
