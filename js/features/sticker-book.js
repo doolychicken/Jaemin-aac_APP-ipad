@@ -391,7 +391,7 @@
       }
       return layer;
     }
-    function attachDrag(card, stage, target, piece, accept) {
+    function attachDrag(card, stage, target, piece, accept, select) {
       card.addEventListener('pointerdown', event => {
         if (!ready || dragCancel || event.button !== 0 || event.isPrimary === false) return;
         event.preventDefault();
@@ -446,7 +446,7 @@
           cleanup();
           if (success) accept();
           else if (moved) { target.classList.add('sb-show-hint'); notice('괜찮아요. 표시된 자리에 다시 놓아보세요.'); }
-          else say(piece.label);
+          else select();
         }
         dragCancel = cleanup;
         document.addEventListener('pointermove', move, { capture: true, passive: false });
@@ -489,7 +489,7 @@
       const tray = el('aside', 'sb-tray');
       tray.setAttribute('aria-label', '지금 붙일 스티커');
       workspace.append(tray); root.append(workspace);
-      const status = el('p', 'sb-status', done ? (catalog.completeMessage || roomName + ' 꾸미기를 완성했어요!') : matched ? '잘 붙였어요! 다음 스티커도 만나볼까요?' : '스티커를 꾹 잡고 표시된 자리로 옮겨요.');
+      const status = el('p', 'sb-status', done ? (catalog.completeMessage || roomName + ' 꾸미기를 완성했어요!') : matched ? '잘 붙였어요! 다음 스티커도 만나볼까요?' : '스티커를 누르거나 끌어다 놓아요.');
       status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
       if (!controls) root.append(status);
       const footer = el('div', 'sb-footer');
@@ -516,19 +516,35 @@
       } else {
         tray.append(el('span', 'sb-kicker', piece.positionCue || '이번 스티커'), el('h2', 'sb-piece-label', piece.label));
         const card = button('', event => {
-          // Keyboard/switch access is explicit; ordinary taps do not place a sticker.
           if (event.detail !== 0 || !ready) return;
-          armed = true; target.focus(); notice('선택했어요. 붙일 자리에서 확인을 눌러 주세요.');
+          select();
+          target.focus({ preventScroll: true });
         }, 'sb-card');
         card.dataset.piece = piece.id;
-        card.setAttribute('aria-label', `${piece.label} 스티커, 끌어서 붙이기`);
+        card.setAttribute('aria-label', `${piece.label} 스티커, 누르거나 끌어서 붙이기`);
+        card.setAttribute('aria-pressed', 'false');
         card.disabled = true;
-        card.append(sprite(piece)); tray.append(card);
+        const closeUp = ['remote', 'acremote', 'paddle', 'ladle', 'scarf', 'winter-scarf'].includes(piece.id);
+        if (closeUp) card.classList.add('sb-card--close-up');
+        card.append(sprite(closeUp ? { ...piece, fit: false } : piece));
+        const applianceId = { remote: 'tv', acremote: 'aircon' }[piece.id];
+        if (catalog.id === 'living' && applianceId) {
+          const appliance = catalog.chapters.flatMap(group => group.pieces).find(item => item.id === applianceId);
+          if (appliance) card.append(sprite(appliance, 'sb-card-context'));
+        }
+        tray.append(card);
         tray.append(button('이름 듣기', () => say(piece.label), 'sb-button sb-listen'));
         const target = button('', () => { if (armed && ready) accept(); }, 'sb-target');
         target.setAttribute('aria-label', [piece.label, piece.positionCue, '붙일 자리'].filter(Boolean).join(' '));
         target.append(sprite(piece, 'sb-guide'), el('span', 'sb-target-tag', piece.positionCue || '여기에'));
         if (saved.hints) target.classList.add('sb-show-hint');
+        function select() {
+          armed = true;
+          card.setAttribute('aria-pressed', 'true');
+          target.classList.add('sb-show-hint', 'sb-tap-ready');
+          notice('불이 켜진 자리를 눌러요.');
+          say(piece.label);
+        }
         stage.append(target);
         tray.append(button('자리 보기', () => { target.classList.add('sb-show-hint'); notice('표시된 자리에 붙여요.'); }));
         let accepted = false;
@@ -540,7 +556,7 @@
           render({ chapter: chapter.id });
           root.querySelector('.sb-next')?.focus({ preventScroll: true });
         }
-        attachDrag(card, stage, target, piece, accept);
+        attachDrag(card, stage, target, piece, accept, select);
       }
       if (controls) tray.prepend(status);
       const resize = () => {

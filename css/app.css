@@ -383,9 +383,38 @@ body {
   width: 100%;
   gap: clamp(6px, 1vw, 12px);
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: auto;
   grid-auto-rows: minmax(108px, 1fr);
   overflow-y: auto;
   padding: 4px;
+}
+.quick-talk-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.quick-talk-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px solid #98bcb0;
+  border-radius: 10px;
+  background: white;
+  color: #183f3b;
+  font: inherit;
+  font-weight: 750;
+}
+.quick-talk-actions img { width: 32px; height: 32px; object-fit: contain; border-radius: 5px; }
+.quick-talk-actions .quick-talk-stop {
+  color: #772f25;
+  background: #fff2eb;
+}
+.quick-talk-actions .is-selected { outline: 3px solid #16816a; }
+.quick-talk-grid.quick-talk-grid--large {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .quick-talk-card {
   position: relative;
@@ -454,6 +483,7 @@ body {
 .quick-talk-header .back-btn { min-width: 0; min-height: 44px; white-space: nowrap; }
 @media (orientation: portrait), (max-width: 600px) {
   .quick-talk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .quick-talk-grid.quick-talk-grid--large { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .quick-talk-button { padding-inline: 10px; font-size: 15px; min-height: 48px; }

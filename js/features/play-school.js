@@ -2,6 +2,7 @@
   const GAMES = [
     { id: 'kiosk', title: '식당 키오스크', subtitle: '음식을 고르고 카드로 결제해요', image: './images/play_kiosk/gimbap.webp', tone: 'peach', group: 'daily' },
     { id: 'dishwash', title: '설거지 놀이', subtitle: '문지르고 헹군 뒤 건조대에 놓아요', book: 'kitchen', piece: 'sponge', tone: 'mint', group: 'daily' },
+    { id: 'watersteps', title: '물 마시기 순서', subtitle: '컵을 놓고 물을 받아 마셔요', book: 'kitchen', piece: 'purifier', tone: 'blue', group: 'daily' },
     { id: 'tablesetting', title: '밥상 차리기', subtitle: '밥과 국, 반찬과 수저를 놓아요', book: 'kitchen', piece: 'side-dishes', tone: 'yellow', group: 'daily' },
     { id: 'objectnames', title: '물건 이름 찾기', subtitle: '전자기기와 우리 집 물건을 구분해요', image: './images/play_household/laptop.webp', tone: 'blue', group: 'daily' },
     { id: 'yesno', title: '오엑스 놀이', subtitle: '내 마음을 말하고 사진 퀴즈를 풀어요', badge: '○ ×', tone: 'lavender', group: 'daily' },
@@ -79,7 +80,8 @@
       kiosk: window.renderPlayKiosk, dishwash: window.renderPlayDishwash,
       tablesetting: window.renderPlayTableSetting, objectnames: window.renderPlayObjectNames,
       yesno: window.renderPlayYesNo, elevator: window.renderPlayElevator,
-      lifeprep: window.renderPlayLifePrep, transportmatch: window.renderPlayLifePrep
+      lifeprep: window.renderPlayLifePrep, transportmatch: window.renderPlayLifePrep,
+      watersteps: window.renderPlayWaterSteps
     };
     let menuGroup = 'daily';
 

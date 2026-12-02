@@ -320,6 +320,23 @@ def match_transport(page):
         .every(card => DATA.screens.photoAacTransport.items.includes(card))""")
 
 
+def drink_water(page):
+    board = page.locator(".ws-board")
+    choices = board.locator(".ws-choices")
+    choices.locator('[data-water-step="1"]').tap()
+    assert board.locator(".ws-review").count() == 0
+    assert "다시" in board.get_by_role("status").inner_text()
+    choices.locator('[data-water-step="0"]').drag_to(board.locator(".ws-current"))
+    assert board.locator(".ws-review").count() == 1
+    choices.locator('[data-water-step="1"]').tap()
+    assert_photos(choices)
+    choices.locator('[data-water-step="2"]').tap()
+    assert board.locator(".ws-review strong").all_text_contents() == ["컵 놓기", "물 받기", "물 마시기"]
+    assert_photos(board)
+    page.locator(".ps-reward-actions button").tap()
+    assert board.locator(".ws-review").count() == 0
+
+
 def shop_mart(page):
     cart = page.locator(".mart-cart-cart")
     assert page.locator(".mart-cart-round").inner_text() == "1/4"
@@ -354,7 +371,7 @@ def main():
             page.locator(".ps-settings summary").click()
             page.get_by_label("고르는 그림 수").select_option("3")
             page.locator(".ps-settings summary").click()
-            games = [("kiosk", order_meal), ("dishwash", wash_dish), ("tablesetting", set_table),
+            games = [("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water), ("tablesetting", set_table),
                      ("objectnames", find_names), ("yesno", learn_yes_no), ("elevator", ride_elevator),
                      ("lifeprep", prepare_life_items), ("transportmatch", match_transport)]
             for game, check in games:

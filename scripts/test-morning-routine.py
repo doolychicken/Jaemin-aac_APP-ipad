@@ -36,6 +36,11 @@ try:
    '2026-10-21':['학교','점심 먹기','장애인 콜택시','강서 큰나무 병원','택시','집'],
    '2026-10-22':['학교','점심 먹기','수업','장애인 콜택시','사람과소통','걸어가기','집'],
    '2026-10-23':['학교','점심 먹기','장애인 콜택시','세브란스병원','푸르메 재활병원','버스','집']}
+  page.get_by_role('button',name='지금·다음 미리 보기',exact=True).tap()
+  now_next('학교','점심 먹기')
+  assert page.locator('.mr-complete').count()==0
+  page.get_by_role('button',name='일정 붙이기로 돌아가기',exact=True).tap()
+  assert page.locator('.mr-date').is_visible()
   prepare()
   # A missed drag must not advance, then a successful drag places exactly one.
   source=page.locator('.mr-source').bounding_box();drop=page.locator('.mr-drop').bounding_box()

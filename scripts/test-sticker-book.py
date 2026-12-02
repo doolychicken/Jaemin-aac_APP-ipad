@@ -54,6 +54,12 @@ def main():
             drag(target='.sb-toolbar')
             assert page.locator('.sb-next').count()==0
             assert '괜찮아요' in page.locator('.sb-status').inner_text()
+            page.locator('.sb-card').tap()
+            assert page.locator('.sb-card').get_attribute('aria-pressed')=='true'
+            page.locator('.sb-target.sb-tap-ready').tap()
+            assert saved()['placed']==['bath']
+            page.get_by_role('button',name='하나 되돌리기',exact=True).click()
+            page.wait_for_selector('.sb-card:not(:disabled)')
             drag(); assert saved()['placed']==['bath']
             page.get_by_role('button',name='다음 스티커',exact=True).click()
             # Real touch through CDP: cancellation and a successful drop.
@@ -152,7 +158,7 @@ def main():
             off=offline.new_page(); off.set_default_timeout(120000)
             off.goto(url)
             off.wait_for_function("""async () => {
-                const cache=await caches.open('jaemin-aac-v470');
+                const cache=await caches.open('jaemin-aac-v471');
                 const paths=['./images/bathroom_book/boy-two.png','./js/features/sticker-book.js','./images/home_books/kitchen-table-square.png'];
                 return navigator.serviceWorker.controller?.state === 'activated'
                     && (await Promise.all([...paths, './offline-ready.json'].map(path=>cache.match(path)))).every(Boolean);

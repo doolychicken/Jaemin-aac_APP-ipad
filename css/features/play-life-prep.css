@@ -56,6 +56,10 @@
 .lp-count { font-size: clamp(14px, 2vw, 18px); font-weight: 800; }
 .lp-slots { display: grid; grid-template-columns: repeat(var(--lp-columns), minmax(0, 1fr)); gap: 7px; }
 .lp-slots.lp-two-rows { --lp-slot-art-height: clamp(50px, 9vh, 90px); }
+.lp-slots.lp-three-items {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --lp-slot-art-height: clamp(68px, 15vh, 170px);
+}
 .lp-slot {
   display: grid;
   grid-template-rows: var(--lp-slot-art-height, clamp(82px, 17vh, 185px)) 1.2em;

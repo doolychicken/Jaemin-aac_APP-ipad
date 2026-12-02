@@ -3,7 +3,7 @@
   window.createMorningRoutine = function ({ gridEl, speak, openTalk }) {
     const KEY = "jaemin-morning-board-v1";
     let selected = "", enteredToday = "", cleanup = () => {}, config;
-    let showWholePlan = false;
+    let showWholePlan = false, preview = false;
     const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     function validDate(value) {
       return typeof value === "string" && /^20\d\d-\d\d-\d\d$/.test(value)
@@ -48,7 +48,7 @@
     }
     function changePlan(update) {
       const d = dayState(); update(d.plan); d.placed = 0; d.done = 0;
-      showWholePlan = false; save(); draw();
+      showWholePlan = false; preview = false; save(); draw();
     }
     function nowAndNext(d, complete, undo) {
       const section = node("section", "mr-focus");
@@ -66,14 +66,14 @@
         if (next) addCard("다음", next, "mr-focus-next");
         section.append(pair);
         if (!next) section.append(node("p", "mr-focus-last", "마지막 일정이에요"));
-        section.append(complete());
+        if (complete) section.append(complete());
       } else {
         const notice = node("p", "mr-focus-finished", "오늘 일정을 모두 마쳤어요.");
         notice.setAttribute("role", "status");
         notice.tabIndex = -1;
         section.append(notice);
       }
-      if (d.done > 0) {
+      if (undo && d.done > 0) {
         const completed = node("details", "mr-focus-completed");
         completed.append(node("summary", "", "마친 일정 " + d.done + "개"));
         const list = node("ol", "mr-focus-list");
@@ -102,6 +102,11 @@
         gridEl.scrollTop = 0;
         gridEl.querySelector(".mr-view-switch")?.focus({ preventScroll: true });
       }, "mr-button mr-view-switch"));
+      else if (d.plan.length) actions.append(button(preview ? "일정 붙이기로 돌아가기" : "지금·다음 미리 보기", () => {
+        preview = !preview;
+        draw();
+        gridEl.querySelector(".mr-view-switch")?.focus({ preventScroll: true });
+      }, "mr-button mr-view-switch"));
       actions.append(button("말하기", openTalk));
       header.append(node("h2", "", selected === today() ? "오늘 하루" : "다른 날 미리 보기"), actions);
       gridEl.append(header);
@@ -125,7 +130,9 @@
           gridEl.querySelector(".mr-complete")?.focus();
         });
       }
-      if (!d.datePlaced) {
+      if (!ready && preview && d.plan.length) {
+        gridEl.append(nowAndNext(d, null, null));
+      } else if (!d.datePlaced) {
         gridEl.append(node("p", "mr-instruction", "날짜 카드를 눌러 붙여요."));
       } else if (!d.weather) {
         gridEl.append(node("p", "mr-instruction", "창밖을 보고 날씨를 골라요."));
@@ -203,8 +210,8 @@
       settings.append(node("p", "", "수정은 선택한 날짜에만 적용됩니다. 일정 수정 시 붙이기와 완료 표시를 처음부터 시작합니다."));
       const dateLabel = node("label", "", "날짜 선택 ");
       const input = node("input"); input.type = "date"; input.value = selected; input.min = "2000-01-01"; input.max = "2099-12-31";
-      input.onchange = () => { if (validDate(input.value)) { selected = input.value; showWholePlan = false; draw(); } }; dateLabel.append(input); settings.append(dateLabel);
-      settings.append(button("오늘로 돌아가기", () => { selected = today(); showWholePlan = false; draw(); }));
+      input.onchange = () => { if (validDate(input.value)) { selected = input.value; showWholePlan = false; preview = false; draw(); } }; dateLabel.append(input); settings.append(dateLabel);
+      settings.append(button("오늘로 돌아가기", () => { selected = today(); showWholePlan = false; preview = false; draw(); }));
       const editor = node("ol", "mr-editor");
       d.plan.forEach((id, i) => {
         const row = node("li"); row.append(node("span", "", config.cards[id].label));
@@ -217,7 +224,7 @@
       const add = button("일정 추가", () => changePlan(plan => { if (plan.length<14) plan.push(select.value); })); add.disabled=d.plan.length>=14;
       settings.append(select, add, button("이 날짜의 기본 일정으로 초기화", () => {
         if (!window.confirm("붙인 카드와 완료 표시도 초기화할까요?")) return;
-        delete days[selected]; showWholePlan = false; dayState(); save(); draw();
+        delete days[selected]; showWholePlan = false; preview = false; dayState(); save(); draw();
       }));
       gridEl.append(settings);
     }
@@ -225,7 +232,7 @@
       render(screen) {
         config = screen;
         if (!days) load();
-        if (!selected || enteredToday !== today()) { selected = today(); enteredToday = today(); showWholePlan = false; }
+        if (!selected || enteredToday !== today()) { selected = today(); enteredToday = today(); showWholePlan = false; preview = false; }
         draw();
       },
       clear() { cleanup(); cleanup = () => {}; selected = ""; }

@@ -103,6 +103,7 @@
     const tray = element('span', 'lp-tray');
     const count = element('span', 'lp-count', countLabel + ' ' + q.picked.length + ' / ' + total);
     const slots = element('span', 'lp-slots' + (total > 2 ? ' lp-two-rows' : ''));
+    if (total === 3) slots.classList.add('lp-three-items');
     slots.style.setProperty('--lp-columns', Math.min(total, 2));
     slots.style.setProperty('--lp-slot-count', total);
     for (let index = 0; index < total; index++) {

@@ -2668,8 +2668,12 @@ function appendQuickToiletTile(options = {}) {
   gridEl.appendChild(btn);
 }
 
+const quickTalkFavorites = new Set(["에그타르트", "우유", "밥 먹기", "화장실", "TV 보기", "바나나"]);
+let quickTalkLarge = window.appStorage.load("quick-talk-large-v1", false, value => typeof value === "boolean");
+
 function renderQuickTalkCards(container, items) {
   container.replaceChildren();
+  container.classList.toggle("quick-talk-grid--large", quickTalkLarge);
   const status = document.createElement("div");
   status.className = "quick-talk-status";
   status.setAttribute("role", "status");
@@ -2679,7 +2683,49 @@ function renderQuickTalkCards(container, items) {
     status.textContent = phrase;
     speak(phrase, { quickTalk: true });
   };
-  for (const item of items) {
+  const actions = document.createElement("div");
+  actions.className = "quick-talk-actions";
+  function action(label, onClick, className = "", photo) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = label;
+    if (photo) {
+      const img = document.createElement("img");
+      img.src = photo;
+      img.alt = "";
+      img.draggable = false;
+      button.prepend(img);
+    }
+    button.addEventListener("click", onClick);
+    actions.append(button);
+    return button;
+  }
+  const size = action(quickTalkLarge ? "전체 카드" : "큰 사진", () => {
+    quickTalkLarge = !quickTalkLarge;
+    window.appStorage.save("quick-talk-large-v1", quickTalkLarge);
+    renderQuickTalkCards(container, items);
+    container.querySelector(".quick-talk-size")?.focus({ preventScroll: true });
+  }, "quick-talk-size");
+  size.setAttribute("aria-pressed", String(quickTalkLarge));
+  action("도와줘요", (event) => choose(event.currentTarget, "도와줘요"), "", "./images/emotions/help.jpg");
+  action("그만할래요", (event) => {
+    const screen = DATA.screens[currentKey()];
+    const activity = (screen?.layout === "playSchool" && screen.game)
+      || (screen?.layout === "stickerBook" && screen.chapter)
+      || ["studyPlay", "studyPuzzle", "recyclingGame", "martCartGame", "trafficLightGame",
+        "facePartsGame"].includes(screen?.layout);
+    if (quickTalkDialog?.open && activity && navStack.length > 1) {
+      quickTalkDialog.close();
+      popScreen();
+      render();
+      speak("그만할래요", { quickTalk: true });
+      return;
+    }
+    choose(event.currentTarget, "그만할래요");
+  }, "quick-talk-stop", "./images/quick_talk/take-a-break.webp");
+  container.append(actions);
+  for (const item of items.filter(item => !quickTalkLarge || quickTalkFavorites.has(item.label))) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "quick-talk-card";

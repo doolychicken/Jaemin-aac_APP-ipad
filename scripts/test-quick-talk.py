@@ -87,6 +87,19 @@ try:
   page.locator('[data-kiosk-card]').tap()
   page.locator('[data-kiosk-reader]').tap()
   assert page.locator(f'[data-kiosk-step="3"] [data-kiosk-meal="{meal}"]').is_visible()
+  launch.tap()
+  dialog.get_by_role('button',name='큰 사진',exact=True).tap()
+  favorites=dialog.locator('.quick-talk-card')
+  assert favorites.count()==6
+  assert favorites.evaluate_all("(cards) => cards.map(card => card.getAttribute('aria-label'))")==[expected[i] for i in (0,1,2,3,6,11)]
+  dialog.get_by_role('button',name='도와줘요',exact=True).tap()
+  assert page.evaluate('window.spoken.at(-1)')=='도와줘요'
+  assert page.locator(f'[data-kiosk-step="3"] [data-kiosk-meal="{meal}"]').is_visible()
+  dialog.get_by_role('button',name='전체 카드',exact=True).tap()
+  assert favorites.count()==12
+  dialog.get_by_role('button',name='그만할래요',exact=True).tap()
+  assert page.evaluate('window.spoken.at(-1)')=='그만할래요'
+  assert not dialog.is_visible() and page.evaluate('currentKey()')=='playSchoolHome'
   assert not errors,errors
   browser.close()
  print(f'PASS {engine}: 12 photo cards, proportional images, speech and return to the kiosk at five screen sizes')

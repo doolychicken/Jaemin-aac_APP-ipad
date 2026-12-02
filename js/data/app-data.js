@@ -449,6 +449,7 @@ const DATA = {
     },
     playSchool_kiosk: { title: "식당 키오스크", helper: "", hero: [], items: [], layout: "playSchool", game: "kiosk" },
     playSchool_dishwash: { title: "설거지 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "dishwash" },
+    playSchool_watersteps: { title: "물 마시기 순서", helper: "", hero: [], items: [], layout: "playSchool", game: "watersteps" },
     playSchool_tablesetting: { title: "밥상 차리기", helper: "", hero: [], items: [], layout: "playSchool", game: "tablesetting" },
     playSchool_objectnames: { title: "물건 이름 찾기", helper: "", hero: [], items: [], layout: "playSchool", game: "objectnames" },
     playSchool_yesno: { title: "오엑스 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "yesno" },
