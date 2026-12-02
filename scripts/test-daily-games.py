@@ -383,7 +383,13 @@ def fry_egg(page):
     named(page, "가스레인지 불 끄기").tap()
     assert board.get_attribute("data-kitchen-stage") == "6"
     assert board.locator(".kc-flame").count() == 0
-    assert board.locator(".kc-cooked-egg").is_visible()
+    assert board.locator(".kc-serving-plate").is_visible()
+    assert not board.locator(".kc-plated-egg").count()
+    assert not page.locator(".ps-reward-actions").count()
+    tool("fried-egg").drag_to(board.locator(".kc-plate-target"))
+    board.locator(".kc-plated-egg").wait_for()
+    page.locator(".ps-reward-actions").wait_for()
+    assert not board.locator(".kc-cooked-egg").count()
     assert_photos(board)
 
 

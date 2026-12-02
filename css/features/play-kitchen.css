@@ -159,6 +159,41 @@
 .kc-yolk { width: 36%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffd244, #ec8d19); }
 @keyframes kc-egg-falls { 0%, 20% { opacity: 0; transform: translateY(-90%) scale(.46); } 58%, 100% { opacity: 1; transform: none; } }
 .kc-cooked-egg { z-index: 4; width: 19%; height: 25%; left: 24%; top: 27%; }
+.kc-serving-scene .kc-stove { left: 5%; width: 60%; }
+.kc-serving-scene .kc-pan { left: 16%; }
+.kc-serving-scene .kc-knob { left: 25%; }
+.kc-fry button.kc-egg-tool, .ps-drag-ghost.kc-egg-tool {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #24748a;
+  border-radius: 14px;
+  background: #fff4;
+}
+.kc-fry button.kc-egg-tool { position: absolute; }
+.kc-egg-photo { display: block; width: 100%; height: 100%; pointer-events: none; }
+.kc-serving-plate, .kc-plate-target {
+  position: absolute;
+  right: 3%;
+  bottom: 7%;
+  width: 31%;
+  height: 43%;
+}
+.kc-serving-plate, .kc-plated-egg { z-index: 4; }
+.kc-plated-egg {
+  position: absolute;
+  right: 10%;
+  bottom: 15%;
+  width: 17%;
+  height: 27%;
+}
+[data-kitchen-motion="plate"] .kc-plated-egg {
+  animation: kc-egg-lands var(--kc-time) var(--kc-delay) ease-out both;
+}
+@keyframes kc-egg-lands {
+  from { transform: translateY(-32%) scale(1.12); }
+  to { transform: none; }
+}
 .kc-turner-flip { z-index: 6; width: 12%; height: 48%; left: 43%; bottom: 40%; animation: kc-lift var(--kc-time) var(--kc-delay) ease-in-out both; }
 [data-kitchen-motion="flip"] .kc-cooked-egg { animation: kc-flip var(--kc-time) var(--kc-delay) ease-in-out both; }
 @keyframes kc-lift {

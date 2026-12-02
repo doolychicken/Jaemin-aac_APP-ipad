@@ -243,7 +243,9 @@ def main():
             for tool in ('oil', 'egg', 'turner'):
                 place_kitchen_tool(tool, '.kc-pan-target')
             page.locator('.kc-knob').click()
-            assert page.locator('.kc-fry[data-kitchen-stage="6"] .kc-cooked-egg').is_visible()
+            assert page.locator('.kc-fry .kc-serving-plate').is_visible()
+            place_kitchen_tool('fried-egg', '.kc-plate-target')
+            page.locator('.kc-fry[data-kitchen-stage="7"] .kc-plated-egg').wait_for()
 
             page.evaluate("""() => {
                 window.motorPlayed = false;
@@ -331,7 +333,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v480'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v481'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

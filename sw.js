@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=478');
+importScripts('./js/data/speech-manifest.js?v=481');
 
-const CACHE_VERSION = 'v480';
+const CACHE_VERSION = 'v481';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
