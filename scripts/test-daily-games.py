@@ -362,6 +362,71 @@ def drink_water(page):
     page.locator('.ws-board[data-water-phase="complete"]').wait_for()
 
 
+def fry_egg(page):
+    board = page.locator(".kc-fry")
+    knob = board.locator(".kc-knob")
+    tool = lambda name: board.locator(f'[data-kitchen-tool="{name}"]')
+    assert knob.is_disabled()
+    tool("pan").drag_to(board.locator(".kc-burner-target"))
+    knob.tap()
+    assert board.locator(".kc-flame").is_visible()
+    tool("oil").drag_to(board.locator(".kc-pan-target"))
+    assert board.get_attribute("data-kitchen-motion") == "oil"
+    tool("egg").wait_for()
+    tool("egg").tap()
+    board.locator(".kc-pan-target").tap()
+    assert board.locator(".kc-shells").is_visible()
+    tool("turner").wait_for()
+    tool("turner").drag_to(board.locator(".kc-pan-target"))
+    assert board.locator(".kc-turner-flip").is_visible()
+    page.evaluate("render()")
+    named(page, "가스레인지 불 끄기").tap()
+    assert board.get_attribute("data-kitchen-stage") == "6"
+    assert board.locator(".kc-flame").count() == 0
+    assert board.locator(".kc-cooked-egg").is_visible()
+    assert_photos(board)
+
+
+def blend_fruit(page):
+    board = page.locator(".kc-blend")
+    power = board.locator(".kc-power")
+    target = board.locator(".kc-jar-target")
+    tool = lambda name: board.locator(f'[data-kitchen-tool="{name}"]')
+    page.evaluate("""() => {
+        window.blenderSoundRequested = 0;
+        const play = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function (...args) {
+            if (this.src.endsWith('/blender-motor.wav')) window.blenderSoundRequested++;
+            return play.apply(this, args);
+        };
+    }""")
+    for round_number, fruit in enumerate(("strawberry", "banana"), 1):
+        assert power.is_disabled()
+        assert tool("strawberry").is_visible() and tool("banana").is_visible()
+        tool(fruit).drag_to(target)
+        tool("milk").wait_for()
+        tool("milk").tap()
+        target.tap()
+        named(page, "믹서기 뚜껑 닫기").tap()
+        power.tap()
+        assert board.get_attribute("data-kitchen-motion") == "blend"
+        assert page.evaluate("window.blenderSoundRequested") == round_number
+        assert board.locator(".kc-jar-juice").is_visible()
+        jug = tool("jug")
+        jug.wait_for()
+        jug.drag_to(board.locator(".kc-empty-cup-target"))
+        assert board.locator(".kc-pour-stream").is_visible()
+        tool("juice").wait_for()
+        tool("juice").drag_to(board.locator(".kc-hand-target"))
+        assert board.locator(".kc-sip-cup").is_visible()
+        page.locator('.kc-blend[data-kitchen-stage="6"]').wait_for()
+        assert board.locator(".kc-sipping").get_attribute("src").endswith(f"drink-{fruit}.png")
+        assert_photos(board)
+        if fruit == "strawberry":
+            page.locator(".ps-reward-actions button").tap()
+            named(page, "한 번 더").tap()
+
+
 def shop_mart(page):
     cart = page.locator(".mart-cart-cart")
     assert page.locator(".mart-cart-round").inner_text() == "1/4"
@@ -396,7 +461,8 @@ def main():
             page.locator(".ps-settings summary").click()
             page.get_by_label("고르는 그림 수").select_option("3")
             page.locator(".ps-settings summary").click()
-            games = [("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water), ("tablesetting", set_table),
+            games = [("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water),
+                     ("fryegg", fry_egg), ("fruitblend", blend_fruit), ("tablesetting", set_table),
                      ("objectnames", find_names), ("yesno", learn_yes_no), ("elevator", ride_elevator),
                      ("lifeprep", prepare_life_items), ("transportmatch", match_transport)]
             for game, check in games:

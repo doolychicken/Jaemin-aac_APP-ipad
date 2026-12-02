@@ -148,7 +148,7 @@ def main():
             print('PASS: morning date/weather board and hospital speech work offline', flush=True)
 
             page.evaluate("pushScreen('playSchoolHome', '놀이학교'); render();")
-            assert page.locator('.ps-game-card').count() == 10
+            assert page.locator('.ps-game-card').count() == 12
             page.get_by_role('button', name='먼저 해봐요', exact=True).click()
             assert page.locator('.ps-game-card').count() == 2
             page.locator('[data-game="carwash"]').click()
@@ -165,7 +165,7 @@ def main():
             page.wait_for_function("before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=recorded_before_order)
             page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).click()
             page.get_by_role('button', name='전체', exact=True).click()
-            assert page.locator('.ps-game-card').count() == 25
+            assert page.locator('.ps-game-card').count() == 27
             page.locator('[data-game="match"]').click()
             page.locator('[data-choice="juice"]').drag_to(page.locator('.ps-drop-target').first)
             assert page.locator('.ps-reward-actions').count() == 1
@@ -233,6 +233,41 @@ def main():
             )
             print('PASS: offline water cup interaction, animation, photos and audio', flush=True)
 
+            def place_kitchen_tool(name, target):
+                page.locator(f'[data-kitchen-tool="{name}"]').click()
+                page.locator(target).click()
+
+            page.evaluate("pushScreen('playSchool_fryegg', '계란프라이 만들기'); render();")
+            place_kitchen_tool('pan', '.kc-burner-target')
+            page.locator('.kc-knob').click()
+            for tool in ('oil', 'egg', 'turner'):
+                place_kitchen_tool(tool, '.kc-pan-target')
+            page.locator('.kc-knob').click()
+            assert page.locator('.kc-fry[data-kitchen-stage="6"] .kc-cooked-egg').is_visible()
+
+            page.evaluate("""() => {
+                window.motorPlayed = false;
+                const play = HTMLMediaElement.prototype.play;
+                HTMLMediaElement.prototype.play = function (...args) {
+                    if (this.src.endsWith('/blender-motor.wav')) {
+                        this.addEventListener('playing', () => { window.motorPlayed = true; }, { once: true });
+                    }
+                    return play.apply(this, args);
+                };
+                pushScreen('playSchool_fruitblend', '과일 주스 만들기');
+                render();
+            }""")
+            place_kitchen_tool('banana', '.kc-jar-target')
+            place_kitchen_tool('milk', '.kc-jar-target')
+            page.locator('.kc-lid').click()
+            page.locator('.kc-power').click()
+            page.wait_for_function("window.motorPlayed === true")
+            place_kitchen_tool('jug', '.kc-empty-cup-target')
+            place_kitchen_tool('juice', '.kc-hand-target')
+            page.wait_for_function("document.querySelector('.kc-blend[data-kitchen-stage=\"6\"] .kc-sipping')?.naturalWidth > 0")
+            assert page.locator('.kc-sipping').get_attribute('src').endswith('drink-banana.png')
+            print('PASS: both kitchen activities, real motor audio and smoothie photo work offline', flush=True)
+
             page.evaluate("pushScreen('playSchool_music', '악기 소리 놀이'); render();")
             signatures = []
             for instrument in ['piano', 'drum', 'guitar', 'bell']:
@@ -269,7 +304,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v473'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v474'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

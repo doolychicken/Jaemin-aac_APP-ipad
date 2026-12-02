@@ -1,0 +1,276 @@
+(function () {
+  const kitchen = (piece, label) => ({ id: piece, book: 'kitchen', piece, label });
+  const ingredientSheet = './images/play_household/frying-ingredients.png';
+  const ingredient = (id, label, crop) => ({ id, label, image: ingredientSheet, sheet: [1254, 1254], crop });
+  const oil = ingredient('oil', '식용유', [164, 99, 319, 1059]);
+  const uncappedOil = { ...oil, crop: [164, 207, 319, 951] };
+  const egg = ingredient('egg', '달걀', [735, 421, 384, 508]);
+  const pan = kitchen('pan', '프라이팬');
+  const stove = kitchen('hob', '가스레인지');
+  const turner = kitchen('turner', '뒤집개');
+  const friedEgg = kitchen('fried-egg', '계란프라이');
+  const drinks = './images/sticker_food/drinks.png';
+  const drinkCrop = crop => ({ image: drinks, sheet: [1086, 1448], crop });
+  const blenderLid = drinkCrop([146, 1060, 142, 58]);
+  const blenderJar = drinkCrop([146, 1118, 142, 169]);
+  const blenderBase = drinkCrop([146, 1287, 142, 152]);
+  const milk = { id: 'milk', label: '우유', ...drinkCrop([422, 737, 246, 316]) };
+  const cup = { image: './images/home_books/kitchen-tools-v2.png', sheet: [1536, 1024], crop: [131, 77, 241, 394] };
+  const waiting = { image: './images/play_household/receive-water.png' };
+  const fruits = {
+    banana: {
+      id: 'banana', label: '바나나', image: './images/mart_items/banana.png',
+      drink: './images/play_household/drink-banana.png', color: '#ffe39b', light: '#fff3c4'
+    },
+    strawberry: {
+      id: 'strawberry', label: '딸기', image: './images/mart_items/strawberry.png',
+      drink: './images/play_household/drink-strawberry.png', color: '#f197ad', light: '#ffd3da'
+    }
+  };
+
+  const fryPrompts = [
+    '프라이팬을 가스레인지에 올려요', '손잡이를 돌려 불을 켜요', '팬에 식용유를 둘러요',
+    '팬 위에서 달걀을 깨요', '뒤집개로 달걀을 뒤집어요', '손잡이를 돌려 불을 꺼요',
+    '계란프라이가 완성됐어요!'
+  ];
+  const blendPrompts = [
+    '바나나나 딸기를 믹서기에 넣어요', '믹서기에 우유를 부어요', '뚜껑을 닫아요',
+    '믹서기 버튼을 눌러요', '갈린 주스를 컵에 따라요', '주스 컵을 아이에게 주세요', '주스를 마셨어요!'
+  ];
+
+  function activity(ctx, kind, prompts) {
+    const { board, state, element } = ctx;
+    const final = prompts.length - 1;
+    const motion = state.kitchenMotion;
+    board.classList.add('kc-board', 'kc-' + kind);
+    board.classList.toggle('kc-still', ctx.settings.motion === 'still');
+    board.dataset.kitchenStage = String(state.step);
+    const instruction = element('h2', 'kc-heading', prompts[state.step]);
+    instruction.setAttribute('role', 'status');
+    board.append(instruction);
+    const layout = element('div', 'kc-layout');
+    const tray = element('div', 'kc-tools');
+    const scene = element('div', 'kc-scene');
+    layout.append(tray, scene);
+    board.append(layout);
+
+    function advance(step) {
+      if (!board.isConnected) return;
+      state.kitchenPicked = null;
+      state.step = step;
+      if (step === final) ctx.win(prompts[final]);
+      else ctx.draw();
+    }
+
+    function animate(name, next, duration, sound) {
+      if (!board.isConnected || state.kitchenMotion) return;
+      state.kitchenPicked = null;
+      state.kitchenMotion = { name, next, duration, started: performance.now() };
+      if (sound) ctx.playEffect(sound, 0.6);
+      ctx.draw();
+    }
+
+    if (motion) {
+      const elapsed = Math.min(motion.duration, performance.now() - motion.started);
+      board.dataset.kitchenMotion = motion.name;
+      board.style.setProperty('--kc-time', motion.duration + 'ms');
+      board.style.setProperty('--kc-delay', -elapsed + 'ms');
+      ctx.after(motion.duration - elapsed, () => {
+        ctx.stopEffect();
+        state.kitchenMotion = null;
+        advance(motion.next);
+      });
+    } else if (state.step !== final) {
+      ctx.promptOnce(prompts[state.step]);
+    }
+    return { tray, scene, advance, animate, motion: motion?.name };
+  }
+
+  function dropZone(ctx, label, apply, className) {
+    const sources = new Map();
+    const { state, board, button } = ctx;
+    const target = button('', () => {
+      if (sources.has(state.kitchenPicked)) accept(state.kitchenPicked);
+    }, 'kc-target ' + className);
+    target.setAttribute('aria-label', label);
+    function update() {
+      target.classList.toggle('kc-selected', sources.has(state.kitchenPicked));
+      for (const [id, source] of sources) source.setAttribute('aria-pressed', String(id === state.kitchenPicked));
+    }
+    function accept(id) {
+      if (board.isConnected && !state.kitchenMotion) apply(id);
+    }
+    return {
+      target,
+      source(id, name, style = 'kc-tool') {
+        const control = button('', () => {
+          state.kitchenPicked = state.kitchenPicked === id ? null : id;
+          update();
+          if (state.kitchenPicked && control.matches(':focus-visible')) target.focus({ preventScroll: true });
+        }, style);
+        control.dataset.kitchenTool = id;
+        control.setAttribute('aria-label', name);
+        sources.set(id, control);
+        ctx.bindDrag(control, target, () => accept(id));
+        update();
+        return control;
+      }
+    };
+  }
+
+  function supply(ctx, tray, zone, item) {
+    const control = zone.source(item.id, item.label);
+    control.append(ctx.photo(item, 'kc-tool-photo'), ctx.element('strong', '', item.label));
+    tray.append(control);
+  }
+
+  function cupArt(ctx, fill) {
+    const art = ctx.element('span', 'kc-cup-art');
+    art.setAttribute('aria-hidden', 'true');
+    art.append(ctx.photo(cup, 'kc-cup-photo'));
+    if (fill) art.append(ctx.element('span', 'kc-cup-juice' + (fill === 'pour' ? ' kc-juice-rising' : '')));
+    return art;
+  }
+
+  window.renderPlayFriedEgg = function (ctx) {
+    const { state, element, button, photo } = ctx;
+    const { tray, scene, advance, animate, motion } = activity(ctx, 'fry', fryPrompts);
+    const step = state.step;
+    const burning = step >= 2 && step < 6;
+    scene.append(photo(stove, 'kc-stove'));
+    if (burning) scene.append(element('span', 'kc-flame'));
+    if (step > 0) scene.append(photo(pan, 'kc-pan'));
+    if (step >= 3 || motion === 'oil') scene.append(element('span', 'kc-oil-pool'));
+    if (step >= 4) scene.append(photo(friedEgg, 'kc-cooked-egg'));
+
+    const knob = button('', () => {
+      if (step === 1) advance(2);
+      if (step === 5) advance(6);
+    }, 'kc-knob' + (burning ? ' kc-knob-on' : ''));
+    knob.setAttribute('aria-label', step >= 2 ? '가스레인지 불 끄기' : '가스레인지 불 켜기');
+    knob.disabled = step !== 1 && step !== 5;
+    knob.append(element('span', 'kc-knob-mark'));
+    scene.append(knob);
+
+    if (motion === 'oil') {
+      scene.append(photo(uncappedOil, 'kc-oil-tilt'), element('span', 'kc-oil-stream'));
+    } else if (motion === 'crack') {
+      const shells = element('div', 'kc-shells');
+      shells.append(photo(egg, 'kc-shell-left'), photo(egg, 'kc-shell-right'));
+      const raw = element('span', 'kc-raw-egg');
+      raw.append(element('span', 'kc-yolk'));
+      scene.append(shells, raw);
+    } else if (motion === 'flip') {
+      scene.append(photo(turner, 'kc-turner-flip'));
+    } else {
+      const tool = { 0: pan, 2: oil, 3: egg, 4: turner }[step];
+      if (!tool) return;
+      const zone = dropZone(ctx, step === 0 ? '가스레인지 위 프라이팬 자리' : '프라이팬 안', () => {
+        if (step === 0) advance(1);
+        if (step === 2) animate('oil', 3, 950);
+        if (step === 3) animate('crack', 4, 1250, './audio/effects/egg-sizzle.wav');
+        if (step === 4) animate('flip', 5, 1150);
+      }, step === 0 ? 'kc-burner-target' : 'kc-pan-target');
+      if (step === 0) zone.target.append(photo(pan, 'kc-pan-guide'));
+      scene.append(zone.target);
+      supply(ctx, tray, zone, tool);
+    }
+  };
+
+  function jarArt(ctx, fruit, stage, motion) {
+    const { element, photo } = ctx;
+    const frame = element('span', 'kc-jar-art');
+    frame.append(photo(blenderJar, 'kc-part-photo'));
+    if (stage > 0 || motion === 'fruit') {
+      const contents = element('span', 'kc-jar-contents');
+      if (stage >= 4 || motion === 'blend') contents.append(element('span', 'kc-jar-juice'));
+      if (stage > 1 || motion === 'milk') contents.append(element('span', 'kc-jar-milk'));
+      if (stage <= 3) {
+        for (let i = 0; i < 3; i++) contents.append(photo(fruit, 'kc-fruit-piece'));
+      }
+      frame.append(contents);
+    }
+    return frame;
+  }
+
+  window.renderPlayFruitBlend = function (ctx) {
+    const { state, element, button, photo, board } = ctx;
+    const { tray, scene, advance, animate, motion } = activity(ctx, 'blend', blendPrompts);
+    const step = state.step;
+    const fruit = fruits[state.kitchenFruit] || fruits.banana;
+    board.style.setProperty('--kc-fruit', fruit.color);
+    board.style.setProperty('--kc-fruit-light', fruit.light);
+    const counter = element('div', 'kc-mix-counter');
+    const device = element('div', 'kc-device');
+    const receiver = element('div', 'kc-receiver');
+    const portrait = element('div', 'kc-portrait');
+    portrait.append(photo(waiting, 'kc-child kc-waiting'), photo({ image: fruit.drink }, 'kc-child kc-sipping'));
+    receiver.append(portrait);
+    scene.append(counter, receiver);
+    counter.append(device);
+    device.append(photo(blenderBase, 'kc-motor-base'));
+
+    const lid = button('', () => { if (step === 2 && !motion) animate('lid', 3, 600); }, 'kc-lid');
+    lid.setAttribute('aria-label', '믹서기 뚜껑 닫기');
+    lid.disabled = step !== 2 || !!motion;
+    lid.classList.toggle('kc-lid-open', step < 3 || step > 3);
+    lid.append(photo(blenderLid, 'kc-part-photo'));
+    device.append(lid);
+
+    const power = button('', () => { if (step === 3 && !motion) animate('blend', 4, 2100, './audio/effects/blender-motor.wav'); }, 'kc-power');
+    power.setAttribute('aria-label', '믹서기 작동 버튼');
+    power.disabled = step !== 3 || !!motion;
+    power.append(element('span', 'kc-power-mark'));
+    device.append(power);
+
+    if (step === 4 && !motion) {
+      const pour = dropZone(ctx, '빈 컵에 주스 따르기', () => animate('pour', 5, 1450), 'kc-empty-cup-target');
+      const jar = pour.source('jug', '주스가 든 믹서기 통', 'kc-jar kc-jar-tool');
+      jar.append(jarArt(ctx, fruit, step, motion));
+      device.append(jar);
+      pour.target.append(cupArt(ctx, false));
+      counter.append(pour.target);
+    } else if (motion === 'pour') {
+      const tilt = element('span', 'kc-jar-tilt');
+      tilt.append(jarArt(ctx, fruit, step, motion));
+      const glass = element('span', 'kc-juice-cup');
+      glass.append(cupArt(ctx, 'pour'));
+      counter.append(tilt, element('span', 'kc-pour-stream'), glass);
+    } else if (step < 5) {
+      const jar = element('div', 'kc-jar');
+      jar.append(jarArt(ctx, fruit, step, motion));
+      device.append(jar);
+    } else {
+      const jar = element('div', 'kc-jar');
+      jar.append(jarArt(ctx, fruit, 0));
+      device.append(jar);
+      if (step === 5 && !motion) {
+        const give = dropZone(ctx, '아이에게 주스 컵 건네기', () => animate('sip', 6, 1600), 'kc-hand-target');
+        const glass = give.source('juice', '주스가 담긴 컵', 'kc-juice-cup kc-full-cup-tool');
+        glass.append(cupArt(ctx, true));
+        counter.append(glass);
+        receiver.append(give.target);
+      } else if (motion === 'sip') {
+        const transfer = element('span', 'kc-sip-cup');
+        transfer.append(cupArt(ctx, true));
+        portrait.append(transfer);
+      }
+    }
+
+    if (motion === 'fruit') counter.append(photo(fruit, 'kc-fruit-drop'));
+    if (motion === 'milk') counter.append(photo(milk, 'kc-milk-tilt'), element('span', 'kc-milk-stream'));
+    if (!motion && step < 2) {
+      const zone = dropZone(ctx, '믹서기 통에 넣기', id => {
+        if (step === 0) {
+          state.kitchenFruit = id;
+          animate('fruit', 1, 850);
+        } else {
+          animate('milk', 2, 1050);
+        }
+      }, 'kc-jar-target');
+      device.append(zone.target);
+      if (step === 0) Object.values(fruits).forEach(item => supply(ctx, tray, zone, item));
+      else supply(ctx, tray, zone, milk);
+    }
+  };
+})();

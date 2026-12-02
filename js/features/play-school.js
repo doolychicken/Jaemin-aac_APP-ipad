@@ -2,7 +2,9 @@
   const GAMES = [
     { id: 'kiosk', title: '식당 키오스크', subtitle: '음식을 고르고 카드로 결제해요', image: './images/play_kiosk/gimbap.webp', tone: 'peach', group: 'daily' },
     { id: 'dishwash', title: '설거지 놀이', subtitle: '문지르고 헹군 뒤 건조대에 놓아요', book: 'kitchen', piece: 'sponge', tone: 'mint', group: 'daily' },
-    { id: 'watersteps', title: '물 마시기 순서', subtitle: '컵을 놓고 물을 받아 마셔요', book: 'kitchen', piece: 'purifier', tone: 'blue', group: 'daily' },
+    { id: 'watersteps', title: '물 마시기 순서', subtitle: '컵을 놓고 물을 받아 마셔요', book: 'kitchen', piece: 'purifier', tone: 'blue', group: 'daily', rounds: 1 },
+    { id: 'fryegg', title: '계란프라이 만들기', subtitle: '팬을 올리고 달걀을 뒤집어요', book: 'kitchen', piece: 'fried-egg', tone: 'yellow', group: 'daily', rounds: 1 },
+    { id: 'fruitblend', title: '과일 주스 만들기', subtitle: '믹서기로 과일을 갈고 컵에 따라요', book: 'kitchen', piece: 'blender', tone: 'peach', group: 'daily', rounds: 1 },
     { id: 'tablesetting', title: '밥상 차리기', subtitle: '밥과 국, 반찬과 수저를 놓아요', book: 'kitchen', piece: 'side-dishes', tone: 'yellow', group: 'daily' },
     { id: 'objectnames', title: '물건 이름 찾기', subtitle: '전자기기와 우리 집 물건을 구분해요', image: './images/play_household/laptop.webp', tone: 'blue', group: 'daily' },
     { id: 'yesno', title: '오엑스 놀이', subtitle: '내 마음을 말하고 사진 퀴즈를 풀어요', badge: '○ ×', tone: 'lavender', group: 'daily' },
@@ -88,7 +90,9 @@
       tablesetting: window.renderPlayTableSetting, objectnames: window.renderPlayObjectNames,
       yesno: window.renderPlayYesNo, elevator: window.renderPlayElevator,
       lifeprep: window.renderPlayLifePrep, transportmatch: window.renderPlayLifePrep,
-      watersteps: window.renderPlayWaterSteps
+      watersteps: window.renderPlayWaterSteps,
+      fryegg: window.renderPlayFriedEgg,
+      fruitblend: window.renderPlayFruitBlend
     };
     let menuGroup = 'daily';
 
@@ -354,7 +358,7 @@
       say(state.id === 'drive' ? '자동차 출발' : state.id === 'name' ? '내 이름은 홍재민이야' : '찾았어요. 잘했어요');
       render();
     }
-    function roundLimit() { return state.id === 'watersteps' ? 1 : settings.rounds; }
+    function roundLimit() { return GAMES.find(game => game.id === state.id)?.rounds || settings.rounds; }
     function next() {
       if (!state || state.phase !== 'reward' || state.paused) return;
       tasks.clear();

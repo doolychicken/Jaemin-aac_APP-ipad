@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=473');
+importScripts('./js/data/speech-manifest.js?v=474');
 
-const CACHE_VERSION = 'v473';
+const CACHE_VERSION = 'v474';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -35,6 +35,7 @@ const PRECACHE_ASSETS = [
   './css/features/play-elevator.css',
   './css/features/play-life-prep.css',
   './css/features/play-water-steps.css',
+  './css/features/play-kitchen.css',
   './css/features/play-household.css',
   './css/features/play-dishwash.css',
   './css/features/play-kiosk.css',
@@ -117,8 +118,14 @@ const PRECACHE_ASSETS = [
   './js/features/play-elevator.js',
   './js/features/play-life-prep.js',
   './js/features/play-water-steps.js',
+  './js/features/play-kitchen.js',
   './images/play_household/drink-water.png',
   './images/play_household/receive-water.png',
+  './images/play_household/frying-ingredients.png',
+  './images/play_household/drink-banana.png',
+  './images/play_household/drink-strawberry.png',
+  './audio/effects/blender-motor.wav',
+  './audio/effects/egg-sizzle.wav',
   './js/data/life-prep-data.js',
   './images/play_life_prep/comb.webp',
   './images/play_life_prep/heated-mat.webp',
