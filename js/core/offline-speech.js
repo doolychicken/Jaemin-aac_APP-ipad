@@ -9,6 +9,7 @@
   }
   byFirst.forEach(list => list.sort((a, b) => b.length - a.length));
   let context = null;
+  let speechOutput = null;
   let generation = 0;
   let finishPlayback = null;
   const sources = new Set();
@@ -26,10 +27,33 @@
     return result.length ? result : null;
   }
 
+  function createSpeechOutput(audio) {
+    const output = audio.createWaveShaper();
+    const curve = new Float32Array(4097);
+    const gain = 2.4;
+    const knee = 0.64;
+    const headroom = 0.24;
+    // Boost ordinary speech samples and gently limit peaks before they can clip.
+    for (let i = 0; i < curve.length; i++) {
+      const input = 2 * i / (curve.length - 1) - 1;
+      const level = Math.abs(input) * gain;
+      const peakLimited = level <= knee ? level : knee + headroom * Math.tanh((level - knee) / headroom);
+      curve[i] = Math.sign(input) * peakLimited;
+    }
+    output.curve = curve;
+    output.oversample = '2x';
+    output.connect(audio.destination);
+    return output;
+  }
+
   function unlock() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return null;
-    if (!context || context.state === 'closed') context = new AudioContext({ sampleRate: 16000 });
+    if (!context || context.state === 'closed') {
+      const audio = new AudioContext({ sampleRate: 16000 });
+      speechOutput = createSpeechOutput(audio);
+      context = audio;
+    }
     // Called before any fetch/await, while the original touch gesture is active.
     if (context.state === 'suspended') context.resume().catch(() => {});
     const silent = context.createBufferSource();
@@ -97,7 +121,7 @@
         clips.forEach(([index, offset, duration], position) => {
           const source = context.createBufferSource();
           source.buffer = decoded.get(index);
-          source.connect(context.destination);
+          source.connect(speechOutput);
           sources.add(source);
           source.onended = () => {
             sources.delete(source);
