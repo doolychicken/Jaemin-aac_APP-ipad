@@ -401,8 +401,20 @@ def blend_fruit(page):
         };
     }""")
     for round_number, fruit in enumerate(("strawberry", "banana"), 1):
+        assert named(page, "딸기").is_visible() and named(page, "바나나").is_visible()
+        named(page, "바나나" if fruit == "banana" else "딸기").tap()
+        peel = named(page, "바나나 껍질 벗기기")
+        if fruit == "banana":
+            assert peel.is_visible() and not target.count()
+            assert_photos(board)
+            peel.tap()
+            assert board.get_attribute("data-kitchen-motion") == "peel"
+            assert board.locator(".kc-prep-photo").get_attribute("src").endswith("peeled-banana.webp")
+            tool(fruit).wait_for()
+            assert tool(fruit).locator("img").get_attribute("src").endswith("peeled-banana.webp")
+        else:
+            assert not peel.count()
         assert power.is_disabled()
-        assert tool("strawberry").is_visible() and tool("banana").is_visible()
         tool(fruit).drag_to(target)
         tool("milk").wait_for()
         tool("milk").tap()
@@ -419,7 +431,8 @@ def blend_fruit(page):
         tool("juice").wait_for()
         tool("juice").drag_to(board.locator(".kc-hand-target"))
         assert board.locator(".kc-sip-cup").is_visible()
-        page.locator('.kc-blend[data-kitchen-stage="6"]').wait_for()
+        board.locator(".kc-sipping").wait_for()
+        page.locator(".kc-blend-finished").wait_for()
         assert board.locator(".kc-sipping").get_attribute("src").endswith(f"drink-{fruit}.png")
         assert_photos(board)
         if fruit == "strawberry":

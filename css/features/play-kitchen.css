@@ -178,6 +178,41 @@
   gap: clamp(5px, 1vw, 14px);
   height: var(--kc-scene-height);
 }
+.kc-blend .kc-prep-scene {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 280px));
+  grid-template-rows: minmax(0, 1fr);
+  justify-content: center;
+  padding: 4px;
+}
+.kc-tools[hidden] { display: none; }
+.kc-blend button.kc-prep-card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(8px, 1.5vw, 16px);
+  border: 2px solid #86b4ba;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--kc-ink);
+  font: inherit;
+  font-size: clamp(17px, 2.4vw, 25px);
+  cursor: pointer;
+}
+.kc-prep-photo { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.kc-blend button.kc-peel-card {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 380px);
+}
+.kc-blend button.kc-peel-card:disabled { opacity: 1; cursor: default; }
+[data-kitchen-motion="peel"] .kc-prep-photo { animation: kc-show-peeled var(--kc-time) var(--kc-delay) ease-out both; }
+@keyframes kc-show-peeled {
+  from { opacity: .55; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1); }
+}
 .kc-device {
   position: absolute;
   left: 40%;
@@ -266,6 +301,7 @@
 .kc-fruit-piece:nth-last-child(3) { left: 3%; bottom: 4%; transform: rotate(14deg); }
 .kc-fruit-piece:nth-last-child(2) { right: 2%; bottom: 7%; transform: rotate(-18deg); }
 .kc-fruit-piece:last-child { left: 26%; bottom: 26%; transform: rotate(21deg); }
+.kc-fruit-piece.kc-fruit-cluster { left: 10%; bottom: 4%; width: 80%; height: 36%; transform: none; }
 .kc-jar-target { left: -11%; top: -4%; width: 122%; height: 63%; }
 .kc-fruit-drop, .kc-milk-tilt { position: absolute; z-index: 6; width: 29%; height: 25%; object-fit: contain; }
 .kc-fruit-drop { top: 2%; left: 28%; animation: kc-fruit-falls var(--kc-time) var(--kc-delay) ease-in both; }
@@ -291,7 +327,6 @@
 }
 [data-kitchen-motion="blend"] .kc-jar-milk,
 [data-kitchen-motion="blend"] .kc-fruit-piece { animation: kc-disappear var(--kc-time) var(--kc-delay) linear both; }
-[data-kitchen-stage="4"] .kc-jar-milk { display: none; }
 @keyframes kc-disappear { 0%, 12% { opacity: 1; } 65%, 100% { opacity: 0; } }
 @keyframes kc-swirl { from { background-position: 0 200%; } to { background-position: 0 0; } }
 @keyframes kc-vibrate {
@@ -355,7 +390,7 @@
 .kc-hand-target { inset: 5%; }
 .kc-sipping { opacity: 0; }
 [data-kitchen-motion="sip"] .kc-sipping { animation: kc-sip var(--kc-time) var(--kc-delay) ease-out both; }
-[data-kitchen-stage="6"] .kc-sipping { opacity: 1; }
+.kc-blend-finished .kc-sipping { opacity: 1; }
 .kc-sip-cup {
   position: absolute;
   z-index: 4;

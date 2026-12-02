@@ -257,6 +257,12 @@ def main():
                 pushScreen('playSchool_fruitblend', '과일 주스 만들기');
                 render();
             }""")
+            page.get_by_role('button', name='바나나', exact=True).click()
+            page.wait_for_function("document.querySelector('.kc-peel-card img')?.naturalWidth > 0")
+            assert not page.locator('.kc-jar-target').count()
+            page.get_by_role('button', name='바나나 껍질 벗기기').click()
+            page.wait_for_function("document.querySelector('[data-kitchen-tool=banana] img')?.naturalWidth > 0")
+            assert page.locator('[data-kitchen-tool=banana] img').get_attribute('src').endswith('peeled-banana.webp')
             place_kitchen_tool('banana', '.kc-jar-target')
             place_kitchen_tool('milk', '.kc-jar-target')
             page.locator('.kc-lid').click()
@@ -264,7 +270,7 @@ def main():
             page.wait_for_function("window.motorPlayed === true")
             place_kitchen_tool('jug', '.kc-empty-cup-target')
             place_kitchen_tool('juice', '.kc-hand-target')
-            page.wait_for_function("document.querySelector('.kc-blend[data-kitchen-stage=\"6\"] .kc-sipping')?.naturalWidth > 0")
+            page.wait_for_function("document.querySelector('.kc-blend-finished .kc-sipping')?.naturalWidth > 0")
             assert page.locator('.kc-sipping').get_attribute('src').endswith('drink-banana.png')
             print('PASS: both kitchen activities, real motor audio and smoothie photo work offline', flush=True)
 
@@ -324,7 +330,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v477'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v478'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)
