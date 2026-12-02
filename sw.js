@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=481');
+importScripts('./js/data/speech-manifest.js?v=483');
 
-const CACHE_VERSION = 'v482';
+const CACHE_VERSION = 'v483';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -45,6 +45,7 @@ const PRECACHE_ASSETS = [
   './js/data/sticker-book-data.js',
   './js/data/home-sticker-data.js',
   './js/data/storage-dress-data.js',
+  './js/data/entry-utility-sticker-data.js',
   './images/sticker_food/drinks.png',
   './images/sticker_food/produce.png',
   './images/sticker_food/meals.png',
@@ -89,6 +90,9 @@ const PRECACHE_ASSETS = [
   './images/home_books/kitchen-items-v3.png',
   './images/home_books/kitchen-table-square.png',
   './images/home_books/living-room.png',
+  './images/home_storage/shoe-cabinet.webp',
+  './images/home_storage/utility-room.webp',
+  './images/home_storage/laundry-items.webp',
   './images/home_books/living-stickers.png',
   './images/home_books/living-stickers-v2.png',
   './images/home_books/living-cushion-scale.png',

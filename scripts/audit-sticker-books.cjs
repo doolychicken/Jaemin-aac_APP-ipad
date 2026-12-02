@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const context = vm.createContext({window: {}});
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-for (const file of ['sticker-book-data','home-sticker-data','storage-dress-data']) vm.runInContext(read(`js/data/${file}.js`), context);
+for (const file of ['sticker-book-data','home-sticker-data','storage-dress-data','entry-utility-sticker-data']) vm.runInContext(read(`js/data/${file}.js`), context);
 const data = vm.runInContext(read('js/data/study-data.js') + '\n' + read('js/data/app-data.js') + '\nDATA.screens', context);
 const ids = new Set(), keys = new Set(), assets = new Set();
 let placements=0;

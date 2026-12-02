@@ -295,7 +295,9 @@ function buildStudyScreensMap() {
     ["momwardrobe", "stickerMomwardrobe", "엄마 옷장 정리하기", "엄마 옷장에 넣어요"],
     ["kidswardrobe", "stickerKidswardrobe", "어린이 옷장 정리하기", "어린이 옷장에 넣어요"],
     ["linen", "stickerLinen", "이불장 정리하기", "이불과 베개를 넣어요"],
-    ["dress", "stickerDress", "옷입히기", "재민이 옷입히기"]
+    ["dress", "stickerDress", "옷입히기", "재민이 옷입히기"],
+    ["shoe-cabinet", "stickerShoeCabinet", "신발장 스티커북", "신발 정리하기"],
+    ["utility-room", "stickerUtilityRoom", "다용도실 스티커북", "빨래 준비하기"]
   ]) {
     rest[nav] = { title, book, helper: "", hero: [], items: [], layout: "stickerBook", showPlayer: false };
     rest[nav + "_items"] = { title: chapterTitle, book, chapter: "items", helper: "", hero: [], items: [], layout: "stickerBook", showPlayer: false };
