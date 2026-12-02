@@ -1,0 +1,151 @@
+.vn-board {
+  width: min(100%, 800px);
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(6px, 1.2svh, 12px);
+  text-align: center;
+  color: #193d42;
+}
+.vn-tabs, .vn-prompt, .vn-options {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(5px, 1vw, 12px);
+}
+.vn-tabs .vn-tab { min-height: 44px; padding: 6px clamp(14px, 3vw, 30px); }
+.vn-tab[aria-pressed="true"] {
+  color: #fff;
+  background: #216b60;
+  border-color: #216b60;
+}
+.vn-title {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 36px);
+  line-height: 1.2;
+  word-break: keep-all;
+}
+.vn-wanted { font-size: clamp(24px, 4vw, 37px); font-variant-numeric: tabular-nums; }
+.vn-prompt .vn-listen { min-height: 44px; padding: 5px 12px; }
+.vn-example { color: #4e6263; font-size: 14px; }
+.vn-road {
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #d2e4dd;
+  border-radius: 16px;
+  background: linear-gradient(#f5faf8 74%, #e1eae3 74%);
+}
+.vn-vehicle {
+  --vn-height: clamp(182px, 39svh, 402px);
+  --vn-ratio: 1.135;
+  --vn-x: 53.5%;
+  --vn-y: 32.3%;
+  --vn-width: 15%;
+  position: relative;
+  width: min(100%, calc(var(--vn-height) * var(--vn-ratio)));
+  aspect-ratio: var(--vn-ratio);
+}
+.vn-vehicle--dad { --vn-ratio: 1.066; --vn-x: 50%; --vn-y: 76.3%; --vn-width: 34%; }
+.vn-vehicle--taxi { --vn-ratio: 1.699; --vn-x: 77%; --vn-y: 70.4%; --vn-width: 24%; }
+.vn-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  pointer-events: none;
+}
+.vn-board .vn-plate {
+  position: absolute;
+  top: var(--vn-y);
+  left: var(--vn-x);
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  width: max(var(--vn-width), 78px);
+  min-height: 44px;
+  padding: 2px 4px;
+  border: 1px solid #203a43;
+  border-radius: 5px;
+  outline: 2px dashed #95eddb;
+  outline-offset: 2px;
+  background: #183351;
+  color: white;
+  font: inherit;
+  font-size: clamp(17px, 2.5vw, 30px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vn-board .vn-vehicle--dad .vn-plate {
+  width: max(var(--vn-width), 128px);
+  background: #fbfbf8;
+  color: #232827;
+  font-size: clamp(16px, 2vw, 27px);
+}
+.vn-board .vn-vehicle--taxi .vn-plate {
+  width: max(var(--vn-width), 92px);
+  background: #ffd777;
+  color: #382900;
+  font-size: clamp(16px, 2vw, 27px);
+}
+.vn-plate-prefix { font-size: clamp(8px, 1vw, 13px); }
+.vn-plate--chosen, .vn-plate.ps-drop-over {
+  outline: 3px solid #95eddb;
+  box-shadow: 0 0 0 5px #216b607a;
+}
+.vn-plate:disabled { opacity: 1; outline: none; }
+.vn-hint {
+  margin: 0;
+  font-size: clamp(16px, 2.4vw, 21px);
+  line-height: 1.3;
+  font-weight: 750;
+}
+.vn-board .vn-card, .vn-card.ps-drag-ghost {
+  width: clamp(132px, 27vw, 217px);
+  min-height: clamp(52px, 8svh, 78px);
+  padding: 5px 8px;
+  border: 2px solid #83afa8;
+  border-radius: 14px;
+  background: #fff;
+  color: #193d42;
+  font: inherit;
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vn-board .vn-card[aria-pressed="true"] {
+  background: #e5f7ed;
+  outline: 3px solid #2c816e;
+}
+.vn-settings {
+  justify-self: center;
+  width: min(100%, 610px);
+  border-radius: 10px;
+  background: #f0f5f1;
+  text-align: start;
+}
+.vn-settings summary { min-height: 44px; padding: 11px 13px; font-weight: 700; cursor: pointer; }
+.vn-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 0 12px 9px; }
+.vn-form label { flex: 1 1 145px; display: grid; gap: 4px; font-weight: 700; }
+.vn-form input { width: 100%; min-height: 44px; border: 1px solid #8fa8a0; border-radius: 8px; padding: 6px 9px; font-size: 16px; }
+.vn-form .ps-control { min-height: 44px; }
+.vn-form-error { flex: 1 0 100%; margin: 0; color: #8b321f; }
+.vn-form-error:empty { display: none; }
+.vn-vehicle--leaving { animation: vn-depart 1500ms var(--vn-delay, 0ms) ease-in both; }
+.vn-vehicle--dad.vn-vehicle--leaving { animation-name: vn-depart-front; }
+@keyframes vn-depart {
+  0%, 15% { transform: none; opacity: 1; }
+  100% { transform: translateX(150%); opacity: .25; }
+}
+@keyframes vn-depart-front {
+  0%, 15% { transform: none; opacity: 1; }
+  100% { transform: translate(55%, 12%) scale(1.65); opacity: .25; }
+}
+@media (max-width: 510px) {
+  .vn-vehicle--taxi .vn-plate { --vn-x: 75%; }
+}

@@ -41,7 +41,10 @@ walk(lifePrep, 'LIFE_PREP');
 for (const text of ['오늘은 2026년 9월 29일 화요일입니다. 날씨는 맑음입니다.',
   '오늘은 2028년 2월 29일 화요일입니다.',
   '우유 아니야. 사과를 주세요', '하나로마트에 가요 완료!', '양치하기 완료했어요', '월요일 스케줄 수정',
-  '11. 장애인 콜택시 타요', 'ㄱㄴㄷ']) {
+  '11. 장애인 콜택시 타요', 'ㄱㄴㄷ',
+  '칠 칠 일 일 번 버스를 타요. 버스 앞 전광판을 봐요',
+  '아빠 차 앞 범퍼의 번호판을 봐요. 오 팔 나 사 영 일 이',
+  '택시 번호판의 끝 네 자리를 봐요. 팔 영 삼 사']) {
   if (!context.window.offlineSpeech.plan(text)) missing.push(['dynamic', text]);
 }
 for (const asset of assets) if (!fs.existsSync(path.join(root, asset))) missing.push(['file', asset]);

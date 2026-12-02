@@ -456,6 +456,46 @@ def blend_fruit(page):
             named(page, "한 번 더").tap()
 
 
+def match_vehicle_numbers(page):
+    board = page.locator(".vn-board")
+    target = board.locator(".vn-plate")
+    named(page, "번호 듣기").tap()
+    page.wait_for_function("window.spoken.some(text => text.startsWith('칠 칠 일 일'))")
+    assert "7711" in target.inner_text()
+    assert_photos(board)
+    board.locator('.vn-card:not([data-number="7711"])').drag_to(target)
+    assert board.locator(".vn-hint").inner_text() == "번호를 다시 비교해 봐요"
+    assert not board.locator(".vn-vehicle--leaving").count()
+
+    for vehicle, number in [("버스", "7711"), ("아빠 차", "58나 4012"), ("택시", "8034")]:
+        if vehicle != "버스":
+            named(page, vehicle).tap()
+        if vehicle == "아빠 차":
+            board.locator(".vn-settings summary").click()
+            page.get_by_label("아빠 차번호").fill("58")
+            named(page, "저장").tap()
+            assert board.locator(".vn-form-error").is_visible()
+            page.get_by_label("아빠 차번호").fill("58나4012")
+            page.get_by_label("택시 번호 끝 네 자리").fill("8034")
+            named(page, "저장").tap()
+            assert page.evaluate("""JSON.parse(localStorage.getItem('jaemin-vehicle-practice-numbers-v1'))""") == {
+                "dad": "58나 4012", "taxi": "8034"
+            }
+        assert number in target.inner_text()
+        correct = board.locator(f'.vn-card[data-number="{number}"]')
+        if vehicle == "택시":
+            correct.tap()
+            target.tap()
+        else:
+            correct.drag_to(target)
+        assert board.locator(".vn-vehicle--leaving").is_visible()
+        page.evaluate("render()")
+        page.locator(".ps-reward-actions").wait_for()
+        if vehicle != "택시":
+            page.locator(".ps-reward-actions button").tap()
+            named(page, "한 번 더").tap()
+
+
 def water_plant(page):
     board = page.locator(".kc-water-plant")
     can = board.locator('[data-kitchen-tool="watering-can"]')
@@ -557,7 +597,8 @@ def main():
                      ("fryegg", fry_egg), ("fruitblend", blend_fruit), ("waterplant", water_plant),
                      ("tablesetting", set_table),
                      ("objectnames", find_names), ("yesno", learn_yes_no), ("elevator", ride_elevator),
-                     ("lifeprep", prepare_life_items), ("transportmatch", match_transport)]
+                     ("lifeprep", prepare_life_items), ("transportmatch", match_transport),
+                     ("vehiclenumbers", match_vehicle_numbers)]
             for game, check in games:
                 page.locator(f'[data-game="{game}"]').tap()
                 check(page)

@@ -13,6 +13,7 @@
     { id: 'elevator', title: '엘리베이터 놀이', subtitle: '위·아래 버튼을 누르고 층을 골라요', image: './images/school_elevator.png', tone: 'blue', group: 'daily' },
     { id: 'lifeprep', title: '무엇이 필요할까요?', subtitle: '사진을 보고 필요한 물건을 골라요', book: 'kitchen', piece: 'paddle', tone: 'mint', group: 'daily' },
     { id: 'transportmatch', title: '교통수단 연결하기', subtitle: '탈것과 관련 있는 장소·사람·물건을 찾아요', image: './images/bus.png', tone: 'blue', group: 'daily' },
+    { id: 'vehiclenumbers', title: '차량 번호 맞추기', subtitle: '버스, 아빠 차, 택시의 번호를 찾아요', image: './images/bus.png', tone: 'blue', group: 'daily', rounds: 1 },
     { id: 'martcart', nav: 'studyMartCartGame', title: '마트 카트', subtitle: '음식을 카트에 담고 카드로 계산해요', image: './images/mart_cart_jaemin.png', tone: 'yellow', group: 'daily' },
     { id: 'carwash', title: '반짝 세차장', subtitle: '자동차를 씻고 닦아요', image: './images/traffic_game/car_blue.png', tone: 'blue', group: 'cars' },
     { id: 'snackshop', title: '내가 고르는 매점', subtitle: '먹고 싶은 것을 주문해요', image: './images/meal_eggtart.png', tone: 'peach', group: 'study' },
@@ -95,7 +96,8 @@
       watersteps: window.renderPlayWaterSteps,
       fryegg: window.renderPlayFriedEgg,
       fruitblend: window.renderPlayFruitBlend,
-      waterplant: window.renderPlayWaterPlant
+      waterplant: window.renderPlayWaterPlant,
+      vehiclenumbers: window.renderPlayVehicleNumbers
     };
     let menuGroup = 'daily';
 
