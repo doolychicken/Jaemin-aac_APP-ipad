@@ -447,6 +447,8 @@ def sort_recycling(page):
     expected = ["paper", "can", "vinyl", "foam", "glass"]
     assert bins.evaluate_all("nodes => nodes.map(bin => bin.dataset.kind)") == expected
     assert_photos(game)
+    assert bins.locator(".recycling-bin-body > img.recycling-bin-photo").count() == 5
+    assert bins.locator(".recycling-bin-sticker > .recycling-bin-image").count() == 5
     first = source.get_attribute("data-kind")
     wrong = game.locator(f".recycling-bin:not([data-kind='{first}'])").first
     wrong.tap()
@@ -467,7 +469,7 @@ def sort_recycling(page):
         else:
             source.drag_to(target)
         assert target.evaluate("bin => bin.classList.contains('is-correct')")
-        assert target.locator(".recycling-drop-photo").count() == 1
+        assert target.locator(".recycling-bin-body > .recycling-drop-photo").count() == 1
         if index < 4:
             game.locator(".recycling-status").get_by_text(f"{index + 2} / 5", exact=True).wait_for()
     assert set(seen) == set(expected)

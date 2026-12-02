@@ -278,8 +278,9 @@ def main():
             assert page.evaluate("""async () => {
                 const image = new Image();
                 image.src = document.querySelector('.recycling-object svg image').getAttribute('href');
-                await image.decode();
-                return image.naturalWidth > 0;
+                const bin = document.querySelector('.recycling-bin-photo');
+                await Promise.all([image.decode(), bin.decode()]);
+                return image.naturalWidth > 0 && bin.naturalWidth > 0;
             }""")
             for turn in range(5):
                 item = page.locator('.recycling-object')
@@ -330,7 +331,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v478'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v479'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

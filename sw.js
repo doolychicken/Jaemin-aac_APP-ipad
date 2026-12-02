@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=478');
 
-const CACHE_VERSION = 'v478';
+const CACHE_VERSION = 'v479';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -406,6 +406,7 @@ const PRECACHE_ASSETS = [
   './images/pororo.jpg',
   './images/recycling_can.jpg',
   './images/recycling-materials.png',
+  './images/recycling-bin.webp',
   './images/recycling_foam.jpg',
   './images/recycling_glass.png',
   './images/recycling_paper.jpg',

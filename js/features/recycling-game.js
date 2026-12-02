@@ -1,5 +1,7 @@
 /* Photo sorting activities for App Study and Play School. */
 (function () {
+  const binPhoto = { image: "./images/recycling-bin.webp" };
+
   function createRecyclingGameFeature(deps) {
     const { appMainEl, spotlightViewEl, spotlightBtnEl, heroEl, gridEl, helperEl, playPuzzleSound, speak, render } = deps;
     const games = new Map();
@@ -188,7 +190,7 @@
         if (config.materials) {
           hint.textContent = bin.speech;
           object.classList.add("is-sorted");
-          if (currentItem.crop) target.append(visual(currentItem, "recycling-drop-photo"));
+          target.querySelector(".recycling-bin-body").append(visual(currentItem, "recycling-drop-photo"));
           speak(bin.speech);
         } else {
           playPuzzleSound("success");
@@ -218,9 +220,17 @@
         btn.type = "button";
         btn.dataset.kind = bin.kind;
         btn.setAttribute("aria-label", config.materials ? `${bin.label} 통` : bin.label);
-        btn.append(element("span", "recycling-bin-lid"),
-          visual(bin, bin.image ? "recycling-bin-image" : "recycling-bin-icon"),
-          element("span", "recycling-bin-label", bin.label));
+        const label = element("span", "recycling-bin-label", bin.label);
+        if (config.materials) {
+          const body = element("span", "recycling-bin-body");
+          const sticker = element("span", "recycling-bin-sticker");
+          sticker.append(visual(bin, "recycling-bin-image"), label);
+          body.append(visual(binPhoto, "recycling-bin-photo"), sticker);
+          btn.append(body);
+        } else {
+          btn.append(element("span", "recycling-bin-lid"),
+            visual(bin, bin.image ? "recycling-bin-image" : "recycling-bin-icon"), label);
+        }
         btn.addEventListener("click", () => {
           if (!config.materials || state.selected) checkBin(btn);
         });
