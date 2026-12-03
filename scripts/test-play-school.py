@@ -28,7 +28,7 @@ def main():
             page.set_default_timeout(10000)
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(url)
-            base.open_home_activities(page)
+            base.open_study_menu(page)
             page.get_by_text('재민이 놀이학교', exact=True).click()
             page.wait_for_selector('.ps-menu-grid')
             assert page.locator('.ps-game-card').count() == 9
@@ -167,7 +167,7 @@ def main():
             assert page.locator('.ps-name-slot.is-filled').count() == 0
             touch_letter(exit_game=True)
             assert page.evaluate('currentKey()') == 'main'
-            base.open_home_activities(page)
+            base.open_study_menu(page)
             page.get_by_text('재민이 놀이학교', exact=True).click()
             page.wait_for_selector('.ps-menu-grid')
             open_game('name')
@@ -192,7 +192,7 @@ def main():
             page.get_by_role('button', name='기존 앱 공부 열기', exact=True).click()
             page.wait_for_function("currentKey() === 'studyAppLearning'")
             assert page.evaluate('navStack.length') == 2
-            base.open_home_activities(page)
+            base.open_study_menu(page)
             page.get_by_text('재민이 놀이학교', exact=True).click()
             page.wait_for_selector('.ps-menu-grid')
             open_game('name')
@@ -209,7 +209,7 @@ def main():
             page.get_by_label('자동차 움직임').select_option('still')
             page.get_by_label('놀이 안내 음성').select_option('false')
             page.reload()
-            base.open_home_activities(page)
+            base.open_study_menu(page)
             page.get_by_text('재민이 놀이학교', exact=True).click()
             page.wait_for_selector('.ps-menu-grid')
             open_game('listen')

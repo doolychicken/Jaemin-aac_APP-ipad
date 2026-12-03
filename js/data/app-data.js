@@ -428,33 +428,20 @@ const DATA = {
         { label: "바나나", speech: "바나나 주세요", image: "./images/mart_items/banana.png" }
       ]
     },
-    main: {
+    studyHome: {
       title: "공부하기",
       helper: "카테고리를 선택하세요.",
       hero: [],
       items: [
         ...STUDY_SCREEN_MAP.homeItems,
-        { label: "다음", nav: "main_p2", image: "./images/outing.png" }
-      ],
-      layout: "main",
-      showPlayer: false
-    },
-
-    main_p2: {
-      title: "공부하기 (2)",
-      helper: "원하는 활동을 선택하세요.",
-      hero: [],
-      items: [
         { label: "바로 말하기", nav: "quickTalk", image: "./images/meal_eggtart.png" },
         { label: "아침 일정", nav: "morningRoutine", image: "./images/app_schedule.svg" },
         { label: "강화물",   nav: "ipadReinforcers", image: "./images/meal_juice.png" },
-        { label: "교구선택", nav: "studyTeachingAids", image: "./images/study_pegboard.png" },
         { label: "사진 AAC", nav: "photoAacHome", image: "./images/photo_aac/actions_01.jpg", imageFit: "contain" },
-        { label: "재민이 놀이학교", nav: "playSchoolHome", image: "./images/traffic_game/car_red.png", imageFit: "contain" },
-        { label: "이전",     nav: "main", image: "./images/home.png" },
-        { label: "다음",     nav: "main_p3", image: "./images/outing.png" }
+        { label: "재민이 놀이학교", nav: "playSchoolHome", image: "./images/traffic_game/car_red.png", imageFit: "contain" }
       ],
-      layout: "main"
+      layout: "main",
+      showPlayer: false
     },
 
     playSchoolHome: {
@@ -489,8 +476,8 @@ const DATA = {
     playSchool_delivery: { title: "주스 배달", helper: "", hero: [], items: [], layout: "playSchool", game: "delivery" },
     playSchool_count: { title: "자동차 세기", helper: "", hero: [], items: [], layout: "playSchool", game: "count" },
 
-    main_p3: {
-      title: "메인 화면 (3)",
+    main: {
+      title: "메인 화면",
       helper: "버튼을 누르면 음성으로 읽어줍니다.",
       hero: [],
       items: [
@@ -499,14 +486,14 @@ const DATA = {
         { label: "화장실",    nav: "toilet",       image: "./images/pee.png" },
         { label: "외출",      nav: "scheduleHomeOuting", image: "./images/outing.png" },
         { label: "기분·감정",  nav: "emotionHome", image: "./images/emotions/happy.jpg", imageFit: "cover" },
-        { label: "이전",      nav: "main_p2",      image: "./images/home.png" },
-        { label: "다음",      nav: "main_p4",      image: "./images/outing.png" }
+        { label: "공부하기",  nav: "studyHome",   image: "./images/study.png" },
+        { label: "다음",      nav: "main_p2",     image: "./images/outing.png" }
       ],
       layout: "main"
     },
 
-    main_p4: {
-      title: "메인 화면 (4)",
+    main_p2: {
+      title: "메인 화면 (2)",
       helper: "추가 카테고리를 선택하세요.",
       hero: [],
       items: [
@@ -516,8 +503,8 @@ const DATA = {
         { label: "화장실",    nav: "toilet",       image: "./images/pee.png" },
         { label: "요일별 스케줄", nav: "scheduleWeekly", image: "./images/app_schedule.svg" },
         { label: "날짜",      nav: "dateHome",     image: "./images/app_date.svg" },
-        { label: "이전",      nav: "main_p3",      image: "./images/home.png" },
-        { label: "다음",      nav: "main_p5",      image: "./images/outing.png" }
+        { label: "이전",      nav: "main",        image: "./images/home.png" },
+        { label: "다음",      nav: "main_p3",     image: "./images/outing.png" }
       ],
       layout: "main",
       showPlayer: false
@@ -627,8 +614,8 @@ const DATA = {
       showPlayer: false
     },
 
-    main_p5: {
-      title: "메인 화면 (5)",
+    main_p3: {
+      title: "메인 화면 (3)",
       helper: "추가 카테고리를 선택하세요.",
       hero: [],
       items: [
@@ -637,7 +624,7 @@ const DATA = {
         { label: "사람",      nav: "peopleHome",   image: "./images/outing_person_me.png" },
         { label: "날씨",      nav: "weatherHome",  image: "./images/weather.png" },
         { label: "화장실",    nav: "toilet",       image: "./images/pee.png" },
-        { label: "이전",      nav: "main_p4",      image: "./images/home.png" },
+        { label: "이전",      nav: "main_p2",      image: "./images/home.png" },
         { label: "다음",      nav: "main",         image: "./images/outing.png" }
       ],
       layout: "main",

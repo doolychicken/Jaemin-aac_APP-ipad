@@ -75,7 +75,7 @@ def main():
                 print("SKIP: this WebKit build does not expose Web Audio", flush=True)
                 browser.close()
                 return
-            base.open_home_activities(page)
+            base.open_study_menu(page)
             base.tile(page, "바로 말하기").tap()
             cards = page.locator("#buttonGrid .quick-talk-card")
             cards.first.wait_for()

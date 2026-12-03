@@ -48,6 +48,7 @@ const mainPager = window.createTilePager({
   getScopeKey: () => navStack.map((x) => x.key).join("/"),
   getPageSize: () => {
     if (isMainMenuScreenKey()) return 6;
+    if (currentKey() === "studyHome") return DATA.screens.studyHome.items.length;
     if (currentKey() === "photoAacHome" && window.matchMedia("(max-width: 760px)").matches) return 4;
   },
   render,
@@ -779,7 +780,7 @@ function prefetchScreenImages(screenKey) {
 
 function prefetchLikelyNextScreens(screenKey) {
   if (screenKey === "main") {
-    prefetchScreenImages("main_p2");
+    prefetchScreenImages("studyHome");
   } else if (screenKey === "outingPlace") {
     prefetchScreenImages("outingSchool");
   } else if (screenKey === "outingSchool") {
@@ -2634,6 +2635,7 @@ function shouldHideQuickToiletOnScreen() {
   const key = currentKey();
   return isMainMenuScreenKey()
     || key === "photoAacHome"
+    || key === "studyHome"
     || key === "studyTeachingAids"
     || key === "studyAppLearning"
     || key.startsWith("schedule")
@@ -2791,9 +2793,9 @@ function renderButtons(items, layout) {
   }
   const isMain  = layout === "main";
   const isMedia = layout === "media";
-  const isStudyLanding = currentKey() === "main";
-  const isActivityMenu = currentKey() === "main_p2";
-  const compactMainMenu = isMainMenuScreenKey() && !isStudyLanding && !isActivityMenu
+  const isStartMenu = currentKey() === "main";
+  const isStudyMenu = currentKey() === "studyHome";
+  const compactMainMenu = isMainMenuScreenKey() && !isStartMenu
     && window.matchMedia("(max-width: 760px)").matches;
   const usesSideFrame = (isMain || isMedia) && !compactMainMenu;
   const screen = DATA.screens[currentKey()] || {};
@@ -2827,8 +2829,8 @@ function renderButtons(items, layout) {
   const visibleItems = sideNavItems.length
     ? pageInfo.items.filter((item) => item.label !== "다음" && item.label !== "이전")
     : pageInfo.items;
-  const photoMenu = isStudyLanding || isActivityMenu || currentKey() === "photoAacHome";
-  const extraGridClass = `${currentKey() === "mealDrink" ? " grid--meal-drink" : ""}${currentKey() === "toilet" ? " grid--toilet" : ""}${currentKey() === "studyTeachingAids" ? " grid--teaching-aids" : ""}${compactMainMenu ? " grid--mobile-main-menu" : ""}${photoMenu ? " grid--photo-menu" : ""}${isStudyLanding ? " grid--study-landing" : ""}${isActivityMenu ? " grid--activity-menu" : ""}`;
+  const photoMenu = isStartMenu || isStudyMenu || currentKey() === "photoAacHome";
+  const extraGridClass = `${currentKey() === "mealDrink" ? " grid--meal-drink" : ""}${currentKey() === "toilet" ? " grid--toilet" : ""}${currentKey() === "studyTeachingAids" ? " grid--teaching-aids" : ""}${compactMainMenu ? " grid--mobile-main-menu" : ""}${photoMenu ? " grid--photo-menu" : ""}${isStartMenu ? " grid--start-menu" : ""}${isStudyMenu ? " grid--study-menu" : ""}`;
   const autoSideNavCount = usesSideFrame && pageInfo.paged
     ? Number(pageInfo.page > 0) + Number(pageInfo.page < pageInfo.totalPages - 1)
     : 0;

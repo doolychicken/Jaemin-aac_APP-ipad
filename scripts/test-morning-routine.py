@@ -18,7 +18,7 @@ try:
   page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.clock.set_fixed_time('2026-10-21T08:00:00+09:00')
   page.goto(f'http://127.0.0.1:{server.server_port}/')
-  base.open_home_activities(page)
+  base.open_study_menu(page)
   page.get_by_text('아침 일정',exact=True).click()
   page.wait_for_selector('.morning-board')
   def prepare():
@@ -57,7 +57,7 @@ try:
   page.locator('.mr-focus-completed summary').tap()
   assert page.locator('.mr-focus-list strong').all_text_contents()==['학교']
   page.reload()
-  base.open_home_activities(page)
+  base.open_study_menu(page)
   page.get_by_text('아침 일정',exact=True).click()
   page.wait_for_selector('.morning-board')
   now_next('점심 먹기','장애인 콜택시')

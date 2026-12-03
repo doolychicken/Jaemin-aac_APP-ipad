@@ -5936,7 +5936,7 @@ body {
   gap: clamp(8px, 1.4vw, 15px);
 }
 
-.grid.grid--side-pager.grid--photo-menu > .tile {
+.grid:is(.grid--side-pager, .grid--study-menu).grid--photo-menu > .tile {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   width: 100% !important;
@@ -5977,14 +5977,16 @@ body {
   font-size: clamp(1rem, 3vw, 1.75rem);
 }
 
-.grid.grid--side-pager.grid--study-landing {
-  grid-template-columns: repeat(2, minmax(0, 245px)) minmax(70px, 110px) !important;
-  grid-template-rows: clamp(160px, 33svh, 245px);
-}
-
-.grid.grid--study-landing > .tile-nav-arrow--next {
-  grid-column: 3;
-  grid-row: 1;
+.grid.grid--study-menu {
+  grid-template-columns: repeat(4, minmax(0, 225px)) !important;
+  grid-auto-rows: clamp(144px, 30svh, 225px);
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  justify-content: center;
+  align-content: start;
+  gap: clamp(8px, 1.4vw, 15px);
+  overflow-y: auto;
 }
 
 @media (max-width: 760px) {
@@ -5992,18 +5994,19 @@ body {
     grid-template-columns: repeat(2, minmax(0, 210px)) minmax(50px, 76px) !important;
     grid-template-rows: repeat(2, clamp(124px, 28svh, 210px));
   }
-  .grid.grid--side-pager.grid--study-landing {
-    grid-template-rows: clamp(145px, 30svh, 210px);
-  }
-  .grid.grid--side-pager.grid--activity-menu {
+  .grid.grid--side-pager.grid--start-menu {
     grid-template-rows: repeat(3, clamp(108px, 22svh, 180px));
+  }
+  .grid.grid--study-menu {
+    grid-template-columns: repeat(2, minmax(0, 210px)) !important;
+    grid-auto-rows: clamp(120px, 23svh, 185px);
   }
 }
 
 /* Keep normal menu tiles the same size as the main menu tiles. */
 .grid.detail,
 .grid.media,
-.grid:not(.detail):not(.media):not(.grid--side-pager):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) {
+.grid:not(.detail):not(.media):not(.grid--side-pager):not(.grid--study-menu):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) {
   grid-template-columns: repeat(3, minmax(0, 245px)) !important;
   justify-content: center;
   justify-items: center;
@@ -6013,7 +6016,7 @@ body {
 
 .grid.detail > .tile,
 .grid.media > .tile,
-.grid:not(.detail):not(.media):not(.grid--side-pager):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) > .tile {
+.grid:not(.detail):not(.media):not(.grid--side-pager):not(.grid--study-menu):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) > .tile {
   width: min(100%, 245px) !important;
   max-width: 245px !important;
 }
@@ -6035,14 +6038,14 @@ body {
 @media (max-width: 760px) {
   .grid.detail,
   .grid.media,
-  .grid:not(.detail):not(.media):not(.grid--side-pager):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) {
+  .grid:not(.detail):not(.media):not(.grid--side-pager):not(.grid--study-menu):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) {
     grid-template-columns: repeat(2, minmax(0, 210px)) !important;
     max-width: 100%;
   }
 
   .grid.detail > .tile,
   .grid.media > .tile,
-  .grid:not(.detail):not(.media):not(.grid--side-pager):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) > .tile {
+  .grid:not(.detail):not(.media):not(.grid--side-pager):not(.grid--study-menu):not(.home-activity-picker):not(.home-runner-grid):not(.outing-summary-tiles) > .tile {
     width: min(100%, 210px) !important;
     max-width: 210px !important;
   }

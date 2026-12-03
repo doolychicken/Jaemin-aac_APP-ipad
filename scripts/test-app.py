@@ -46,10 +46,10 @@ def tile(page, label):
     return page.locator("button.tile").filter(has=page.get_by_text(label, exact=True))
 
 
-def open_home_activities(page):
+def open_study_menu(page):
     if page.evaluate("currentKey()") == "main":
-        page.locator("#buttonGrid .tile-nav-arrow--next").click()
-        page.wait_for_function("currentKey() === 'main_p2'")
+        tile(page, "공부하기").click()
+        page.wait_for_function("currentKey() === 'studyHome'")
 
 
 def main():
@@ -71,21 +71,23 @@ def main():
             page = context.new_page()
             page.set_default_timeout(10000)
             page.on("pageerror", lambda error: errors.append(str(error)))
-            page.goto(url)
+            page.goto(url, wait_until="domcontentloaded")
             page.wait_for_function("typeof render === 'function' && document.querySelector('#buttonGrid button')")
 
             menu = page.locator("#buttonGrid")
-            assert page.locator("#screenTitle").inner_text() == "공부하기"
-            assert menu.locator(".tile-label").all_text_contents() == ["교구선택", "앱 공부"]
-            open_home_activities(page)
+            assert page.locator("#screenTitle").inner_text() == "메인 화면"
             assert menu.locator(".tile-label").all_text_contents() == [
-                "바로 말하기", "아침 일정", "강화물", "교구선택", "사진 AAC", "재민이 놀이학교"
+                "아이패드", "밥 먹기", "화장실", "외출", "기분·감정", "공부하기"
+            ]
+            open_study_menu(page)
+            assert menu.locator(".tile-label").all_text_contents() == [
+                "교구선택", "앱 공부", "바로 말하기", "아침 일정", "강화물", "사진 AAC", "재민이 놀이학교"
             ]
             page.wait_for_function("""() => [...document.querySelectorAll('#buttonGrid .tile img')]
               .every(img => img.complete && img.naturalWidth > 0)""")
-            menu.locator(".tile-nav-arrow--prev").click()
+            page.locator("#backButton").click()
             assert page.evaluate("navStack.map(entry => entry.key)") == ["main"]
-            checks.append("study categories are the first page and six activities are on the next page")
+            checks.append("the main screen opens one study menu with all seven categories")
 
             # A speech-delayed navigation must not undo a later Home action.
             go(page, "mealHome")
