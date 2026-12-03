@@ -458,42 +458,59 @@ def blend_fruit(page):
 
 def match_vehicle_numbers(page):
     board = page.locator(".vn-board")
-    target = board.locator(".vn-plate")
-    named(page, "번호 듣기").tap()
-    page.wait_for_function("window.spoken.some(text => text.startsWith('칠 칠 일 일'))")
-    assert "7711" in target.inner_text()
-    assert_photos(board)
-    board.locator('.vn-card:not([data-number="7711"])').drag_to(target)
-    assert board.locator(".vn-hint").inner_text() == "번호를 다시 비교해 봐요"
-    assert not board.locator(".vn-vehicle--leaving").count()
+    target = board.locator(".vn-slot--current")
+    slots = board.locator(".vn-slot")
+    routes = page.get_by_label("버스 번호")
 
-    for vehicle, number in [("버스", "7711"), ("아빠 차", "58나 4012"), ("택시", "8034")]:
-        if vehicle != "버스":
-            named(page, vehicle).tap()
-        if vehicle == "아빠 차":
-            board.locator(".vn-settings summary").click()
-            page.get_by_label("아빠 차번호").fill("58")
-            named(page, "저장").tap()
-            assert board.locator(".vn-form-error").is_visible()
-            page.get_by_label("아빠 차번호").fill("58나4012")
-            page.get_by_label("택시 번호 끝 네 자리").fill("8034")
-            named(page, "저장").tap()
-            assert page.evaluate("""JSON.parse(localStorage.getItem('jaemin-vehicle-practice-numbers-v1'))""") == {
-                "dad": "58나 4012", "taxi": "8034"
-            }
-        assert number in target.inner_text()
-        correct = board.locator(f'.vn-card[data-number="{number}"]')
-        if vehicle == "택시":
-            correct.tap()
-            target.tap()
-        else:
-            correct.drag_to(target)
+    def finish(number, tap=False):
+        letters = list(number.replace(" ", ""))
+        assert slots.all_text_contents() == letters
+        for index, letter in enumerate(letters):
+            assert target.get_attribute("data-index") == str(index)
+            assert not board.locator(".vn-vehicle--leaving").count()
+            correct = board.locator(f'.vn-card[data-number="{letter}"]')
+            if tap:
+                correct.tap()
+                target.tap()
+            else:
+                correct.drag_to(target)
+            assert board.locator(".vn-slot--filled").count() == index + 1
         assert board.locator(".vn-vehicle--leaving").is_visible()
         page.evaluate("render()")
         page.locator(".ps-reward-actions").wait_for()
-        if vehicle != "택시":
-            page.locator(".ps-reward-actions button").tap()
-            named(page, "한 번 더").tap()
+
+    def replay():
+        page.locator(".ps-reward-actions button").tap()
+        named(page, "한 번 더").tap()
+
+    named(page, "번호 듣기").tap()
+    page.wait_for_function("window.spoken.some(text => text.startsWith('칠 칠 일 일'))")
+    expected_routes = ["7711", "171", "172", "7016", "마포08", "673"]
+    assert routes.locator("option").all_text_contents() == expected_routes
+    assert_photos(board)
+    board.locator('.vn-card[data-number="7"]').drag_to(slots.last)
+    assert board.locator(".vn-slot--filled").count() == 0
+    board.locator('.vn-card:not([data-number="7"])').drag_to(target)
+    assert board.locator(".vn-hint").inner_text() == "번호를 다시 비교해 봐요"
+    assert board.locator(".vn-slot--filled").count() == 0
+    for number in expected_routes:
+        routes.select_option(number)
+        finish(number)
+        replay()
+
+    # A number saved by the previous version must not override the fixed plate.
+    page.evaluate("""localStorage.setItem('jaemin-vehicle-practice-numbers-v1',
+        JSON.stringify({dad:'58나 4012',taxi:'8034'}))""")
+    named(page, "아빠 차").tap()
+    finish("12구 4561")
+    replay()
+    named(page, "택시").tap()
+    previous = board.locator(".vn-wanted").inner_text()
+    named(page, "새 택시 번호").tap()
+    random_number = board.locator(".vn-wanted").inner_text()
+    assert len(random_number) == 4 and random_number.isascii() and random_number.isdecimal()
+    assert random_number != previous
+    finish(random_number, tap=True)
 
 
 def water_plant(page):

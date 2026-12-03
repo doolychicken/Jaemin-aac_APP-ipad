@@ -27,7 +27,22 @@
 }
 .vn-wanted { font-size: clamp(24px, 4vw, 37px); font-variant-numeric: tabular-nums; }
 .vn-prompt .vn-listen { min-height: 44px; padding: 5px 12px; }
-.vn-example { color: #4e6263; font-size: 14px; }
+.vn-route-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 750;
+}
+.vn-route-picker select {
+  min-height: 44px;
+  min-width: 92px;
+  border: 1px solid #8fa8a0;
+  border-radius: 10px;
+  padding: 5px 9px;
+  background: #fff;
+  color: #193d42;
+  font: inherit;
+}
 .vn-road {
   isolation: isolate;
   display: grid;
@@ -42,13 +57,12 @@
   --vn-ratio: 1.135;
   --vn-x: 53.5%;
   --vn-y: 32.3%;
-  --vn-width: 15%;
   position: relative;
   width: min(100%, calc(var(--vn-height) * var(--vn-ratio)));
   aspect-ratio: var(--vn-ratio);
 }
-.vn-vehicle--dad { --vn-ratio: 1.066; --vn-x: 50%; --vn-y: 76.3%; --vn-width: 34%; }
-.vn-vehicle--taxi { --vn-ratio: 1.699; --vn-x: 77%; --vn-y: 70.4%; --vn-width: 24%; }
+.vn-vehicle--dad { --vn-ratio: 1.066; --vn-x: 50%; --vn-y: 76.3%; }
+.vn-vehicle--taxi { --vn-ratio: 1.699; --vn-x: 75%; --vn-y: 70.4%; }
 .vn-photo {
   display: block;
   width: 100%;
@@ -65,39 +79,51 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 3px;
-  width: max(var(--vn-width), 78px);
-  min-height: 44px;
-  padding: 2px 4px;
+  gap: 2px;
+  padding: 3px;
   border: 1px solid #203a43;
   border-radius: 5px;
-  outline: 2px dashed #95eddb;
-  outline-offset: 2px;
   background: #183351;
   color: white;
-  font: inherit;
-  font-size: clamp(17px, 2.5vw, 30px);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .vn-board .vn-vehicle--dad .vn-plate {
-  width: max(var(--vn-width), 128px);
   background: #fbfbf8;
   color: #232827;
-  font-size: clamp(16px, 2vw, 27px);
 }
 .vn-board .vn-vehicle--taxi .vn-plate {
-  width: max(var(--vn-width), 92px);
   background: #ffd777;
   color: #382900;
-  font-size: clamp(16px, 2vw, 27px);
 }
-.vn-plate-prefix { font-size: clamp(8px, 1vw, 13px); }
-.vn-plate--chosen, .vn-plate.ps-drop-over {
-  outline: 3px solid #95eddb;
-  box-shadow: 0 0 0 5px #216b607a;
+.vn-space { width: clamp(3px, .6vw, 7px); }
+.vn-board .vn-slot {
+  display: grid;
+  place-items: center;
+  width: clamp(28px, 4.2vw, 45px);
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(19px, 2.7vw, 31px);
+  font-weight: 850;
+  opacity: .72;
 }
-.vn-plate:disabled { opacity: 1; outline: none; }
+.vn-board .vn-slot--current {
+  opacity: 1;
+  outline: 3px solid #008775;
+  outline-offset: 1px;
+  background: #edfefa;
+  color: #193d42;
+}
+.vn-board .vn-slot--filled, .vn-board .vn-slot--chosen, .vn-board .vn-slot.ps-drop-over {
+  opacity: 1;
+  background: #c6f3e4;
+  color: #14584e;
+}
 .vn-hint {
   margin: 0;
   font-size: clamp(16px, 2.4vw, 21px);
@@ -122,20 +148,6 @@
   background: #e5f7ed;
   outline: 3px solid #2c816e;
 }
-.vn-settings {
-  justify-self: center;
-  width: min(100%, 610px);
-  border-radius: 10px;
-  background: #f0f5f1;
-  text-align: start;
-}
-.vn-settings summary { min-height: 44px; padding: 11px 13px; font-weight: 700; cursor: pointer; }
-.vn-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: 0 12px 9px; }
-.vn-form label { flex: 1 1 145px; display: grid; gap: 4px; font-weight: 700; }
-.vn-form input { width: 100%; min-height: 44px; border: 1px solid #8fa8a0; border-radius: 8px; padding: 6px 9px; font-size: 16px; }
-.vn-form .ps-control { min-height: 44px; }
-.vn-form-error { flex: 1 0 100%; margin: 0; color: #8b321f; }
-.vn-form-error:empty { display: none; }
 .vn-vehicle--leaving { animation: vn-depart 1500ms var(--vn-delay, 0ms) ease-in both; }
 .vn-vehicle--dad.vn-vehicle--leaving { animation-name: vn-depart-front; }
 @keyframes vn-depart {
@@ -145,7 +157,4 @@
 @keyframes vn-depart-front {
   0%, 15% { transform: none; opacity: 1; }
   100% { transform: translate(55%, 12%) scale(1.65); opacity: .25; }
-}
-@media (max-width: 510px) {
-  .vn-vehicle--taxi .vn-plate { --vn-x: 75%; }
 }
