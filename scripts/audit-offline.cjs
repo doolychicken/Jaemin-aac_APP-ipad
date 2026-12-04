@@ -17,6 +17,11 @@ if (process.argv.includes('--list-assets')) {
 }
 const data = vm.runInContext(read('js/data/study-data.js') + '\n' + read('js/data/app-data.js') + '\nDATA', context);
 const missing = [];
+const cacheVersion = /const CACHE_VERSION = '(v\d+)'/.exec(read('sw.js'))?.[1];
+const statusVersion = /const VERSION = '(v\d+)'/.exec(read('js/core/offline-status.js'))?.[1];
+if (!cacheVersion || statusVersion !== cacheVersion || !read('index.html').includes(`offline-status.js?v=${cacheVersion.slice(1)}"`)) {
+  missing.push(['offline status version must match the service worker', statusVersion, cacheVersion]);
+}
 let count = 0;
 const speechKeys = new Set(['label', 'speech', 'title', 'completeSpeech', 'completeLabel', 'imageLabel', 'prompt', 'command', 'placeholder']);
 function walk(object, location) {
