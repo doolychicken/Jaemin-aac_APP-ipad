@@ -63,6 +63,14 @@
 }
 .vn-vehicle--dad { --vn-ratio: 1.066; --vn-x: 50%; --vn-y: 76.3%; }
 .vn-vehicle--taxi { --vn-ratio: 1.699; --vn-x: 75%; --vn-y: 70.4%; }
+.vn-vehicle--bus {
+  --vn-height: clamp(145px, 32svh, 360px);
+  aspect-ratio: auto;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-bottom: 6px;
+}
 .vn-photo {
   display: block;
   width: 100%;
@@ -96,6 +104,11 @@
   background: #ffd777;
   color: #382900;
 }
+.vn-vehicle--bus .vn-photo { height: auto; aspect-ratio: var(--vn-ratio); }
+.vn-board .vn-vehicle--bus .vn-plate { position: static; transform: none; width: max-content; max-width: 100%; }
+.vn-board .vn-vehicle--bus[data-color="green"] .vn-plate { background: #254c2d; }
+.vn-credit { display: flex; gap: 3px 10px; flex-wrap: wrap; justify-content: center; font-size: 12px; }
+.vn-credit a { color: #465d5b; }
 .vn-space { width: clamp(3px, .6vw, 7px); }
 .vn-board .vn-slot {
   display: grid;
@@ -147,6 +160,14 @@
 .vn-board .vn-card[aria-pressed="true"] {
   background: #e5f7ed;
   outline: 3px solid #2c816e;
+}
+.vn-board[data-vehicle="bus"] .vn-card { width: clamp(52px, 13vw, 112px); }
+@media (min-width: 820px) and (orientation: landscape) {
+  .vn-board[data-vehicle="bus"] { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .vn-board[data-vehicle="bus"] > * { grid-column: 1 / -1; }
+  .vn-board[data-vehicle="bus"] > .vn-tabs { grid-area: 1 / 1; }
+  .vn-board[data-vehicle="bus"] > .vn-prompt { grid-area: 1 / 2; }
+  .vn-vehicle--bus { --vn-height: clamp(145px, 31svh, 350px); }
 }
 .vn-vehicle--leaving { animation: vn-depart 1500ms var(--vn-delay, 0ms) ease-in both; }
 .vn-vehicle--dad.vn-vehicle--leaving { animation-name: vn-depart-front; }

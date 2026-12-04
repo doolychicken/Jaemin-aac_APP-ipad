@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=490');
 
-const CACHE_VERSION = 'v491';
+const CACHE_VERSION = 'v492';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -236,6 +236,11 @@ const PRECACHE_ASSETS = [
   './images/bannana.png',
   './images/brush.png',
   './images/bus.png',
+  './images/play_vehicle_numbers/bus-7711.jpg',
+  './images/play_vehicle_numbers/bus-171.jpg',
+  './images/play_vehicle_numbers/bus-7016.jpg',
+  './images/play_vehicle_numbers/bus-mapo08.jpg',
+  './images/play_vehicle_numbers/bus-673.jpg',
   './images/birthday.png',
   './images/breads/bread_croissant.jpg',
   './images/breads/bread_red_bean.jpg',

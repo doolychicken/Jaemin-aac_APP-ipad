@@ -464,11 +464,14 @@ def match_vehicle_numbers(page):
 
     def finish(number, tap=False):
         letters = list(number.replace(" ", ""))
+        is_bus = board.get_attribute("data-vehicle") == "bus"
         assert slots.all_text_contents() == letters
         for index, letter in enumerate(letters):
             assert target.get_attribute("data-index") == str(index)
             assert not board.locator(".vn-vehicle--leaving").count()
-            correct = board.locator(f'.vn-card[data-number="{letter}"]')
+            if is_bus:
+                assert sorted(board.locator(".vn-card").all_text_contents()) == sorted(letters[index:])
+            correct = board.locator(f'.vn-card[data-number="{letter}"]').first
             if tap:
                 correct.tap()
                 target.tap()
@@ -485,16 +488,27 @@ def match_vehicle_numbers(page):
 
     named(page, "번호 듣기").tap()
     page.wait_for_function("window.spoken.some(text => text.startsWith('칠 칠 일 일'))")
-    expected_routes = ["7711", "171", "172", "7016", "마포08", "673"]
-    assert routes.locator("option").all_text_contents() == expected_routes
+    expected_routes = {
+        "7711": ("bus-7711.jpg", "green"),
+        "171": ("bus-171.jpg", "blue"),
+        "172": ("bus.png", "blue"),
+        "7016": ("bus-7016.jpg", "green"),
+        "마포08": ("bus-mapo08.jpg", "green"),
+        "673": ("bus-673.jpg", "blue"),
+    }
+    assert routes.locator("option").all_text_contents() == list(expected_routes)
     assert_photos(board)
-    board.locator('.vn-card[data-number="7"]').drag_to(slots.last)
+    board.locator('.vn-card[data-number="7"]').first.drag_to(slots.last)
     assert board.locator(".vn-slot--filled").count() == 0
-    board.locator('.vn-card:not([data-number="7"])').drag_to(target)
+    board.locator('.vn-card[data-number="1"]').first.drag_to(target)
     assert board.locator(".vn-hint").inner_text() == "번호를 다시 비교해 봐요"
     assert board.locator(".vn-slot--filled").count() == 0
-    for number in expected_routes:
+    for number, (image, color) in expected_routes.items():
         routes.select_option(number)
+        assert board.get_attribute("data-route") == number
+        assert board.locator(".vn-photo").get_attribute("src").endswith("/" + image)
+        assert board.locator(".vn-vehicle").get_attribute("data-color") == color
+        assert_photos(board)
         finish(number)
         replay()
 
