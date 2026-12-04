@@ -18,6 +18,7 @@
     { id: 'carwash', title: '반짝 세차장', subtitle: '자동차를 씻고 닦아요', image: './images/traffic_game/car_blue.png', tone: 'blue', group: 'cars' },
     { id: 'snackshop', title: '내가 고르는 매점', subtitle: '먹고 싶은 것을 주문해요', image: './images/meal_eggtart.png', tone: 'peach', group: 'study' },
     { id: 'family', title: '우리 가족 찾기', subtitle: '나, 엄마, 아빠를 찾아요', image: './images/outing_person_me.png', tone: 'peach', group: 'study' },
+    { id: 'peoplenames', title: '인물 이름 맞추기', subtitle: '이름을 듣고 사진을 눌러요', image: './images/school_friends.png', tone: 'mint', group: 'study' },
     { id: 'name', title: '내 이름 완성', subtitle: '홍 · 재 · 민을 하나씩 맞춰요', badge: '홍 재 민', tone: 'lavender', group: 'study' },
     { id: 'life', title: '생활 그림 연결', subtitle: '그림과 어울리는 짝을 찾아요', image: './images/dad_carkey.png', tone: 'mint', group: 'study' },
     { id: 'numbers', title: '숫자 짝 맞추기', subtitle: '숫자와 자동차 수를 연결해요', badge: '1 2 3', tone: 'blue', group: 'pairs' },
@@ -290,6 +291,12 @@
       state.helpRecorded = false;
       state.prompted = false;
       const id = state.id;
+      if (id === 'peoplenames') {
+        state.target = state.people[state.round];
+        const others = shuffled(state.people.filter(person => person !== state.target));
+        state.options = shuffled([state.target, ...others.slice(0, settings.choices - 1)]);
+        return;
+      }
       if (activityViews[id]) {
         state.step = 0;
         state.washSelected = false;
@@ -385,13 +392,19 @@
         render();
         return;
       }
-      if (state.id !== 'drive' && !state.mistakes && !state.hint) stats[state.id].first++;
+      if (state.id !== 'drive' && !state.mistakes && !state.hint && (state.id !== 'peoplenames' || settings.sound)) {
+        stats[state.id].first++;
+        if (state.id === 'peoplenames') state.firstMatches.add(state.target.id);
+      }
       state.phase = 'reward';
       save();
-      say(state.id === 'drive' ? '자동차 출발' : state.id === 'name' ? '내 이름은 홍재민이야' : '찾았어요. 잘했어요');
+      if (state.id === 'peoplenames') say(state.target.label);
+      else say(state.id === 'drive' ? '자동차 출발' : state.id === 'name' ? '내 이름은 홍재민이야' : '찾았어요. 잘했어요');
       render();
     }
-    function roundLimit() { return GAMES.find(game => game.id === state.id)?.rounds || settings.rounds; }
+    function roundLimit() {
+      return state.id === 'peoplenames' ? state.people.length : GAMES.find(game => game.id === state.id)?.rounds || settings.rounds;
+    }
     function next() {
       if (!state || state.phase !== 'reward' || state.paused) return;
       tasks.clear();
@@ -702,11 +715,72 @@
       gridEl.appendChild(controls);
       gridEl.appendChild(footer());
     }
+    function startPeopleNames(group) {
+      tasks.clear();
+      Object.assign(state, {
+        peopleGroup: group,
+        people: shuffled(studyContent.peopleNames[group]),
+        firstMatches: new Set(),
+        round: 0
+      });
+      buildRound();
+    }
+    function renderPeopleNames() {
+      const groups = element('div', 'ps-tabs ps-people-groups');
+      groups.setAttribute('role', 'group');
+      groups.setAttribute('aria-label', '인물 선택');
+      for (const [group, label] of [['friends', '학교 친구'], ['family', '가족']]) {
+        const tab = button(label, () => {
+          if (state.peopleGroup === group) return;
+          startPeopleNames(group);
+          render();
+        }, 'ps-tab');
+        tab.setAttribute('aria-pressed', String(state.peopleGroup === group));
+        groups.appendChild(tab);
+      }
+      gridEl.appendChild(groups);
+      if (state.phase === 'reward') {
+        const result = element('div', 'ps-people-result');
+        result.append(photo(state.target), element('h2', 'ps-question', state.target.label));
+        const actions = element('div', 'ps-reward-actions');
+        actions.appendChild(button(state.round + 1 === roundLimit() ? '다 했어요' : '다음', next, 'ps-primary'));
+        gridEl.append(result, actions);
+      } else {
+        const controls = element('div', 'ps-people-controls');
+        if (settings.sound) {
+          const replay = button('이름 다시 듣기', () => {
+            tasks.clear();
+            say(state.target.label);
+          }, 'ps-control');
+          controls.appendChild(replay);
+        } else controls.appendChild(element('strong', 'ps-question', state.target.label));
+        controls.appendChild(button('도와주세요', hint, 'ps-control'));
+        gridEl.appendChild(element('h2', 'ps-question', settings.sound ? '이름을 듣고 사진을 골라요' : '이름을 보고 사진을 골라요'));
+        gridEl.appendChild(controls);
+        const options = element('div', 'ps-choices ps-people-choices');
+        options.style.setProperty('--choice-count', state.options.length);
+        state.options.forEach((item, index) => {
+          const card = button('', () => answer(item.id), 'ps-choice ps-people-choice');
+          card.dataset.choice = item.id;
+          card.setAttribute('aria-label', '사진 ' + (index + 1));
+          if (state.hint && item === state.target) card.classList.add('ps-hint');
+          card.appendChild(photo(item));
+          options.appendChild(card);
+        });
+        gridEl.appendChild(options);
+        if (!state.prompted) {
+          state.prompted = true;
+          tasks.setTimeout(() => { if (settings.sound && !state.paused) say(state.target.label); }, 200);
+        }
+      }
+      gridEl.appendChild(footer());
+    }
     function renderGame(game) {
       if (!state || state.id !== game.id) {
         state = { id: game.id, round: 0, paused: false };
         stats[game.id] ||= { completed: 0, first: 0, help: 0 };
-        buildRound();
+        if (game.id === 'peoplenames') startPeopleNames('friends');
+        else buildRound();
       }
       const still = settings.motion === 'still' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       gridEl.classList.toggle('ps-still', still);
@@ -733,6 +807,18 @@
         const complete = element('div', 'ps-complete');
         complete.appendChild(element('div', 'ps-stars', '★ ★ ★'));
         complete.appendChild(element('h2', '', '다 했어요!'));
+        if (game.id === 'peoplenames' && settings.sound) {
+          complete.classList.add('ps-people-complete');
+          complete.appendChild(element('p', 'ps-people-score', '첫 선택에서 맞힌 이름 ' + state.firstMatches.size + ' / ' + rounds));
+          const review = element('details', 'ps-settings');
+          review.appendChild(element('summary', '', '이름별 결과'));
+          const results = element('ul', 'ps-people-review');
+          for (const person of state.people) {
+            results.appendChild(element('li', '', person.label + ' · ' + (state.firstMatches.has(person.id) ? '첫 선택 성공' : '다시 연습')));
+          }
+          review.appendChild(results);
+          complete.appendChild(review);
+        }
         complete.appendChild(photo(CARS[(Object.values(stats).reduce((sum, row) => sum + row.completed, 0) - 1) % CARS.length], 'ps-earned-car'));
         complete.appendChild(element('p', '', '자동차 스티커를 모았어요!'));
         complete.appendChild(button('한 번 더', () => { clear(); render(); }, 'ps-primary'));
@@ -741,6 +827,7 @@
         gridEl.appendChild(footer());
         return;
       }
+      if (game.id === 'peoplenames') { renderPeopleNames(); return; }
       if (activityViews[game.id]) {
         const board = element('div', 'ps-activity');
         gridEl.appendChild(board);

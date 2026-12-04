@@ -68,6 +68,14 @@
 .ps-choice .ps-photo { width: 100%; height: clamp(70px, 12vh, 115px); object-fit: contain; }
 .ps-choice strong { font-size: clamp(21px, 2.8vw, 30px); }
 .ps-choice.ps-hint { border: 5px solid #4c947b; background: #edf8ef; }
+.ps-people-groups, .ps-people-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ps-people-choices { width: min(100%, 920px); gap: clamp(8px, 2vw, 20px); }
+.ps-people-choices .ps-people-choice { min-width: 0; min-height: 0; padding: clamp(5px, 1vw, 12px); touch-action: manipulation !important; }
+.ps-people-choice .ps-photo { display: block; width: 100%; height: clamp(100px, 30vh, 310px); object-fit: contain; }
+.ps-people-result { display: grid; justify-items: center; gap: 12px; }
+.ps-people-result .ps-photo { width: min(85%, 360px); height: clamp(145px, 33vh, 330px); object-fit: contain; }
+.ps-people-score { font-weight: 800; color: #27594f; }
+.ps-people-review { display: grid; gap: 5px; margin: 6px 0; padding: 0; list-style: none; text-align: left; }
 .ps-listen { display: flex; align-items: center; gap: 18px; min-height: 100px; padding: 18px 30px; color: var(--ps-green); background: white; border: 2px solid #cadfd1; border-radius: 24px; font-weight: 800; font-size: 24px; }
 .ps-listen span { font-size: 55px; }
 .ps-parking-bay { width: 95%; min-height: 80px; border: 4px solid white; box-shadow: 0 0 0 2px #d5dcd8; border-radius: 16px; color: white; font-weight: 900; font-size: 58px; text-shadow: 0 2px 3px #0005; }
@@ -95,6 +103,7 @@
 .ps-complete, .ps-rest { flex: 1; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; background: #eef5e8; border-radius: 25px; padding: 25px; }
 .ps-complete h2, .ps-rest h2 { font-size: 38px; margin: 0; }
 .ps-complete p { margin: 0; }
+.ps-complete.ps-people-complete { flex: 1 0 auto; }
 .ps-stars { color: #bf7b1c; font-size: 48px; letter-spacing: 10px; }
 .ps-rest-icon { font-size: 85px; color: #88b2ad; }
 .ps-drag-ghost { position: fixed; pointer-events: none; z-index: 10000; margin: 0; opacity: .88; transform: scale(.85); }

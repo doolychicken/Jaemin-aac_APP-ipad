@@ -1236,6 +1236,12 @@ function buildStudyScreensMap() {
   const playContent = {
     family: studyPeopleProfiles.filter(person => ['me', 'mom', 'dad'].includes(person.key))
       .map(person => ({ id: person.key, label: person.relation, image: person.image })),
+    peopleNames: {
+      friends: studyPeopleProfiles.filter(person => person.relation === '친구' && person.key !== 'yunhee2')
+        .map(person => ({ id: person.key, label: person.label, image: person.image })),
+      family: studyPeopleProfiles.filter(person => person.name && person.image)
+        .map(person => ({ id: person.key, label: person.name, image: person.image }))
+    },
     associations: ['toilet', 'carKey', 'spoon', 'toothpaste', 'fireStation', 'policeStation'].map(key => {
       const item = symbolMatchingItems.find(value => value.key === key);
       const answer = symbolChoicePieces([item.answer])[0];

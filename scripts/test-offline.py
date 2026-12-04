@@ -175,6 +175,16 @@ def main():
             assert page.evaluate('window.nativeSpeechCalls') == 0
             print('PASS: new play-school game and recorded instructions work offline', flush=True)
 
+            page.evaluate("pushScreen('playSchool_peoplenames', '인물 이름 맞추기'); render();")
+            assert page.locator('.ps-people-choice').count() == 2
+            for image in page.locator('.ps-people-choice img').all():
+                image.evaluate('image => image.decode()')
+            assert page.evaluate("['건민', '동하', '승우', '윤희', '하린', '홍재민', '김주리', '홍진혁'].every(name => window.offlineSpeech.plan(name).length === 1)")
+            recorded_before_name = page.evaluate('window.recordedEnds')
+            page.get_by_role('button', name='이름 다시 듣기', exact=True).click()
+            page.wait_for_function("before => window.recordedEnds > before && window.nativeSpeechCalls === 0", arg=recorded_before_name)
+            print('PASS: recorded classmate names and photo choices work offline', flush=True)
+
             page.evaluate("pushScreen('playSchool_numbers', '숫자 짝 맞추기'); render();")
             for value in ['1', '2']:
                 page.locator(f'[data-side="left"][data-pair="{value}"]').drag_to(page.locator(f'[data-side="right"][data-pair="{value}"]'))
@@ -339,7 +349,7 @@ def main():
             print('PASS: local video plays and seeks with network disabled', flush=True)
 
             # Readiness must recover if a required recording disappears from storage.
-            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v489'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
+            page.evaluate("async () => { const cache = await caches.open('jaemin-aac-v490'); await cache.delete(OFFLINE_SPEECH.assets[0]); }")
             page.reload()
             page.wait_for_function("document.querySelector('#offlineStatusText').textContent.includes('파일이 부족')")
             context.set_offline(False)

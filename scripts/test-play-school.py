@@ -64,6 +64,40 @@ def main():
             page.get_by_role('button', name='생활 놀이', exact=True).tap()
             assert page.locator('.ps-menu-prev').is_disabled()
             print('PASS: touch pagination, unique games, and returning to the same page', flush=True)
+            page.get_by_role('button', name='우리집 · 앱 공부', exact=True).tap()
+            base.find_play_school_game(page, 'peoplenames').tap()
+            friends = dict(zip(['geonmin', 'dongha', 'seungwoo', 'yunhee', 'harin'], ['건민', '동하', '승우', '윤희', '하린']))
+            heard = set()
+            for round_index in range(len(friends)):
+                cards = page.locator('.ps-people-choice')
+                assert cards.count() == 2
+                assert all(text == '' for text in cards.all_text_contents())
+                page.evaluate('window.spoken = []')
+                page.get_by_role('button', name='이름 다시 듣기', exact=True).tap()
+                page.wait_for_function('window.spoken.length > 0')
+                name = page.evaluate('window.spoken.at(-1)')
+                assert name in friends.values() and name not in heard
+                heard.add(name)
+                key = next(key for key, label in friends.items() if label == name)
+                correct = page.locator(f'.ps-people-choice[data-choice="{key}"]')
+                if round_index == 0:
+                    page.locator(f'.ps-people-choice:not([data-choice="{key}"])').tap()
+                    assert correct.evaluate("node => node.classList.contains('ps-hint')")
+                correct.tap()
+                assert page.locator('.ps-people-result h2').inner_text() == name
+                page.locator('.ps-reward-actions .ps-primary').tap()
+            assert page.locator('.ps-people-score').inner_text().endswith('4 / 5')
+            page.get_by_text('이름별 결과', exact=True).tap()
+            assert page.locator('.ps-people-review li').count() == 5
+            assert page.locator('.ps-people-review li').filter(has_text='다시 연습').count() == 1
+            page.get_by_role('button', name='한 번 더', exact=True).tap()
+            page.get_by_role('button', name='가족', exact=True).tap()
+            page.evaluate('window.spoken = []')
+            page.get_by_role('button', name='이름 다시 듣기', exact=True).tap()
+            page.wait_for_function('window.spoken.length > 0')
+            assert page.evaluate('window.spoken.at(-1)') in ['홍재민', '김주리', '홍진혁']
+            page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).tap()
+            print('PASS: friend and family name audio, unlabelled choices, retries and per-name outcomes', flush=True)
             page.get_by_role('button', name='먼저 해봐요', exact=True).click()
             assert page.locator('.ps-game-card').count() == 2
             page.locator('[data-game="carwash"]').click()
