@@ -260,7 +260,7 @@ def prepare_life_items(page):
     assert_photos(scene)
 
     page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()
-    page.locator("[data-game=lifeprep]").tap()
+    base.find_play_school_game(page, "lifeprep").tap()
     board.locator("[data-prep-topic=outdoorWeather]").tap()
     for task, ids in [
         ("rain", ["umbrella"]), ("puddle", ["rainBoots"]),
@@ -315,7 +315,7 @@ def match_transport(page):
                 named(page, "다음").tap()
         if group != "taxiAndPlane":
             page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()
-            page.locator("[data-game=transportmatch]").tap()
+            base.find_play_school_game(page, "transportmatch").tap()
     assert page.evaluate("""() => Object.values(PHOTO_AAC_TRANSPORT)
         .every(card => DATA.screens.photoAacTransport.items.includes(card))""")
 
@@ -617,16 +617,16 @@ def main():
                      ("lifeprep", prepare_life_items), ("transportmatch", match_transport),
                      ("vehiclenumbers", match_vehicle_numbers)]
             for game, check in games:
-                page.locator(f'[data-game="{game}"]').tap()
+                base.find_play_school_game(page, game).tap()
                 check(page)
                 page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()
                 assert named(page, "생활 놀이").get_attribute("aria-pressed") == "true"
                 print("PASS: " + game, flush=True)
-            page.locator("[data-game=martcart]").tap()
+            base.find_play_school_game(page, "martcart").tap()
             shop_mart(page)
             assert named(page, "생활 놀이").get_attribute("aria-pressed") == "true"
             print("PASS: mart cart, checkout, continue and return to play school", flush=True)
-            page.locator("[data-game=recycling]").tap()
+            base.find_play_school_game(page, "recycling").tap()
             sort_recycling(page)
             page.locator("#backButton").tap()
             assert page.locator("[data-game=recycling]").is_visible()

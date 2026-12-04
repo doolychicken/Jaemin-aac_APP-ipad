@@ -100,6 +100,7 @@
       vehiclenumbers: window.renderPlayVehicleNumbers
     };
     let menuGroup = 'daily';
+    let menuPage = 0;
 
     function save() { window.appStorage.save(KEY, { settings, stats }); }
     function say(text) { return settings.sound ? speak(text) : Promise.resolve(); }
@@ -209,13 +210,16 @@
       return details;
     }
     function renderMenu() {
+      const gamesInGroup = GAMES.filter(game => {
+        const group = game.group || (['drive', 'parking', 'delivery', 'count'].includes(game.id) ? 'cars' : 'sounds');
+        return menuGroup === 'first' ? ['carwash', 'snackshop'].includes(game.id) : menuGroup === 'all' || menuGroup === group;
+      });
+      const pageSize = 4;
+      const pageCount = Math.max(1, Math.ceil(gamesInGroup.length / pageSize));
+      menuPage = Math.min(menuPage, pageCount - 1);
+      gridEl.classList.add('play-school--menu');
       const content = element('div', 'ps-menu-scroll');
       content.dataset.group = menuGroup;
-      gridEl.append(content);
-      const intro = element('div', 'ps-intro');
-      intro.appendChild(element('h2', '', '어떤 놀이를 할까요?'));
-      intro.appendChild(photo(CARS[0], 'ps-hero-car'));
-      content.appendChild(intro);
       const total = Object.values(stats).reduce((sum, row) => sum + row.completed, 0);
       const collection = element('div', 'ps-collection');
       collection.appendChild(element('strong', '', '나의 자동차 스티커'));
@@ -228,18 +232,41 @@
       collection.appendChild(stickers);
       collection.appendChild(element('span', 'ps-collection-note', total ? '완료한 놀이 ' + total + '번' : '놀이를 끝내면 하나씩 모아요'));
       const tabs = element('div', 'ps-tabs');
+      tabs.setAttribute('role', 'group');
       tabs.setAttribute('aria-label', '놀이 종류');
       [['daily', '생활 놀이'], ['first', '먼저 해봐요'], ['all', '전체'], ['study', '우리집 · 앱 공부'], ['pairs', '숫자 · 짝 맞추기'], ['cars', '자동차 놀이'], ['sounds', '그림 · 소리']].forEach(([id, label]) => {
-        const tab = button(label, () => { menuGroup = id; render(); }, 'ps-tab');
+        const tab = button(label, () => {
+          if (menuGroup === id) return;
+          menuGroup = id;
+          menuPage = 0;
+          render();
+          gridEl.querySelector('.ps-tab[aria-pressed="true"]')?.focus({ preventScroll: true });
+        }, 'ps-tab');
         tab.setAttribute('aria-pressed', String(menuGroup === id));
         tabs.appendChild(tab);
       });
-      content.appendChild(tabs);
+      gridEl.append(tabs);
+      if (pageCount > 1) {
+        const pager = element('nav', 'ps-menu-pager');
+        pager.setAttribute('aria-label', '놀이 페이지');
+        const changePage = (direction) => {
+          menuPage += direction;
+          render();
+          const preferred = gridEl.querySelector(direction > 0 ? '.ps-menu-next' : '.ps-menu-prev');
+          const other = gridEl.querySelector(direction > 0 ? '.ps-menu-prev' : '.ps-menu-next');
+          (preferred.disabled ? other : preferred).focus({ preventScroll: true });
+        };
+        const previous = button('이전', () => changePage(-1), 'ps-control ps-menu-prev');
+        const next = button('다음', () => changePage(1), 'ps-control ps-menu-next');
+        previous.disabled = menuPage === 0;
+        next.disabled = menuPage === pageCount - 1;
+        const indicator = element('span', 'ps-menu-page', (menuPage + 1) + ' / ' + pageCount);
+        indicator.setAttribute('aria-label', pageCount + '쪽 중 ' + (menuPage + 1) + '쪽');
+        pager.append(previous, indicator, next);
+        gridEl.append(pager);
+      }
       const games = element('div', 'ps-menu-grid');
-      if (menuGroup === 'first' || menuGroup === 'daily') games.classList.add('ps-starter-games');
-      GAMES.forEach(game => {
-        const group = game.group || (['drive', 'parking', 'delivery', 'count'].includes(game.id) ? 'cars' : 'sounds');
-        if (menuGroup === 'first' ? !['carwash', 'snackshop'].includes(game.id) : menuGroup !== 'all' && menuGroup !== group) return;
+      gamesInGroup.slice(menuPage * pageSize, (menuPage + 1) * pageSize).forEach(game => {
         const card = button('', () => open(game), 'ps-game-card ps-tone-' + game.tone);
         card.dataset.game = game.id;
         card.appendChild(game.badge ? element('span', 'ps-game-art ps-art-' + game.id, game.badge) : photo(game));
@@ -253,6 +280,7 @@
       content.appendChild(collection);
       content.appendChild(button('기존 앱 공부 열기', deps.returnToStudy));
       content.appendChild(settingsPanel());
+      gridEl.append(content);
       gridEl.appendChild(button('화장실', () => { say('화장실'); pushScreen('toilet', '화장실'); render(); }, 'ps-toilet'));
     }
     function buildRound() {

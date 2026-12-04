@@ -12,6 +12,32 @@ spec.loader.exec_module(base)
 from playwright.sync_api import sync_playwright
 
 
+def check_menu_pages(page, category):
+    page.get_by_role('button', name=category, exact=True).tap()
+    cards = page.locator('.ps-game-card')
+    previous = page.locator('.ps-menu-prev')
+    next_page = page.locator('.ps-menu-next')
+    assert previous.is_disabled()
+    seen = []
+    while True:
+        assert 1 <= cards.count() <= 4
+        seen.extend(cards.evaluate_all("cards => cards.map(card => card.dataset.game)"))
+        for button in (previous, next_page):
+            bounds = button.bounding_box()
+            assert bounds and 0 <= bounds['y'] < bounds['y'] + bounds['height'] <= page.viewport_size['height']
+        if next_page.is_disabled():
+            break
+        next_page.tap()
+    assert len(seen) > 4 and len(set(seen)) == len(seen)
+    last_page = page.locator('.ps-menu-page').inner_text()
+    cards.first.tap()
+    page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).tap()
+    assert page.locator('.ps-menu-page').inner_text() == last_page
+    previous.tap()
+    assert next_page.is_enabled()
+    return set(seen)
+
+
 def main():
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(base.QuietHandler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -27,11 +53,17 @@ def main():
             page = context.new_page()
             page.set_default_timeout(10000)
             page.on('pageerror', lambda error: errors.append(str(error)))
-            page.goto(url)
+            page.goto(url, wait_until="domcontentloaded", timeout=35000)
             base.open_study_menu(page)
             page.get_by_text('재민이 놀이학교', exact=True).click()
             page.wait_for_selector('.ps-menu-grid')
-            assert page.locator('.ps-game-card').count() == 9
+            assert page.locator('.ps-game-card').count() == 4
+            daily = check_menu_pages(page, '생활 놀이')
+            all_games = check_menu_pages(page, '전체')
+            assert {'kiosk', 'recycling', 'martcart'} <= daily < all_games
+            page.get_by_role('button', name='생활 놀이', exact=True).tap()
+            assert page.locator('.ps-menu-prev').is_disabled()
+            print('PASS: touch pagination, unique games, and returning to the same page', flush=True)
             page.get_by_role('button', name='먼저 해봐요', exact=True).click()
             assert page.locator('.ps-game-card').count() == 2
             page.locator('[data-game="carwash"]').click()
@@ -59,7 +91,7 @@ def main():
             page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).click()
             print('PASS: both starter games, wash stages, pause and resume, changing and voicing an order', flush=True)
             page.get_by_role('button', name='전체', exact=True).click()
-            assert page.locator('.ps-game-card').count() == 24
+            assert page.locator('.ps-game-card').count() == 4
             page.screenshot(path=str(output / 'menu-landscape.png'))
 
             def open_game(game):
@@ -67,7 +99,7 @@ def main():
                     page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).click()
                 if not page.locator(f'[data-game="{game}"]').count():
                     page.get_by_role('button', name='전체', exact=True).click()
-                page.locator(f'[data-game="{game}"]').click()
+                base.find_play_school_game(page, game).click()
 
             open_game('match')
             assert page.locator('.ps-choice').count() == 2

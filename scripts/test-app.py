@@ -46,6 +46,20 @@ def tile(page, label):
     return page.locator("button.tile").filter(has=page.get_by_text(label, exact=True))
 
 
+def find_play_school_game(page, game_id):
+    card = page.locator(f'[data-game="{game_id}"]')
+    if card.count():
+        return card
+    previous = page.locator('.ps-menu-prev:enabled')
+    while previous.count():
+        previous.click()
+    next_page = page.locator('.ps-menu-next:enabled')
+    while not card.count() and next_page.count():
+        next_page.click()
+    assert card.count() == 1, f'{game_id} is missing from the selected play school category'
+    return card
+
+
 def open_study_menu(page):
     if page.evaluate("currentKey()") == "main":
         tile(page, "공부하기").click()
