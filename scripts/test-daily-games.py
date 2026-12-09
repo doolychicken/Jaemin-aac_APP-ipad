@@ -50,13 +50,22 @@ def wash_dish(page):
         page.locator(f'.dw-board[data-dish-stage="{name}"] .dw-frame[data-frame="{frame}"]').wait_for()
 
     def transfer(tool, target, tap=False):
-        source = board.locator(f'[data-dish-tool="{tool}"]')
-        destination = board.locator(f'[data-dish-target="{target}"]')
+        source = board.locator(f'.dw-scene [data-dish-tool="{tool}"]')
+        destination = board.locator(f'.dw-scene [data-dish-target="{target}"]')
         if tap:
             source.tap()
             destination.tap()
         else:
             source.drag_to(destination)
+
+    def slide_faucet(distance):
+        faucet = board.locator(".dw-scene [data-dish-faucet]").bounding_box()
+        x = faucet["x"] + faucet["width"] / 2
+        y = faucet["y"] + faucet["height"] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x, y + distance, steps=6)
+        page.mouse.up()
 
     def scrub():
         surface = board.locator(".dw-rub-area").bounding_box()
@@ -76,11 +85,15 @@ def wash_dish(page):
       if (image.naturalWidth < 1000) throw Error('Expected the photo storyboard');
     }""")
     assert not board.locator('[data-dish-faucet]').count()
+    assert not board.locator('.dw-actions [data-dish-tool]').count()
     transfer('dish-soap', 'sponge')
+    stage('soap', 1)
     stage('lather', 1)
     scrub()
     stage('tap', 2)
-    board.locator('[data-dish-faucet]').tap()
+    slide_faucet(25)
+    stage('tap', 2)
+    slide_faucet(-26)
     stage('tap', 3)
     stage('scrub', 4)
     scrub()
@@ -90,7 +103,10 @@ def wash_dish(page):
     stage('rinse', 5)
     transfer('plate', 'rinse')
     stage('dry', 6)
-    transfer('plate', 'rack', tap=True)
+    slide_faucet(26)
+    board.locator('.dw-frame.dw-alternate-frame[data-frame="6"]').wait_for()
+    assert not board.locator('.dw-water-motion').count()
+    transfer('plate', 'rack')
     stage('done', 7)
     assert not board.locator('[data-dish-tool]').count()
 
