@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=494');
 
-const CACHE_VERSION = 'v496';
+const CACHE_VERSION = 'v497';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -120,10 +120,6 @@ const PRECACHE_ASSETS = [
   './js/features/play-vehicle-numbers.js',
   './js/features/play-safety.js',
   './js/features/play-dishwash.js',
-  './js/features/play-dishwash-3d.js',
-  './js/vendor/three-r180/three.module.min.js',
-  './js/vendor/three-r180/three.core.min.js',
-  './js/vendor/three-r180/LICENSE.txt',
   './js/features/play-kiosk.js',
   './js/features/play-tablesetting.js',
   './js/features/play-objectnames.js',
@@ -174,7 +170,7 @@ const PRECACHE_ASSETS = [
   './images/play_elevator/entrance.webp',
   './images/play_elevator/steel-doors.webp',
   './images/play_elevator/steel-button.webp',
-  './images/play_dishwash/drying-rack.webp',
+  './images/play_dishwash/jaemin-dishwashing-storyboard.png',
   './images/play_kiosk/gimbap.webp',
   './images/play_kiosk/udon.webp',
   './images/play_kiosk/omurice.webp',

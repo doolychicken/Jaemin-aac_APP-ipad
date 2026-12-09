@@ -46,8 +46,8 @@ def order_meal(page):
 def wash_dish(page):
     board = page.locator('.dw-board')
 
-    def stage(name):
-        page.locator(f'.dw-board[data-dish-stage="{name}"]').wait_for()
+    def stage(name, frame):
+        page.locator(f'.dw-board[data-dish-stage="{name}"] .dw-frame[data-frame="{frame}"]').wait_for()
 
     def transfer(tool, target, tap=False):
         source = board.locator(f'[data-dish-tool="{tool}"]')
@@ -58,9 +58,8 @@ def wash_dish(page):
         else:
             source.drag_to(destination)
 
-    def scrub(name, surface_selector):
-        stage(name)
-        surface = board.locator(surface_selector).bounding_box()
+    def scrub():
+        surface = board.locator(".dw-rub-area").bounding_box()
         y = surface["y"] + surface["height"] / 2
         page.mouse.move(surface["x"] + surface["width"] * .20, y)
         page.mouse.down()
@@ -68,37 +67,32 @@ def wash_dish(page):
         page.mouse.up()
         assert board.locator(".dw-meter").evaluate("meter => meter.value") == 1
         board.locator("[data-dish-scrub]").tap()
-        board.locator("[data-dish-scrub]").tap()
 
-    stage('gloves')
-    assert_photos(board)
-    assert board.locator('.dw-dish .dw-stain').is_visible()
+    stage('soap', 0)
+    board.locator('.dw-frame').evaluate("""async node => {
+      const image = new Image();
+      image.src = getComputedStyle(node).backgroundImage.slice(5, -2);
+      await image.decode();
+      if (image.naturalWidth < 1000) throw Error('Expected the photo storyboard');
+    }""")
     assert not board.locator('[data-dish-faucet]').count()
-    transfer('gloves', 'hands')
-    stage('soap')
-    transfer('dish-soap', 'sponge', tap=True)
-    scrub('lather', '.dw-lather')
-    stage('tap')
-    assert not board.locator('.dw-stream').count()
+    transfer('dish-soap', 'sponge')
+    stage('lather', 1)
+    scrub()
+    stage('tap', 2)
     board.locator('[data-dish-faucet]').tap()
-    assert board.locator('.dw-stream').count() == 1
-    assert board.locator('.dw-stream').is_visible() or board.locator('.dw-sink > .dw-model-canvas').is_visible()
-    assert board.locator('.dw-basin-art.dw-water').is_visible()
-    scrub('scrub', '.dw-pad .dw-plate')
-    stage('soak')
-    assert board.locator('.dw-dish .dw-bubbles').is_visible()
+    stage('tap', 3)
+    stage('scrub', 4)
+    scrub()
+    stage('soak', 4)
     assert not board.locator('[data-dish-target="rack"]').count()
     transfer('plate', 'basin')
-    stage('rinse')
-    assert board.locator('.dw-water [data-dish-tool="plate"]').is_visible()
-    assert not board.locator('[data-dish-target="rack"]').count()
+    stage('rinse', 5)
     transfer('plate', 'rinse')
-    stage('dry')
-    assert not board.locator('.dw-dish .dw-bubbles, .dw-stream').count()
-    transfer('plate', 'rack')
-    stage('done')
-    assert_photos(board.locator(".dw-rack-full"))
-    assert board.locator(".dw-stored-plate").is_visible() or board.locator(".dw-rack-full > .dw-model-canvas").is_visible()
+    stage('dry', 6)
+    transfer('plate', 'rack', tap=True)
+    stage('done', 7)
+    assert not board.locator('[data-dish-tool]').count()
 
 
 def set_table(page):
