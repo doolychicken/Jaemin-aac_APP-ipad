@@ -460,6 +460,8 @@ const DATA = {
     playSchool_lifeprep: { title: "무엇이 필요할까요?", helper: "", hero: [], items: [], layout: "playSchool", game: "lifeprep" },
     playSchool_transportmatch: { title: "교통수단 연결하기", helper: "", hero: [], items: [], layout: "playSchool", game: "transportmatch" },
     playSchool_vehiclenumbers: { title: "차량 번호 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "vehiclenumbers" },
+    playSchool_parentphones: { title: "부모님 전화번호 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "parentphones" },
+    playSchool_crosswalk: { title: "신호등 건너기", helper: "", hero: [], items: [], layout: "playSchool", game: "crosswalk" },
     playSchool_music: { title: "악기 소리 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "music" },
     playSchool_carwash: { title: "반짝 세차장", helper: "", hero: [], items: [], layout: "playSchool", game: "carwash" },
     playSchool_snackshop: { title: "내가 고르는 매점", helper: "", hero: [], items: [], layout: "playSchool", game: "snackshop" },

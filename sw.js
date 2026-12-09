@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=490');
+importScripts('./js/data/speech-manifest.js?v=493');
 
-const CACHE_VERSION = 'v492';
+const CACHE_VERSION = 'v493';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -32,6 +32,7 @@ const PRECACHE_ASSETS = [
   './css/date-overrides.css',
   './css/features/play-school.css',
   './css/features/play-vehicle-numbers.css',
+  './css/features/play-safety.css',
   './css/features/play-yesno.css',
   './css/features/play-elevator.css',
   './css/features/play-life-prep.css',
@@ -117,6 +118,7 @@ const PRECACHE_ASSETS = [
   './images/bathroom_book/poop.png',
   './js/features/play-school.js',
   './js/features/play-vehicle-numbers.js',
+  './js/features/play-safety.js',
   './js/features/play-dishwash.js',
   './js/features/play-kiosk.js',
   './js/features/play-tablesetting.js',

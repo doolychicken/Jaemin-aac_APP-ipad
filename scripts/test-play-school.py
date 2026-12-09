@@ -38,6 +38,48 @@ def check_menu_pages(page, category):
     return set(seen)
 
 
+def check_safety_games(page):
+    base.find_play_school_game(page, 'parentphones').tap()
+    mom = '01012345678'
+    dad = '01087654321'
+    page.get_by_label('엄마 전화번호').fill('010')
+    page.get_by_role('button', name='저장', exact=True).tap()
+    assert '11자리' in page.locator('.phone-form [role=alert]').inner_text()
+    page.get_by_label('엄마 전화번호').fill(mom)
+    page.get_by_label('아빠 전화번호').fill(dad)
+    page.get_by_role('button', name='저장', exact=True).tap()
+    assert page.locator('.phone-sample').inner_text() == '010-1234-5678'
+    target = page.locator('.phone-slot--current')
+    page.locator('.phone-piece[data-digit="1"]').drag_to(target)
+    assert page.locator('.phone-slot--filled').count() == 0
+    for i, digit in enumerate(mom):
+        page.locator(f'.phone-piece[data-digit="{digit}"]').first.drag_to(target)
+        assert page.locator('.phone-slot--filled').count() == i + 1
+    page.get_by_role('button', name='다 했어요', exact=True).tap()
+    page.get_by_role('button', name='한 번 더', exact=True).tap()
+    page.get_by_role('button', name='아빠', exact=True).tap()
+    assert page.locator('.phone-sample').inner_text() == '010-8765-4321'
+    assert page.locator('.phone-piece').count() == 3
+    assert page.evaluate("JSON.parse(localStorage.getItem('jaemin-parent-phones-v1'))") == {'mom': mom, 'dad': dad}
+    page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).tap()
+
+    base.find_play_school_game(page, 'crosswalk').tap()
+    board = page.locator('.cross-board')
+    assert board.get_attribute('data-stage') == 'red'
+    page.get_by_role('button', name='건너요', exact=True).tap()
+    assert board.get_attribute('data-stage') == 'red'
+    assert board.locator('.safety-status').inner_text() == '빨간불에는 멈춰요'
+    page.get_by_role('button', name='멈춰요', exact=True).tap()
+    page.locator('.cross-board[data-stage="waiting"]').wait_for()
+    page.locator('.cross-board[data-stage="green"]').wait_for()
+    page.get_by_role('button', name='건너요', exact=True).tap()
+    page.locator('.cross-board[data-stage="crossing"]').wait_for()
+    page.locator('.cross-board[data-stage="across"]').wait_for()
+    assert board.locator('.safety-status').inner_text() == '안전하게 건넜어요!'
+    page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).tap()
+    print('PASS: local phone setup, all 11 slots, red blocks crossing, and green animates', flush=True)
+
+
 def main():
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(base.QuietHandler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -60,10 +102,11 @@ def main():
             assert page.locator('.ps-game-card').count() == 4
             daily = check_menu_pages(page, '생활 놀이')
             all_games = check_menu_pages(page, '전체')
-            assert {'kiosk', 'recycling', 'martcart'} <= daily < all_games
+            assert {'kiosk', 'recycling', 'martcart', 'parentphones', 'crosswalk'} <= daily < all_games
             page.get_by_role('button', name='생활 놀이', exact=True).tap()
             assert page.locator('.ps-menu-prev').is_disabled()
             print('PASS: touch pagination, unique games, and returning to the same page', flush=True)
+            check_safety_games(page)
             page.get_by_role('button', name='우리집 · 앱 공부', exact=True).tap()
             base.find_play_school_game(page, 'peoplenames').tap()
             friends = dict(zip(['geonmin', 'dongha', 'seungwoo', 'yunhee', 'harin'], ['건민', '동하', '승우', '윤희', '하린']))

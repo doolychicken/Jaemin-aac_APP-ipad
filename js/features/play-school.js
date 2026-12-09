@@ -15,6 +15,8 @@
     { id: 'transportmatch', title: '교통수단 연결하기', subtitle: '탈것과 관련 있는 장소·사람·물건을 찾아요', image: './images/bus.png', tone: 'blue', group: 'daily' },
     { id: 'vehiclenumbers', title: '차량 번호 맞추기', subtitle: '버스, 아빠 차, 택시의 번호를 찾아요', image: './images/play_vehicle_numbers/bus-7711.jpg', tone: 'blue', group: 'daily', rounds: 1 },
     { id: 'martcart', nav: 'studyMartCartGame', title: '마트 카트', subtitle: '음식을 카트에 담고 카드로 계산해요', image: './images/mart_cart_jaemin.png', tone: 'yellow', group: 'daily' },
+    { id: 'parentphones', title: '부모님 전화번호 맞추기', subtitle: '숫자를 한 자리씩 붙여요', image: './images/play_household/phone.webp', tone: 'lavender', group: 'daily', rounds: 1 },
+    { id: 'crosswalk', title: '신호등 건너기', subtitle: '빨간불에 멈추고 초록불에 건너요', image: './images/traffic_game/traffic_tile.jpg', tone: 'mint', group: 'daily', rounds: 1 },
     { id: 'carwash', title: '반짝 세차장', subtitle: '자동차를 씻고 닦아요', image: './images/traffic_game/car_blue.png', tone: 'blue', group: 'cars' },
     { id: 'snackshop', title: '내가 고르는 매점', subtitle: '먹고 싶은 것을 주문해요', image: './images/meal_eggtart.png', tone: 'peach', group: 'study' },
     { id: 'family', title: '우리 가족 찾기', subtitle: '나, 엄마, 아빠를 찾아요', image: './images/outing_person_me.png', tone: 'peach', group: 'study' },
@@ -98,7 +100,9 @@
       fryegg: window.renderPlayFriedEgg,
       fruitblend: window.renderPlayFruitBlend,
       waterplant: window.renderPlayWaterPlant,
-      vehiclenumbers: window.renderPlayVehicleNumbers
+      vehiclenumbers: window.renderPlayVehicleNumbers,
+      parentphones: window.renderPlayParentPhones,
+      crosswalk: window.renderPlayCrosswalk
     };
     let menuGroup = 'daily';
     let menuPage = 0;

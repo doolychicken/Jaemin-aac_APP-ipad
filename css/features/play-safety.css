@@ -1,0 +1,30 @@
+.safety-board { width: min(100%, 760px); margin-inline: auto; display: grid; justify-items: center; gap: 10px; }
+.safety-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.safety-status { margin: 0; text-align: center; font-size: clamp(16px, 2.4vw, 23px); font-weight: 750; }
+.phone-form { display: grid; width: min(100%, 390px); gap: 10px; }
+.phone-form p { margin: 0; }
+.phone-form label { display: grid; gap: 5px; font-weight: 750; }
+.phone-form input { min-height: 50px; min-width: 0; width: 100%; padding: 8px 12px; border: 1px solid #8bab9d; border-radius: 10px; font: inherit; font-size: 20px; }
+.phone-sample { font-size: clamp(27px, 6vw, 56px); font-weight: 850; font-variant-numeric: tabular-nums; text-align: center; }
+.phone-slots { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
+.phone-group { display: flex; gap: 3px; padding: 4px; background: #e6ece5; border-radius: 9px; }
+.phone-board .phone-slot { display: grid; place-items: center; width: clamp(24px, 6.4vw, 52px); height: clamp(42px, 7vw, 63px); padding: 0; border: 1px solid #829c8f; border-radius: 6px; background: #fff; color: #475f55; font-size: clamp(19px, 4vw, 33px); font-weight: 800; }
+.phone-board .phone-slot--current { border: 2px solid #00685a; background: #e0faf0; outline: 2px solid #00685a; color: #10423b; }
+.phone-board .phone-slot--filled { background: #bfdcca; color: #1e5238; }
+.phone-board .phone-piece { width: clamp(55px, 14vw, 110px); min-height: clamp(55px, 9vh, 82px); border: 2px solid #84aa97; border-radius: 13px; color: #173f37; background: white; font-size: clamp(30px, 6vw, 45px); font-weight: 850; }
+.phone-board .phone-piece[aria-pressed='true'] { background: #dcf5e8; outline: 3px solid #007364; }
+.cross-scene { position: relative; isolation: isolate; width: min(100%, 680px); height: clamp(218px, 41svh, 445px); overflow: hidden; border-radius: 20px; background: #e1e8e4; }
+.cross-background { width: 100%; height: 100%; object-fit: cover; object-position: center 65%; }
+.cross-signal { position: absolute; z-index: 2; top: 12px; right: 14px; display: grid; gap: 9px; padding: 10px; border-radius: 13px; background: #17201f; border: 2px solid #ffffff80; }
+.cross-lamp { width: clamp(28px, 6vw, 51px); aspect-ratio: 1; border-radius: 50%; background: #414846; }
+.cross-board:is([data-stage='red'], [data-stage='waiting']) .cross-lamp--red { background: #ff453d; box-shadow: 0 0 12px #ff453d99; }
+.cross-board:is([data-stage='green'], [data-stage='crossing'], [data-stage='across']) .cross-lamp--green { background: #65ef70; box-shadow: 0 0 12px #65ef7099; }
+.cross-walker { position: absolute; z-index: 1; width: clamp(103px, 28%, 185px); height: auto; bottom: 0; left: 50%; transform: translateX(-50%); }
+.cross-board[data-stage='crossing'] .cross-walker { animation: cross-safety-walk 1.4s ease-in-out both; }
+.cross-board[data-stage='across'] .cross-walker { transform: translate(-50%, -78%) scale(.48); }
+@keyframes cross-safety-walk { to { transform: translate(-50%, -78%) scale(.48); } }
+.ps-still .cross-walker { animation: none !important; }
+.cross-board .cross-stop, .cross-board .cross-walk { min-width: clamp(106px, 24vw, 174px); min-height: 57px; font-size: clamp(19px, 3vw, 30px); }
+.cross-board .cross-stop { color: #852922; background: #fff0ee; border-color: #c0645c; }
+.cross-board .cross-walk { color: #14563c; background: #e0f4e7; border-color: #60957a; }
+.cross-board .ps-control:disabled { opacity: .58; }
