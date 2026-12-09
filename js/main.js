@@ -3200,6 +3200,9 @@ function renderLocalVideo(screen) {
 }
 
 function render() {
+  if (location.hash === "#parent-phone-practice" && currentKey() !== "playSchool_parentphones") {
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
   renderRevision += 1;
   const entry = navStack[navStack.length - 1];
   if (renderedEntry !== entry) {
@@ -3469,4 +3472,18 @@ window.addEventListener("orientationchange", () => {
 syncFullscreenButton();
 
 // ── 앱 시작 ──────────────────────────────────────────────────────────────────
+function openParentPhonesLink() {
+  const registered = window.registerParentPhonesFromLink?.();
+  if (!registered && location.hash !== "#parent-phone-practice") return false;
+  if (registered) playSchoolFeature.clear();
+  navStack.length = 1;
+  for (const key of ["studyHome", "playSchoolHome", "playSchool_parentphones"]) {
+    pushScreen(key, DATA.screens[key].title);
+  }
+  return true;
+}
+window.addEventListener("hashchange", () => {
+  if (openParentPhonesLink()) render();
+});
+openParentPhonesLink();
 render();

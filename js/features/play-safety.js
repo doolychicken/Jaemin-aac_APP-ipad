@@ -15,20 +15,29 @@
     }
   }
 
+  window.registerParentPhonesFromLink = function () {
+    const registration = /^#phone-setup=(010\d{8})\.(010\d{8})$/.exec(location.hash);
+    if (!registration) return false;
+    try {
+      localStorage.setItem(phoneKey, JSON.stringify({ mom: registration[1], dad: registration[2] }));
+    } catch (_) {
+      return false;
+    }
+    history.replaceState(history.state, '', '#parent-phone-practice');
+    return true;
+  };
+
   window.renderPlayParentPhones = function (ctx) {
     const { board, state, element, button, draw } = ctx;
     const phones = state.phones ??= loadPhones();
     const parent = state.phoneParent ??= (phones.mom || !phones.dad ? 'mom' : 'dad');
     const locked = state.phase === 'reward';
-    const savedNumber = phones[parent];
-    const number = savedNumber || '010';
+    const number = phones[parent];
     board.classList.add('safety-board', 'phone-board');
 
     function resetPhone() {
       state.phoneCursor = 0;
       state.phonePiece = null;
-      state.phoneChoicesAt = null;
-      state.phoneFeedback = '';
     }
 
     if (state.editPhones) {
@@ -82,35 +91,34 @@
     const tabs = element('div', 'safety-controls');
     tabs.setAttribute('role', 'group');
     tabs.setAttribute('aria-label', '보호자 선택');
-    if (phones.mom || phones.dad) {
-      Object.entries(parents).forEach(([key, name]) => {
-        const tab = button(name, () => {
-          if (key === parent) return;
-          state.phoneParent = key;
-          resetPhone();
-          draw();
-        }, 'ps-tab');
-        tab.setAttribute('aria-pressed', String(key === parent));
-        tab.disabled = locked;
-        tabs.appendChild(tab);
-      });
-    }
+    Object.entries(parents).forEach(([key, name]) => {
+      const tab = button(name, () => {
+        if (key === parent) return;
+        state.phoneParent = key;
+        state.phase = 'question';
+        resetPhone();
+        draw();
+      }, 'ps-tab');
+      tab.setAttribute('aria-pressed', String(key === parent));
+      tabs.appendChild(tab);
+    });
     if (!locked) tabs.appendChild(button('전화번호 설정', () => {
       state.editPhones = true;
       draw();
     }, 'ps-control'));
+    board.append(tabs, element('h2', 'ps-question', parents[parent] + ' 전화번호'));
+    if (!number) {
+      board.appendChild(element('p', 'safety-status', '전화번호 설정을 눌러 번호를 먼저 등록해 주세요.'));
+      return;
+    }
+
     const cursor = state.phoneCursor || 0;
-    const model = savedNumber ? [number.slice(0, 3), number.slice(3, 7), number.slice(7)] : [number];
-    const title = element('h2', 'ps-question', savedNumber ? parents[parent] + ' 전화번호' : '010 연습');
-    const listen = button('번호 듣기', () => ctx.say(model.map(readDigits).join('. ')), 'ps-control');
-    if (!locked) tabs.appendChild(listen);
-    if (tabs.childElementCount) board.appendChild(tabs);
-    board.appendChild(title);
+    const model = [number.slice(0, 3), number.slice(3, 7), number.slice(7)];
+    if (!locked) tabs.appendChild(button('번호 듣기', () => ctx.say(model.map(readDigits).join('. ')), 'ps-control'));
     const slots = element('div', 'phone-slots');
     slots.setAttribute('role', 'group');
     slots.setAttribute('aria-label', model.join('-') + ' · 전화번호를 붙이는 곳');
     let position = 0;
-    let target;
     for (const part of model) {
       const group = element('div', 'phone-group');
       for (const digit of part) {
@@ -119,68 +127,46 @@
         const guide = element('span', 'phone-guide', digit);
         if (active) guide.classList.add('phone-guide--current');
         const slot = active ? button('', () => {
-          if (state.phonePiece != null) match(state.phonePiece);
+          if (state.phonePiece === index) match();
           else ctx.say(readDigits(digit));
         }, 'phone-slot phone-slot--current') : element('span', 'phone-slot', index < cursor ? digit : '');
-        if (active) {
-          target = slot;
-          slot.setAttribute('aria-label', (index + 1) + '번째 자리, ' + readDigits(digit));
-        }
+        if (active) slot.setAttribute('aria-label', (index + 1) + '번째 자리, ' + readDigits(digit));
         if (index < cursor) slot.classList.add('phone-slot--filled');
         const pair = element('div', 'phone-pair');
-        pair.append(guide, slot);
+        const destination = element('div', 'phone-destination');
+        destination.append(guide, slot);
+        pair.appendChild(destination);
+
+        if (!locked && index < cursor) {
+          const space = element('span', 'phone-piece-space');
+          space.setAttribute('aria-hidden', 'true');
+          pair.appendChild(space);
+        } else if (!locked) {
+          const piece = active ? button(digit, () => {
+            state.phonePiece = state.phonePiece === index ? null : index;
+            piece.setAttribute('aria-pressed', String(state.phonePiece === index));
+            ctx.say(readDigits(digit));
+          }, 'phone-piece phone-piece--current') : element('span', 'phone-piece', digit);
+          piece.dataset.digit = digit;
+          piece.dataset.index = index;
+          if (active) {
+            piece.setAttribute('aria-label', (index + 1) + '번째 조각, ' + readDigits(digit));
+            piece.setAttribute('aria-pressed', String(state.phonePiece === index));
+            ctx.bindDrag(piece, destination, match);
+          }
+          pair.appendChild(piece);
+        }
         group.appendChild(pair);
       }
       slots.appendChild(group);
     }
-    board.appendChild(slots);
-    if (locked) {
-      board.appendChild(element('p', 'safety-status', '전화번호를 완성했어요!'));
-      return;
-    }
-
-    const partIndex = cursor < 3 ? 0 : cursor < 7 ? 1 : 2;
-    if (cursor !== state.phoneChoicesAt) {
-      state.phoneChoicesAt = cursor;
-      const correct = number[cursor];
-      const other = [...model[partIndex]].slice(cursor - [0, 3, 7][partIndex]).find(digit => digit !== correct);
-      state.phonePieces = ctx.shuffled(other ? [correct, other] : [correct]);
-    }
-    const choices = element('div', 'safety-controls phone-choices');
-    const status = element('p', 'safety-status', state.phoneFeedback || '왼쪽부터 한 칸씩 붙여요');
+    const status = element('p', 'safety-status', locked ? '전화번호를 완성했어요!' : '왼쪽부터 한 칸씩 위로 올려요');
     status.setAttribute('role', 'status');
-    state.phonePieces.forEach((digit, index) => {
-      const piece = button(digit, () => {
-        state.phonePiece = state.phonePiece === index ? null : index;
-        updateSelected();
-        ctx.say(readDigits(digit));
-      }, 'phone-piece');
-      piece.dataset.piece = index;
-      piece.dataset.digit = digit;
-      piece.setAttribute('aria-label', readDigits(digit));
-      ctx.bindDrag(piece, target.parentElement, () => match(index));
-      choices.appendChild(piece);
-    });
-    updateSelected();
-    board.append(status, choices);
+    board.append(slots, status);
 
-    function updateSelected() {
-      for (const piece of choices.children) {
-        piece.setAttribute('aria-pressed', String(Number(piece.dataset.piece) === state.phonePiece));
-      }
-    }
-
-    function match(index) {
+    function match() {
       if (!board.isConnected) return;
       state.phonePiece = null;
-      if (state.phonePieces[index] !== number[cursor]) {
-        state.phoneFeedback = '번호를 다시 비교해 봐요';
-        status.textContent = state.phoneFeedback;
-        updateSelected();
-        ctx.say(state.phoneFeedback);
-        return;
-      }
-      state.phoneFeedback = '';
       state.phoneCursor = cursor + 1;
       if (state.phoneCursor === number.length) ctx.win('전화번호를 완성했어요!');
       else {
