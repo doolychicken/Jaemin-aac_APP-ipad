@@ -44,26 +44,61 @@ def order_meal(page):
 
 
 def wash_dish(page):
-    page.locator('[data-dish-tool="dish-soap"]').drag_to(page.locator('[data-dish-target="sponge"]'))
-    plate = page.locator(".dw-pad .dw-plate").bounding_box()
-    y = plate["y"] + plate["height"] / 2
-    start = plate["x"] + plate["width"] * .25
-    end = plate["x"] + plate["width"] * .75
-    page.mouse.move(start, y)
-    page.mouse.down()
-    page.mouse.move(end, y, steps=8)
-    page.mouse.up()
-    assert page.locator(".dw-meter").evaluate("meter => meter.value") == 1
-    page.locator("[data-dish-scrub]").tap()
-    page.locator("[data-dish-scrub]").tap()
-    faucet = page.locator("[data-dish-faucet]")
-    faucet.tap()
-    assert faucet.get_attribute("aria-pressed") == "true"
-    faucet.tap()
-    page.locator('[data-dish-tool="plate"]').tap()
-    page.locator('[data-dish-target="rack"]').tap()
-    assert_photos(page.locator(".dw-rack-full"))
-    assert page.locator(".dw-stored-plate").is_visible()
+    board = page.locator('.dw-board')
+
+    def stage(name):
+        page.locator(f'.dw-board[data-dish-stage="{name}"]').wait_for()
+
+    def transfer(tool, target, tap=False):
+        source = board.locator(f'[data-dish-tool="{tool}"]')
+        destination = board.locator(f'[data-dish-target="{target}"]')
+        if tap:
+            source.tap()
+            destination.tap()
+        else:
+            source.drag_to(destination)
+
+    def scrub(name, surface_selector):
+        stage(name)
+        surface = board.locator(surface_selector).bounding_box()
+        y = surface["y"] + surface["height"] / 2
+        page.mouse.move(surface["x"] + surface["width"] * .20, y)
+        page.mouse.down()
+        page.mouse.move(surface["x"] + surface["width"] * .82, y, steps=8)
+        page.mouse.up()
+        assert board.locator(".dw-meter").evaluate("meter => meter.value") == 1
+        board.locator("[data-dish-scrub]").tap()
+        board.locator("[data-dish-scrub]").tap()
+
+    stage('gloves')
+    assert_photos(board)
+    assert board.locator('.dw-dish .dw-stain').is_visible()
+    assert not board.locator('[data-dish-faucet]').count()
+    transfer('gloves', 'hands')
+    stage('soap')
+    transfer('dish-soap', 'sponge', tap=True)
+    scrub('lather', '.dw-lather')
+    stage('tap')
+    assert not board.locator('.dw-stream').count()
+    board.locator('[data-dish-faucet]').tap()
+    assert board.locator('.dw-stream').is_visible()
+    assert board.locator('.dw-basin-art.dw-water').is_visible()
+    scrub('scrub', '.dw-pad .dw-plate')
+    stage('soak')
+    assert board.locator('.dw-dish .dw-bubbles').is_visible()
+    assert not board.locator('[data-dish-target="rack"]').count()
+    transfer('plate', 'basin')
+    stage('rinse')
+    assert board.locator('.dw-water [data-dish-tool="plate"]').is_visible()
+    transfer('plate', 'rinse')
+    assert board.locator('.dw-rinsing').is_visible()
+    assert not board.locator('[data-dish-target="rack"]').count()
+    stage('dry')
+    assert not board.locator('.dw-dish .dw-bubbles, .dw-stream').count()
+    transfer('plate', 'rack')
+    stage('done')
+    assert_photos(board.locator(".dw-rack-full"))
+    assert board.locator(".dw-stored-plate").is_visible()
 
 
 def set_table(page):

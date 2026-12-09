@@ -1,7 +1,7 @@
 (function () {
   const GAMES = [
     { id: 'kiosk', title: '식당 키오스크', subtitle: '음식을 고르고 카드로 결제해요', image: './images/play_kiosk/gimbap.webp', tone: 'peach', group: 'daily' },
-    { id: 'dishwash', title: '설거지 놀이', subtitle: '문지르고 헹군 뒤 건조대에 놓아요', book: 'kitchen', piece: 'sponge', tone: 'mint', group: 'daily' },
+    { id: 'dishwash', title: '설거지 놀이', subtitle: '장갑을 끼고 접시를 씻어 건조대에 놓아요', book: 'kitchen', piece: 'sponge', tone: 'mint', group: 'daily', rounds: 1 },
     { id: 'watersteps', title: '물 마시기 순서', subtitle: '컵을 놓고 물을 받아 마셔요', book: 'kitchen', piece: 'purifier', tone: 'blue', group: 'daily', rounds: 1 },
     { id: 'fryegg', title: '계란프라이 만들기', subtitle: '팬을 올리고 달걀을 뒤집어요', book: 'kitchen', piece: 'fried-egg', tone: 'yellow', group: 'daily', rounds: 1 },
     { id: 'fruitblend', title: '과일 주스 만들기', subtitle: '믹서기로 과일을 갈고 컵에 따라요', book: 'kitchen', piece: 'blender', tone: 'peach', group: 'daily', rounds: 1 },
