@@ -130,7 +130,11 @@
     const counter = element('div', 'dw-counter');
     const lit = !finished && !progress.rinsing;
     const spots = {};
-    function art(key) { return photo(artwork[key], 'dw-photo'); }
+    function art(key) {
+      const image = photo(artwork[key], 'dw-photo');
+      image.dataset.dwModel = key === 'rack' && finished ? 'fullRack' : key;
+      return image;
+    }
     function bubbles(parent) { parent.appendChild(element('i', 'dw-bubbles')); }
     function spot(key, name, picture, className) {
       const role = lit && key === source ? 'source' : lit && key === target ? 'target' : '';
@@ -212,6 +216,7 @@
     if (index >= 5 && index <= 6) bubbles(plate);
 
     const basin = element('div', 'dw-basin-art');
+    basin.dataset.dwModel = index >= 4 ? 'waterBasin' : 'basin';
     if (index >= 4) basin.classList.add('dw-water');
     const rack = element('div', 'dw-rack');
     rack.appendChild(art('rack'));
@@ -251,6 +256,9 @@
 
     scene.append(tools, sink, counter);
     board.appendChild(scene);
+    import('./play-dishwash-3d.js?v=495')
+      .then(module => module.mountDishwash3D(board, { waterOn, still: ctx.still }))
+      .catch(() => { /* The photo scene remains playable if 3D cannot start. */ });
     if (finished) return;
     if (lit && source) {
       updateSelection();

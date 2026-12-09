@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=494');
 
-const CACHE_VERSION = 'v494';
+const CACHE_VERSION = 'v495';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -120,6 +120,10 @@ const PRECACHE_ASSETS = [
   './js/features/play-vehicle-numbers.js',
   './js/features/play-safety.js',
   './js/features/play-dishwash.js',
+  './js/features/play-dishwash-3d.js',
+  './js/vendor/three-r180/three.module.min.js',
+  './js/vendor/three-r180/three.core.min.js',
+  './js/vendor/three-r180/LICENSE.txt',
   './js/features/play-kiosk.js',
   './js/features/play-tablesetting.js',
   './js/features/play-objectnames.js',

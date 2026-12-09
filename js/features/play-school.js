@@ -573,6 +573,10 @@
           if (!ghost) {
             tasks.clear();
             ghost = source.cloneNode(true);
+            const dragCanvases = [...ghost.querySelectorAll('canvas')];
+            source.querySelectorAll('canvas').forEach((canvas, index) => {
+              dragCanvases[index].getContext('2d')?.drawImage(canvas, 0, 0);
+            });
             ghost.removeAttribute('id');
             ghost.classList.add('ps-drag-ghost');
             ghost.setAttribute('aria-hidden', 'true');

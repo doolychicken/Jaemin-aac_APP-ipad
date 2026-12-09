@@ -25,7 +25,7 @@
   background: linear-gradient(#f4f3ec 42%, #dcd9ce 42.5%, #ece7d9 43%, #e8dfd0 100%);
 }
 .dw-tools, .dw-counter { display: grid; align-content: center; gap: clamp(4px, 1vw, 9px); min-width: 0; }
-.dw-spot { display: grid; place-items: center; align-content: center; min-width: 0; gap: 2px; color: inherit; text-align: center; }
+.dw-spot { position: relative; display: grid; place-items: center; align-content: center; min-width: 0; gap: 2px; color: inherit; text-align: center; }
 .dw-photo { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .dw-tools .dw-spot > .dw-photo, .dw-tools .dw-art { width: 100%; height: clamp(51px, 10svh, 106px); }
 .dw-art { position: relative; display: block; width: 100%; }
@@ -72,6 +72,15 @@
 .dw-drop-art { width: 85%; height: 7px; }
 .dw-rinsing .dw-bubbles { opacity: 0; transition: opacity .85s linear; }
 .dw-replay { min-height: 44px; }
+.dw-model-canvas { position: absolute; display: block; pointer-events: none; }
+.dw-photo.dw-rendered { visibility: hidden; }
+.dw-basin-art.dw-rendered { background: transparent; border-color: transparent; box-shadow: none; }
+.dw-rack:has(> .dw-rendered) :is(.dw-stored-plate, .dw-rack-front),
+.dw-sink > .dw-rendered + .dw-stream { visibility: hidden; }
+.dw-is-3d .dw-sink > :is(.dw-dish, .dw-rinse-spot) { top: 49%; }
+.dw-spot > .dw-caption { position: relative; z-index: 1; }
+.dw-dish > .dw-caption { position: absolute; }
+.dw-art > :is(.dw-bubbles, .dw-stain), .dw-lather > :is(.dw-bubbles, .dw-detergent) { z-index: 1; }
 .dw-spot.ps-drag-ghost .dw-photo, .dw-spot.ps-drag-ghost .dw-art { max-height: 88%; }
 @media (prefers-reduced-motion: no-preference) {
   .dw-board:not(.dw-still) .dw-stream { animation: dw-flow .5s linear infinite; }

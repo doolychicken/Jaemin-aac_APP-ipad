@@ -81,7 +81,8 @@ def wash_dish(page):
     stage('tap')
     assert not board.locator('.dw-stream').count()
     board.locator('[data-dish-faucet]').tap()
-    assert board.locator('.dw-stream').is_visible()
+    assert board.locator('.dw-stream').count() == 1
+    assert board.locator('.dw-stream').is_visible() or board.locator('.dw-sink > .dw-model-canvas').is_visible()
     assert board.locator('.dw-basin-art.dw-water').is_visible()
     scrub('scrub', '.dw-pad .dw-plate')
     stage('soak')
@@ -98,7 +99,7 @@ def wash_dish(page):
     transfer('plate', 'rack')
     stage('done')
     assert_photos(board.locator(".dw-rack-full"))
-    assert board.locator(".dw-stored-plate").is_visible()
+    assert board.locator(".dw-stored-plate").is_visible() or board.locator(".dw-rack-full > .dw-model-canvas").is_visible()
 
 
 def set_table(page):
