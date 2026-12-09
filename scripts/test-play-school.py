@@ -52,6 +52,8 @@ def check_safety_games(page):
     page.get_by_label('엄마 전화번호').fill(mom)
     page.get_by_label('아빠 전화번호').fill(dad)
     page.get_by_role('button', name='저장', exact=True).tap()
+    page.get_by_role('button', name='엄마', exact=True).tap()
+    page.wait_for_function("window.spoken.at(-1) === '엄마 전화번호'")
     assert page.locator('.phone-guide').all_text_contents() == list(mom)
     assert page.locator('.phone-slot').all_text_contents() == [''] * 11
     assert page.locator('.phone-piece').all_text_contents() == list(mom)
@@ -62,15 +64,24 @@ def check_safety_games(page):
         assert page.locator('.phone-piece').all_text_contents() == list(mom[i:])
         page.locator('.phone-piece--current').drag_to(target)
         assert page.locator('.phone-slot--filled').count() == i + 1
+    assert page.locator('.phone-board .safety-status').inner_text() == '엄마 전화번호는 몇 번이야?'
+    mom_answer = '엄마 전화번호는 몇 번이야? 공 일 공, 일 이 삼 사, 오 육 칠 팔.'
+    page.wait_for_function("answer => window.spoken.at(-1) === answer", arg=mom_answer)
+    page.evaluate("window.spoken.length = 0")
+    page.get_by_role('button', name='번호 듣기', exact=True).tap()
+    page.wait_for_function("answer => window.spoken.at(-1) === answer", arg=mom_answer)
     page.get_by_role('button', name='다 했어요', exact=True).tap()
     page.get_by_role('button', name='한 번 더', exact=True).tap()
     page.get_by_role('button', name='아빠', exact=True).tap()
+    page.wait_for_function("window.spoken.at(-1) === '아빠 전화번호'")
     assert page.locator('.phone-guide').all_text_contents() == list(dad)
     assert page.locator('.phone-piece').all_text_contents() == list(dad)
     for index, digit in enumerate(dad):
         assert page.locator('.phone-piece--current').inner_text() == digit
         page.locator('.phone-piece--current').drag_to(page.locator('.phone-guide--current'))
         assert page.locator('.phone-slot--filled').count() == index + 1
+    assert page.locator('.phone-board .safety-status').inner_text() == '아빠 전화번호는 몇 번이야?'
+    page.wait_for_function("window.spoken.at(-1) === '아빠 전화번호는 몇 번이야? 공 일 공, 팔 칠 육 오, 사 삼 이 일.'")
     assert page.evaluate("JSON.parse(localStorage.getItem('jaemin-parent-phones-v1'))") == {'mom': mom, 'dad': dad}
     page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).tap()
 

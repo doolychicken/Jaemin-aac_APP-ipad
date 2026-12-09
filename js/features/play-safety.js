@@ -1,6 +1,10 @@
 (function () {
   const phoneKey = 'jaemin-parent-phones-v1';
   const parents = { mom: '엄마', dad: '아빠' };
+  const phoneSpeech = {
+    mom: { name: '엄마 전화번호', question: '엄마 전화번호는 몇 번이야?' },
+    dad: { name: '아빠 전화번호', question: '아빠 전화번호는 몇 번이야?' }
+  };
   const spokenDigits = '공 일 이 삼 사 오 육 칠 팔 구'.split(' ');
   const normalizePhone = value => String(value || '').replace(/[ -]/g, '');
   const validPhone = value => /^010\d{8}$/.test(value);
@@ -33,6 +37,7 @@
     const parent = state.phoneParent ??= (phones.mom || !phones.dad ? 'mom' : 'dad');
     const locked = state.phase === 'reward';
     const number = phones[parent];
+    const voice = phoneSpeech[parent];
     board.classList.add('safety-board', 'phone-board');
 
     function resetPhone() {
@@ -93,6 +98,7 @@
     tabs.setAttribute('aria-label', '보호자 선택');
     Object.entries(parents).forEach(([key, name]) => {
       const tab = button(name, () => {
+        ctx.say(phoneSpeech[key].name);
         if (key === parent) return;
         state.phoneParent = key;
         state.phase = 'question';
@@ -106,7 +112,7 @@
       state.editPhones = true;
       draw();
     }, 'ps-control'));
-    board.append(tabs, element('h2', 'ps-question', parents[parent] + ' 전화번호'));
+    board.append(tabs, element('h2', 'ps-question', voice.name));
     if (!number) {
       board.appendChild(element('p', 'safety-status', '전화번호 설정을 눌러 번호를 먼저 등록해 주세요.'));
       return;
@@ -114,7 +120,9 @@
 
     const cursor = state.phoneCursor || 0;
     const model = [number.slice(0, 3), number.slice(3, 7), number.slice(7)];
-    if (!locked) tabs.appendChild(button('번호 듣기', () => ctx.say(model.map(readDigits).join('. ')), 'ps-control'));
+    const spokenNumber = model.map(readDigits).join(', ');
+    const answer = voice.question + ' ' + spokenNumber + '.';
+    tabs.appendChild(button('번호 듣기', () => ctx.say(locked ? answer : voice.name + '. ' + spokenNumber + '.'), 'ps-control'));
     const slots = element('div', 'phone-slots');
     slots.setAttribute('role', 'group');
     slots.setAttribute('aria-label', model.join('-') + ' · 전화번호를 붙이는 곳');
@@ -160,7 +168,7 @@
       }
       slots.appendChild(group);
     }
-    const status = element('p', 'safety-status', locked ? '전화번호를 완성했어요!' : '왼쪽부터 한 칸씩 위로 올려요');
+    const status = element('p', 'safety-status', locked ? voice.question : '왼쪽부터 한 칸씩 위로 올려요');
     status.setAttribute('role', 'status');
     board.append(slots, status);
 
@@ -168,7 +176,7 @@
       if (!board.isConnected) return;
       state.phonePiece = null;
       state.phoneCursor = cursor + 1;
-      if (state.phoneCursor === number.length) ctx.win('전화번호를 완성했어요!');
+      if (state.phoneCursor === number.length) ctx.win(answer);
       else {
         ctx.say(readDigits(number[cursor]));
         draw();
