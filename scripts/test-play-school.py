@@ -42,24 +42,35 @@ def check_safety_games(page):
     base.find_play_school_game(page, 'parentphones').tap()
     mom = '01012345678'
     dad = '01087654321'
+    target = page.locator('.phone-slot--current')
+    assert not page.locator('.phone-form').count()
+    assert page.locator('.phone-guide').all_text_contents() == ['0', '1', '0']
+    assert target.inner_text() == ''
+    for digit in '010':
+        page.locator(f'.phone-piece[data-digit="{digit}"]').drag_to(page.locator('.phone-guide--current'))
+    page.get_by_role('button', name='다 했어요', exact=True).tap()
+    page.get_by_role('button', name='한 번 더', exact=True).tap()
+    page.get_by_role('button', name='전화번호 설정', exact=True).tap()
     page.get_by_label('엄마 전화번호').fill('010')
     page.get_by_role('button', name='저장', exact=True).tap()
     assert '11자리' in page.locator('.phone-form [role=alert]').inner_text()
     page.get_by_label('엄마 전화번호').fill(mom)
     page.get_by_label('아빠 전화번호').fill(dad)
     page.get_by_role('button', name='저장', exact=True).tap()
-    assert page.locator('.phone-sample').inner_text() == '010-1234-5678'
-    target = page.locator('.phone-slot--current')
+    assert page.locator('.phone-guide').all_text_contents() == list(mom)
+    assert page.locator('.phone-slot').all_text_contents() == [''] * 11
     page.locator('.phone-piece[data-digit="1"]').drag_to(target)
     assert page.locator('.phone-slot--filled').count() == 0
     for i, digit in enumerate(mom):
+        assert page.locator('.phone-guide--current').inner_text() == digit
+        assert 1 <= page.locator('.phone-piece').count() <= 2
         page.locator(f'.phone-piece[data-digit="{digit}"]').first.drag_to(target)
         assert page.locator('.phone-slot--filled').count() == i + 1
     page.get_by_role('button', name='다 했어요', exact=True).tap()
     page.get_by_role('button', name='한 번 더', exact=True).tap()
     page.get_by_role('button', name='아빠', exact=True).tap()
-    assert page.locator('.phone-sample').inner_text() == '010-8765-4321'
-    assert page.locator('.phone-piece').count() == 3
+    assert page.locator('.phone-guide').all_text_contents() == list(dad)
+    assert page.locator('.phone-piece').count() == 2
     assert page.evaluate("JSON.parse(localStorage.getItem('jaemin-parent-phones-v1'))") == {'mom': mom, 'dad': dad}
     page.locator('.ps-footer').get_by_role('button', name='놀이 목록', exact=True).tap()
 
