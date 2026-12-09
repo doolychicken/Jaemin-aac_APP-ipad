@@ -3,12 +3,13 @@
 
   const steps = [
     { id: 'soap', prompt: '수세미에 주방세제를 묻혀요', tool: 'dish-soap', target: 'sponge' },
-    { id: 'lather', prompt: '수세미를 비벼서 거품을 내요', rub: '눌러서 거품 내기' },
+    { id: 'lather', prompt: '수세미를 비벼서 거품을 내요', rub: true, frame: 0 },
     { id: 'tap', prompt: '수도꼭지 손잡이를 위로 올려요' },
-    { id: 'scrub', prompt: '접시에 거품을 묻혀 슥슥 닦아요', rub: '눌러서 닦기' },
+    { id: 'scrub', prompt: '접시에 거품을 묻혀 슥슥 닦아요', rub: true, frame: 4 },
     { id: 'soak', prompt: '거품 묻은 접시를 물에 담가요', tool: 'plate', target: 'basin' },
     { id: 'rinse', prompt: '접시를 흐르는 물로 헹궈요', tool: 'plate', target: 'rinse' },
-    { id: 'dry', prompt: '깨끗한 접시를 건조대에 놓아요', tool: 'plate', target: 'rack' }
+    { id: 'dry', prompt: '깨끗한 접시를 건조대에 놓아요', tool: 'plate', target: 'rack' },
+    { id: 'close', prompt: '수도꼭지 손잡이를 아래로 내려요', frame: 7 }
   ];
   const pictures = {
     'dish-soap': { book: 'kitchen', piece: 'dish-soap', name: '주방세제' },
@@ -27,8 +28,7 @@
     '재민이가 깨끗한 접시를 건조대에 올려요.'
   ];
   const spots = {
-    sponge: [47, 52], faucet: [82, 54], basin: [69, 85], rinse: [69, 49], rack: [91, 62],
-    lather: [44, 73], scrub: [54, 66]
+    sponge: [47, 52], faucet: [82, 54], basin: [69, 85], rinse: [69, 49], rack: [91, 62]
   };
   const sources = {
     soap: [33, 75, 14, 44],
@@ -76,44 +76,124 @@
     }
   }
 
-  function enableRub(ctx, area, progress, label, active, next) {
-    const { element, button } = ctx;
-    const controls = element('div', 'dw-actions');
-    const meter = element('progress', 'dw-meter');
-    meter.max = 2;
-    meter.value = progress.rubs;
-    meter.setAttribute('aria-label', label);
-    const rub = button(label, pass, 'ps-control');
-    rub.dataset.dishScrub = '';
-    controls.append(meter, rub);
+  function enableRub(ctx, scene, stage, progress, active, next) {
+    const lather = stage.id === 'lather';
+    const area = ctx.element('div', 'dw-rub-area');
+    area.tabIndex = 0;
+    area.setAttribute('role', 'group');
+    area.setAttribute('aria-label', stage.prompt);
+    const sponge = ctx.photo(pictures.sponge, 'dw-moving-sponge');
+    const canvas = ctx.element('canvas', 'dw-foam');
+    sponge.setAttribute('aria-hidden', 'true');
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.width = 800;
+    canvas.height = 405;
+    const foam = canvas.getContext('2d');
+    scene.append(area, sponge, canvas);
 
-    function pass() {
-      if (!active()) return;
-      meter.value = ++progress.rubs;
-      if (progress.rubs >= meter.max) next();
+    // Keep the brush on the real sponge or inside the plate's rim.
+    const center = lather ? [0.467, 0.51] : [0.535, 0.65];
+    const radius = lather ? [0.057, 0.069] : [0.113, 0.212];
+    const points = progress.foamPoints ??= [];
+    points.forEach(paint);
+    let pointer, lastPoint;
+    let keyPosition = center;
+    const limit = lather ? 0.29 : 0.55;
+
+    function onSurface(x, y) {
+      const dx = (x - center[0]) / radius[0], dy = (y - center[1]) / radius[1];
+      const scale = Math.max(1, Math.hypot(dx, dy));
+      return [center[0] + dx * radius[0] / scale, center[1] + dy * radius[1] / scale];
     }
-    let pointer;
+
+    function paint([x, y], index) {
+      const px = x * canvas.width, py = y * canvas.height;
+      const reach = lather ? 11 : 31;
+      foam.save();
+      if (!lather) {
+        foam.beginPath();
+        foam.ellipse(center[0] * canvas.width, center[1] * canvas.height,
+          radius[0] * canvas.width, radius[1] * canvas.height, -0.16, 0, Math.PI * 2);
+        foam.clip();
+      }
+      const suds = foam.createRadialGradient(px, py, 1, px, py, reach);
+      suds.addColorStop(0, lather ? '#fffef5be' : '#f1eee5ca');
+      suds.addColorStop(0.6, '#fffef599');
+      suds.addColorStop(1, '#fffef500');
+      foam.fillStyle = suds;
+      foam.fillRect(px - reach, py - reach, reach * 2, reach * 2);
+      for (let i = 0; i < 9; i++) {
+        const angle = i * 2.4 + index * 1.7;
+        const distance = reach * (0.28 + (i % 4) * 0.19);
+        const bx = px + Math.cos(angle) * distance, by = py + Math.sin(angle) * distance;
+        const size = 0.7 + (i % 4) * (lather ? 1 : 1.35);
+        const glow = foam.createRadialGradient(bx - size * 0.24, by - size * 0.34, 0, bx, by, size);
+        glow.addColorStop(0, '#ffffffee');
+        glow.addColorStop(0.55, '#fffefe41');
+        glow.addColorStop(0.84, '#f6ffffad');
+        glow.addColorStop(1, '#ffffff00');
+        foam.fillStyle = glow;
+        foam.fillRect(bx - size, by - size, size * 2, size * 2);
+      }
+      foam.restore();
+    }
+
+    function rub(point) {
+      if (progress.rubDistance >= limit) return;
+      const [x, y] = point;
+      putAt(sponge, [x * 100, y * 100]);
+      const distance = lastPoint && Math.hypot(x - lastPoint[0], (y - lastPoint[1]) * 0.52);
+      if (!lastPoint || distance < 0.008) {
+        lastPoint ??= point;
+        return;
+      }
+      const segments = Math.ceil(distance / 0.012);
+      for (let i = 1; i <= segments; i++) {
+        const mark = lastPoint.map((value, axis) => value + (point[axis] - value) * i / segments);
+        paint(mark, points.length);
+        points.push(mark);
+      }
+      lastPoint = point;
+      progress.rubDistance += distance;
+      area.classList.add('dw-rubbed');
+      if (progress.rubDistance >= limit) {
+        progress.rubComplete = true;
+        area.classList.remove('dw-rubbing');
+        ctx.after(620, next);
+      }
+    }
+    area.classList.toggle('dw-rubbed', points.length > 0);
+
     area.addEventListener('pointerdown', event => {
-      if (!active() || event.button !== 0 || !event.isPrimary || pointer) return;
-      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-      area.setPointerCapture(event.pointerId);
+      if (!active() || event.button !== 0 || !event.isPrimary || pointer !== undefined || progress.rubDistance >= limit) return;
+      pointer = event.pointerId;
+      area.setPointerCapture(pointer);
+      area.classList.add('dw-rubbing');
+      move(event);
     });
-    area.addEventListener('pointermove', event => {
-      if (pointer?.id !== event.pointerId) return;
-      if (Math.hypot(pointer.x - event.clientX, pointer.y - event.clientY) >= 20) pointer.moved = true;
+    area.addEventListener('pointermove', move);
+    function move(event) {
+      if (!active() || pointer !== event.pointerId) return;
+      const bounds = scene.getBoundingClientRect();
+      rub(onSurface((event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height));
+    }
+    function release(event) {
+      if (pointer !== event.pointerId) return;
+      pointer = lastPoint = undefined;
+      area.classList.remove('dw-rubbing');
+    }
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => area.addEventListener(type, release));
+    area.addEventListener('keydown', event => {
+      const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+      const step = arrows[event.key];
+      if (!step || !active()) return;
+      event.preventDefault();
+      lastPoint ??= keyPosition;
+      keyPosition = onSurface(...keyPosition.map((value, axis) => value + step[axis] * .045));
+      area.classList.toggle('dw-rubbing', progress.rubDistance < limit);
+      rub(keyPosition);
     });
-    area.addEventListener('pointerup', event => {
-      if (pointer?.id !== event.pointerId) return;
-      const { moved } = pointer;
-      pointer = undefined;
-      if (moved) pass();
-    });
-    const cancel = event => {
-      if (pointer?.id === event.pointerId) pointer = undefined;
-    };
-    area.addEventListener('pointercancel', cancel);
-    area.addEventListener('lostpointercapture', cancel);
-    return controls;
+    if (progress.rubDistance >= limit) ctx.after(620, next);
   }
 
   window.renderPlayDishwash = function (ctx) {
@@ -121,11 +201,10 @@
     const index = state.step;
     const stage = steps[index];
     const finished = state.phase === 'reward';
-    const progress = state.dishes ??= { rubs: 0, selected: false };
-    const frame = finished ? steps.length : index + Number(!!(progress.showWater || progress.squeezing) || stage.id === 'scrub');
+    const progress = state.dishes ??= { rubDistance: 0, selected: false };
+    const frame = finished ? 7 : stage.frame ?? index + Number(!!(progress.showWater || progress.squeezing));
     const preparingSoap = stage.id === 'soap' && !progress.squeezing;
-    const dryingWithTapOff = stage.id === 'dry' && progress.waterClosed && !finished;
-    const alternate = preparingSoap || dryingWithTapOff;
+    const alternate = preparingSoap || stage.id === 'lather';
     const active = () => board.isConnected && state.phase === 'question' && !state.paused && state.step === index;
     const prompt = finished ? finish : stage.prompt;
     board.classList.add('dw-board');
@@ -139,13 +218,10 @@
     const picture = element('div', 'dw-frame');
     picture.dataset.frame = frame;
     picture.style.backgroundImage = 'url("' + (alternate ? gestures : sheet) + '")';
-    if (alternate) {
-      picture.classList.add('dw-alternate-frame');
-      picture.style.backgroundPosition = dryingWithTapOff ? '0% 100%' : '0% 0%';
-    } else picture.style.backgroundPosition = (frame % 2 * 100) + '% ' + (Math.floor(frame / 2) * 100 / 3) + '%';
+    if (alternate) picture.classList.add('dw-alternate-frame');
+    picture.style.backgroundPosition = (frame % 2 * 100) + '% ' + (Math.floor(frame / 2) * 100 / 3) + '%';
     picture.setAttribute('role', 'img');
-    picture.setAttribute('aria-label', preparingSoap ? '재민이가 수세미를 손에 들고 있어요.'
-      : dryingWithTapOff ? '물을 잠갔어요. 재민이가 깨끗한 접시를 들고 있어요.' : captions[frame]);
+    picture.setAttribute('aria-label', alternate ? '재민이가 수세미를 손에 들고 있어요.' : captions[frame]);
     scene.appendChild(picture);
     if (!alternate && !ctx.still && frame >= 3 && frame <= 6) {
       const movingWater = element('div', 'dw-frame dw-water-motion');
@@ -155,18 +231,19 @@
       movingWater.setAttribute('aria-hidden', 'true');
       scene.appendChild(movingWater);
     }
+    if (stage.id === 'close' && !finished) {
+      const stream = element('div', 'dw-running-stream');
+      stream.setAttribute('aria-hidden', 'true');
+      scene.appendChild(stream);
+    }
     board.append(heading, scene);
     if (finished) return;
 
-    let actions = element('div', 'dw-actions');
+    const actions = element('div', 'dw-actions');
     if (progress.squeezing || progress.showWater) {
       ctx.after(progress.squeezing ? 800 : 950, next);
     } else if (stage.rub) {
-      const area = element('div', 'dw-rub-area');
-      putAt(area, spots[stage.id]);
-      area.setAttribute('aria-hidden', 'true');
-      scene.appendChild(area);
-      actions = enableRub(ctx, area, progress, stage.rub, active, next);
+      enableRub(ctx, scene, stage, progress, active, next);
     } else if (stage.tool) {
       const item = pictures[stage.tool];
       const tool = button('', () => {
@@ -179,31 +256,26 @@
       tool.setAttribute('aria-label', name);
       tool.append(photo(item, 'dw-tool-photo'), element('strong', 'dw-tool-label', name));
       const [x, y, width, height] = sources[stage.id];
-      putAt(tool, dryingWithTapOff ? [55, 66] : [x, y]);
+      putAt(tool, [x, y]);
       tool.style.setProperty('--dw-tool-width', width + '%');
       tool.style.setProperty('--dw-tool-height', height + '%');
       scene.appendChild(tool);
 
-      const target = button(targetNames[stage.target], () => {
+      const target = button(stage.id === 'dry' ? '' : targetNames[stage.target], () => {
         if (progress.selected) place();
         else ctx.say(prompt);
       }, 'dw-hotspot ps-drop-target');
+      target.setAttribute('aria-label', targetNames[stage.target]);
+      if (stage.id === 'dry') {
+        target.classList.add('dw-rack-target');
+        tool.classList.add('dw-plate-source');
+      }
       target.dataset.dishTarget = stage.target;
       putAt(target, spots[stage.target]);
       scene.appendChild(target);
       ctx.bindDrag(tool, target, place);
       updateSelection();
 
-      if (stage.id === 'dry') {
-        const toggle = () => {
-          if (!active()) return;
-          progress.waterClosed = !progress.waterClosed;
-          if (progress.waterClosed) ctx.stopEffect();
-          else ctx.playEffect(water, .36);
-          draw();
-        };
-        addFaucet(progress.waterClosed ? 1 : -1, toggle);
-      }
       function updateSelection() {
         tool.setAttribute('aria-pressed', String(progress.selected));
         target.classList.toggle('dw-selected', progress.selected);
@@ -216,6 +288,8 @@
           draw();
         } else next();
       }
+    } else if (stage.id === 'close') {
+      addFaucet(-1, next);
     } else {
       addFaucet(1, () => {
         if (!active()) return;
@@ -224,15 +298,18 @@
         draw();
       });
     }
-    const replay = button('다시 듣기', () => ctx.say(prompt), 'ps-control');
+    const replay = button('다시 듣기', () => {
+      if (!progress.rubComplete) ctx.say(prompt);
+    }, 'ps-control');
     replay.disabled = !!(progress.showWater || progress.squeezing);
     actions.appendChild(replay);
     board.appendChild(actions);
     if (!replay.disabled) ctx.promptOnce(prompt);
 
     function addFaucet(direction, action) {
-      const faucet = element('button', 'dw-hotspot dw-faucet', direction > 0 ? '↑ 물 틀기' : '↓ 물 잠그기');
+      const faucet = element('button', 'dw-hotspot dw-faucet', direction > 0 ? '↑' : '↓');
       faucet.type = 'button';
+      faucet.setAttribute('aria-label', prompt);
       faucet.dataset.dishFaucet = '';
       putAt(faucet, spots.faucet);
       enableFaucetDrag(faucet, direction, action);
@@ -241,7 +318,9 @@
 
     function next() {
       if (!active()) return;
-      progress.rubs = 0;
+      progress.rubDistance = 0;
+      progress.rubComplete = false;
+      progress.foamPoints = undefined;
       progress.selected = false;
       progress.showWater = false;
       progress.squeezing = false;

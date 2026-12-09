@@ -70,12 +70,23 @@ def wash_dish(page):
     def scrub():
         surface = board.locator(".dw-rub-area").bounding_box()
         y = surface["y"] + surface["height"] / 2
-        page.mouse.move(surface["x"] + surface["width"] * .20, y)
+        left = surface["x"] + surface["width"] * .15
+        right = surface["x"] + surface["width"] * .84
+        canvas = board.locator('.dw-foam')
+        painted = "canvas => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(value => value > 0)"
+        assert not canvas.evaluate(painted)
+        page.mouse.click(left, y)
+        assert not canvas.evaluate(painted)
+        assert not named(page, "눌러서 거품 내기").count() and not named(page, "눌러서 닦기").count()
+        page.mouse.move(left, y)
         page.mouse.down()
-        page.mouse.move(surface["x"] + surface["width"] * .82, y, steps=8)
+        page.mouse.move(right, y, steps=8)
+        assert canvas.evaluate(painted)
+        assert board.locator('.dw-moving-sponge').is_visible()
+        for _ in range(4):
+            page.mouse.move(left, y, steps=4)
+            page.mouse.move(right, y, steps=4)
         page.mouse.up()
-        assert board.locator(".dw-meter").evaluate("meter => meter.value") == 1
-        board.locator("[data-dish-scrub]").tap()
 
     stage('soap', 0)
     board.locator('.dw-frame').evaluate("""async node => {
@@ -88,7 +99,7 @@ def wash_dish(page):
     assert not board.locator('.dw-actions [data-dish-tool]').count()
     transfer('dish-soap', 'sponge')
     stage('soap', 1)
-    stage('lather', 1)
+    stage('lather', 0)
     scrub()
     stage('tap', 2)
     slide_faucet(25)
@@ -103,12 +114,16 @@ def wash_dish(page):
     stage('rinse', 5)
     transfer('plate', 'rinse')
     stage('dry', 6)
-    slide_faucet(26)
-    board.locator('.dw-frame.dw-alternate-frame[data-frame="6"]').wait_for()
-    assert not board.locator('.dw-water-motion').count()
+    assert not board.locator('[data-dish-faucet]').count()
     transfer('plate', 'rack')
+    stage('close', 7)
+    assert not board.locator('[data-dish-tool], [data-dish-target]').count()
+    assert board.locator('.dw-running-stream').is_visible()
+    slide_faucet(-26)
+    stage('close', 7)
+    slide_faucet(26)
     stage('done', 7)
-    assert not board.locator('[data-dish-tool]').count()
+    assert not board.locator('[data-dish-tool], [data-dish-faucet], .dw-running-stream').count()
 
 
 def set_table(page):
