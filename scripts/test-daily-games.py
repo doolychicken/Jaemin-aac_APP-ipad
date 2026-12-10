@@ -148,14 +148,24 @@ def wash_dish(page):
     board.locator('.dw-soap-liquid').wait_for()
     stage('lather', 0)
     scrub()
-    stage('tap', 2)
+    stage('scrub', 4)
+    assert board.locator('.dw-step').inner_text() == '3 / 8'
+    assert not board.locator('[data-dish-faucet], .dw-running-stream, .dw-water-motion').count()
+    scrub_image = board.locator('.dw-frame[role="img"]').evaluate('node => node.style.backgroundImage')
+    assert 'scrub-with-water-off.webp' in scrub_image
+    scrub()
+    stage('tap', 4)
+    assert board.locator('.dw-step').inner_text() == '4 / 8'
+    assert board.locator('.dw-frame[role="img"]').evaluate('node => node.style.backgroundImage') == scrub_image
+    assert board.locator('img.dw-foam').is_visible()
+    assert not board.locator('.dw-running-stream, .dw-water-motion').count()
     slide_faucet(25)
-    stage('tap', 2)
+    stage('tap', 4)
     slide_faucet(-26, moves_lever=True)
     stage('tap', 3)
-    stage('scrub', 4)
-    scrub()
+    assert board.locator('.dw-water-motion').is_visible()
     stage('soak', 4)
+    assert board.locator('.dw-soak-stream').is_visible()
     assert not board.locator('[data-dish-target="rack"]').count()
     transfer('plate', 'basin')
     stage('soak', 5)

@@ -4,8 +4,8 @@
   const steps = [
     { id: 'soap', prompt: '수세미를 세제 펌프 아래에 놓아요', tool: 'sponge', target: 'dispenser' },
     { id: 'lather', prompt: '수세미를 비벼서 거품을 내요', rub: true, frame: 0 },
-    { id: 'tap', prompt: '수도꼭지 손잡이를 위로 올려요' },
     { id: 'scrub', prompt: '접시에 거품을 묻혀 슥슥 닦아요', rub: true, frame: 4 },
+    { id: 'tap', prompt: '수도꼭지 손잡이를 위로 올려요', frame: 4 },
     { id: 'soak', prompt: '거품 묻은 접시를 물에 담가요', tool: 'plate', target: 'basin' },
     { id: 'rinse', prompt: '접시를 흐르는 물로 헹궈요', tool: 'plate', target: 'rinse' },
     { id: 'dry', prompt: '깨끗한 접시를 건조대에 놓아요', tool: 'plate', target: 'rack' },
@@ -45,6 +45,7 @@
   const scenePhotos = {
     soap: './images/play_dishwash/soap-pump.webp',
     spongeUnderPump: './images/play_dishwash/soap-sponge-under-pump.webp',
+    scrub: './images/play_dishwash/scrub-with-water-off.webp',
     finish: './images/play_dishwash/dishwashing-motion-counter.webp',
     reachRack: './images/play_dishwash/reach-drying-rack.webp',
     reachTap: './images/play_dishwash/reach-faucet.webp'
@@ -183,6 +184,7 @@
       area.classList.add('dw-rubbed');
       if (progress.rubDistance >= limit) {
         progress.rubComplete = true;
+        if (!lather) progress.scrubOverlay = canvas.toDataURL();
         area.classList.remove('dw-rubbing');
         ctx.after(620, next);
       }
@@ -229,7 +231,7 @@
     const progress = state.dishes ??= { rubDistance: 0, selected: false };
     const dipping = stage.id === 'soak' && progress.dipping;
     const rinsing = stage.id === 'rinse' && progress.rinsing;
-    const frame = finished ? 7 : stage.frame ?? index + Number(!!(progress.showWater || dipping || rinsing));
+    const frame = finished ? 7 : progress.showWater ? 3 : stage.frame ?? index + Number(!!(dipping || rinsing));
     const soap = stage.id === 'soap';
     const beneathPump = soap && progress.beneathPump;
     const tapAtEnd = stage.id === 'close';
@@ -238,7 +240,11 @@
     const rackSettling = drying && progress.rackPlaced;
     const finishing = drying || tapAtEnd;
     const alternate = stage.id === 'lather';
-    const scenePhoto = finishing ? scenePhotos.finish : beneathPump ? scenePhotos.spongeUnderPump : scenePhotos[stage.id];
+    const tapWaiting = stage.id === 'tap' && !progress.showWater;
+    const readyToDip = stage.id === 'soak' && !dipping;
+    const atScrubView = stage.id === 'scrub' || tapWaiting || readyToDip;
+    const scenePhoto = finishing ? scenePhotos.finish : atScrubView ? scenePhotos.scrub
+      : beneathPump ? scenePhotos.spongeUnderPump : scenePhotos[stage.id];
     const active = () => board.isConnected && state.phase === 'question' && !state.paused && state.step === index;
     const prompt = finished ? finish : beneathPump ? pumpPrompt : stage.prompt;
     board.classList.add('dw-board');
@@ -263,6 +269,8 @@
     const photoLabel = beneathPump ? '수세미가 세제 펌프 아래에 있어요.'
       : soap || alternate ? '재민이가 수세미를 손에 들고 있어요.'
       : finishing ? '재민이 앞 싱크대에 수도꼭지가 있고 오른쪽에 건조대가 있어요.'
+      : tapWaiting ? '접시를 닦았어요. 수도꼭지가 잠겨 있어요.'
+      : readyToDip ? '거품 묻은 접시 아래로 물이 흘러요.'
       : captions[frame];
     picture.setAttribute('aria-label', photoLabel);
     scene.appendChild(picture);
@@ -274,8 +282,14 @@
       movingWater.setAttribute('aria-hidden', 'true');
       scene.appendChild(movingWater);
     }
-    if (finishing && !finished) {
-      const stream = element('div', 'dw-running-stream');
+    if (progress.scrubOverlay && (tapWaiting || readyToDip)) {
+      const suds = element('img', 'dw-foam');
+      suds.src = progress.scrubOverlay;
+      suds.alt = '';
+      scene.appendChild(suds);
+    }
+    if ((finishing && !finished) || readyToDip) {
+      const stream = element('div', readyToDip ? 'dw-running-stream dw-soak-stream' : 'dw-running-stream');
       stream.setAttribute('aria-hidden', 'true');
       scene.appendChild(stream);
     }
@@ -459,6 +473,7 @@
       progress.rinsing = false;
       progress.rackPlaced = false;
       progress.waterClosing = false;
+      if (stage.id === 'soak') progress.scrubOverlay = undefined;
       if (index === steps.length - 1) {
         ctx.stopEffect();
         ctx.win(finish);

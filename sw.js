@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=503');
 
-const CACHE_VERSION = 'v508';
+const CACHE_VERSION = 'v509';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -174,6 +174,7 @@ const PRECACHE_ASSETS = [
   './images/play_dishwash/jaemin-dishwashing-gestures.png',
   './images/play_dishwash/soap-pump.webp',
   './images/play_dishwash/soap-sponge-under-pump.webp',
+  './images/play_dishwash/scrub-with-water-off.webp',
   './images/play_dishwash/dishwashing-counter.webp',
   './images/play_dishwash/dishwashing-motion-counter.webp',
   './images/play_dishwash/rubbing-hands.webp',

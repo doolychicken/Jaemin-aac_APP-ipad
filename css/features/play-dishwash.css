@@ -25,7 +25,6 @@
   clip-path: polygon(69% 37%, 71% 37%, 69% 93%, 66% 93%);
   animation: dw-water-glint .52s ease-in-out infinite alternate;
 }
-.dw-water-motion[data-water-frame='4'] { clip-path: polygon(69% 35%, 72% 35%, 68% 94%, 65% 94%); }
 .dw-water-motion[data-water-frame='6'] { clip-path: polygon(69% 32%, 71% 32%, 69% 61%, 67% 61%); }
 @keyframes dw-water-glint { to { filter: brightness(1.22); opacity: .53; transform: translateY(1px); } }
 @media (prefers-reduced-motion: reduce) { .dw-water-motion { display: none; } }
@@ -243,8 +242,8 @@
 }
 :is([data-dish-activity='closing'], [data-dish-stage='done']) .dw-faucet-lever { transform: rotate(-24deg); }
 .dw-opening-lever {
-  clip-path: polygon(79% 53%, 83% 52%, 84.3% 52.5%, 84.3% 56.5%, 79% 57%);
-  transform-origin: 83% 54.5%;
+  clip-path: polygon(78.2% 53.4%, 80.3% 53.2%, 83.2% 53.8%, 83.4% 57.1%, 81.8% 58%, 78.2% 57.4%);
+  transform-origin: 82.6% 55.7%;
   transform: rotate(calc(20deg * var(--dw-lever-travel, 0)));
   transition: transform 80ms ease-out;
 }
@@ -279,6 +278,7 @@
   clip-path: polygon(14% 0, 73% 0, 80% 65%, 100% 100%, 0 100%, 20% 70%);
   animation: dw-stream .32s linear infinite;
 }
+.dw-soak-stream { left: 70.2%; top: 34%; height: 57%; transform: skewX(-7deg); }
 @keyframes dw-stream { to { background-position: 0 9px; } }
 [data-dish-activity='closing'] .dw-running-stream { animation: dw-stream-stop .58s ease-out both; }
 @keyframes dw-stream-stop {
