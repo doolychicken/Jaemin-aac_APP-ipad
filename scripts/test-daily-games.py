@@ -30,17 +30,43 @@ def assert_photos(container):
 
 def order_meal(page):
     menu = page.locator(".pk-menu")
-    assert_photos(menu)
     menu.locator('[data-kiosk-meal="gimbap"]').tap()
     named(page, "다시 고르기").tap()
-    menu.locator('[data-kiosk-meal="udon"]').tap()
+    previous = page.locator('[data-kiosk-page="previous"]')
+    following = page.locator('[data-kiosk-page="next"]')
+    assert previous.is_disabled()
+    visible_count = menu.locator('.pk-meal').count()
+    assert visible_count in (2, 3)
+    seen = []
+    while True:
+        assert_photos(menu)
+        cards = menu.locator('.pk-meal')
+        assert 1 <= cards.count() <= visible_count
+        seen.extend(cards.evaluate_all("cards => cards.map(card => card.dataset.kioskMeal)"))
+        if following.is_disabled():
+            break
+        following.tap()
+    assert seen == ['gimbap', 'udon', 'omurice', 'tteokbokki', 'corn', 'fishcake', 'pork-cutlet',
+                    'curry-rice', 'jjajang-rice', 'jjajang-noodles', 'hamburger', 'sushi', 'pizza', 'fried-chicken']
+    last_page = page.locator('.pk-menu-page').inner_text()
+    previous.tap()
+    assert menu.locator('[data-kiosk-meal="hamburger"], [data-kiosk-meal="sushi"]').count()
+    following.tap()
+    menu.locator('[data-kiosk-meal="pizza"]').tap()
+    assert page.locator('.pk-prompt').inner_text() == '피자를 주문할까요?'
+    assert_photos(page.locator('.pk-review'))
+    named(page, "다시 고르기").tap()
+    assert page.locator('.pk-menu-page').inner_text() == last_page
+    menu.locator('[data-kiosk-meal="pizza"]').tap()
     named(page, "카드로 결제하기").tap()
     reader = page.locator("[data-kiosk-reader]")
     reader.tap()
     assert reader.is_visible() and not page.locator(".pk-collect").count()
     page.locator("[data-kiosk-card]").drag_to(reader)
-    page.locator('.pk-collect[data-kiosk-meal="udon"]').tap()
-    assert page.locator('[data-kiosk-step="served"] [data-kiosk-meal="udon"]').is_visible()
+    page.locator('.pk-collect[data-kiosk-meal="pizza"]').tap()
+    served = page.locator('[data-kiosk-step="served"] [data-kiosk-meal="pizza"]')
+    assert served.is_visible()
+    assert_photos(served)
 
 
 def wash_dish(page):

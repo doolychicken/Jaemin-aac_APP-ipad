@@ -25,6 +25,14 @@
 .pk-prompt { margin: clamp(10px, 1.8vh, 20px) 0 5px; font-size: clamp(23px, 3.3vw, 34px); line-height: 1.25; letter-spacing: -.045em; }
 .pk-replay { min-height: 44px; padding: 4px 12px; background: transparent; border: 0; font-weight: 700 !important; text-decoration: underline; text-underline-offset: 3px; }
 .pk-menu { display: grid; grid-template-columns: repeat(var(--pk-count), minmax(0, 1fr)); gap: clamp(7px, 1.7vw, 18px); margin: 3px auto; }
+.pk-menu .pk-meal:only-child { grid-column: 1 / -1; justify-self: center; width: 50%; }
+.pk-menu-nav {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(8px, 2.4vw, 28px); margin-top: 14px;
+}
+.pk-menu-nav .pk-secondary { white-space: nowrap; }
+.pk-menu-nav .pk-secondary:disabled { opacity: .46; cursor: default; }
+.pk-menu-page { color: #62554b; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pk-meal, .pk-pickup, .pk-review { display: grid; justify-items: center; align-content: center; }
 .pk-meal {
   min-width: 0; gap: 3px; padding: clamp(8px, 1.6vw, 16px);
@@ -32,7 +40,7 @@
 }
 .pk-meal:active, .pk-collect:active { border-color: var(--pk-orange); }
 .pk-food, .pk-reader-photo, .pk-review-photo, .pk-served-photo { display: block; object-fit: contain; pointer-events: none; }
-.pk-food { width: 100%; height: clamp(90px, 21vh, 195px); }
+.pk-food { width: 100%; height: clamp(100px, 24svh, 220px); }
 .pk-meal strong, .pk-review strong, .pk-pickup strong { font-size: clamp(20px, 2.8vw, 29px); }
 .pk-meal span, .pk-review span, .pk-summary span { color: #62554b; font-weight: 700; }
 .pk-review, .pk-pickup {
@@ -71,4 +79,5 @@
   .pk-meal { padding: 5px 2px 9px; }
   .pk-menu { gap: 5px; }
   .pk-meal strong { font-size: 17px; }
+  .pk-menu-nav .pk-secondary { min-height: 44px; padding-inline: 7px; font-size: 15px; }
 }
