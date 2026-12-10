@@ -89,13 +89,17 @@ def wash_dish(page):
         else:
             source.drag_to(destination)
 
-    def slide_faucet(distance):
+    def slide_faucet(distance, moves_lever=False):
         faucet = board.locator(".dw-scene [data-dish-faucet]").bounding_box()
         x = faucet["x"] + faucet["width"] / 2
         y = faucet["y"] + faucet["height"] / 2
         page.mouse.move(x, y)
         page.mouse.down()
         page.mouse.move(x, y + distance, steps=6)
+        if moves_lever:
+            lever = board.locator('.dw-faucet-lever, .dw-opening-lever')
+            assert lever.is_visible()
+            assert float(lever.evaluate("node => getComputedStyle(node).getPropertyValue('--dw-lever-travel')")) > .5
         page.mouse.up()
 
     def scrub():
@@ -111,9 +115,13 @@ def wash_dish(page):
         assert not named(page, "눌러서 거품 내기").count() and not named(page, "눌러서 닦기").count()
         page.mouse.move(left, y)
         page.mouse.down()
+        hands = board.locator('.dw-rubbing-hands')
+        assert hands.is_visible()
+        before = hands.bounding_box()['x']
+        assert_photos(board)
         page.mouse.move(right, y, steps=8)
         assert canvas.evaluate(painted)
-        assert board.locator('.dw-moving-sponge').is_visible()
+        assert hands.bounding_box()['x'] > before
         for _ in range(4):
             page.mouse.move(left, y, steps=4)
             page.mouse.move(right, y, steps=4)
@@ -141,17 +149,20 @@ def wash_dish(page):
     stage('tap', 2)
     slide_faucet(25)
     stage('tap', 2)
-    slide_faucet(-26)
+    slide_faucet(-26, moves_lever=True)
     stage('tap', 3)
     stage('scrub', 4)
     scrub()
     stage('soak', 4)
     assert not board.locator('[data-dish-target="rack"]').count()
     transfer('plate', 'basin')
+    stage('soak', 5)
+    assert board.locator('.dw-basin-ripple').is_visible()
     stage('rinse', 5)
     transfer('plate', 'rinse')
     stage('rinse', 6)
     assert board.get_attribute('data-dish-activity') == 'rinsing'
+    assert board.locator('.dw-rinse-plate-motion').is_visible()
     assert not board.locator('[data-dish-target="rack"]').count()
     page.wait_for_timeout(1700)
     assert board.get_attribute('data-dish-activity') == 'rinsing'
@@ -160,7 +171,7 @@ def wash_dish(page):
     rack = board.locator('[data-dish-target="rack"]').bounding_box()
     background = board.locator('.dw-frame[role="img"]')
     source = background.evaluate('node => node.style.backgroundImage')
-    assert 'dishwashing-counter.webp' in source
+    assert 'dishwashing-motion-counter.webp' in source
     assert_photos(board)
     assert not board.locator('.dw-plate-in-rack').count()
     page.wait_for_timeout(1200)
@@ -181,7 +192,9 @@ def wash_dish(page):
     assert faucet['x'] + faucet['width'] < plate['x']
     slide_faucet(-26)
     stage('close', 7)
-    slide_faucet(26)
+    slide_faucet(26, moves_lever=True)
+    assert board.get_attribute('data-dish-activity') == 'closing'
+    assert board.locator('.dw-droplets').count() == 1
     stage('done', 7)
     assert not board.locator('[data-dish-tool], [data-dish-faucet], .dw-running-stream').count()
     assert background.evaluate('node => node.style.backgroundImage') == source
