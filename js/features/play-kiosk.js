@@ -62,12 +62,13 @@
     kiosk.appendChild(progress);
 
     const prompt = finished ? '맛있게 먹어요!' : step === 1 ? chosen.confirm : prompts[step];
-    const title = element('h2', 'pk-prompt', prompt);
-    kiosk.appendChild(title);
+    const heading = element('div', 'pk-heading');
+    heading.appendChild(element('h2', 'pk-prompt', prompt));
     if (!finished) {
       ctx.promptOnce(prompt);
-      kiosk.appendChild(button('다시 듣기', () => ctx.say(prompt), 'pk-replay'));
+      heading.appendChild(button('다시 듣기', () => ctx.say(prompt), 'pk-replay'));
     }
+    kiosk.appendChild(heading);
     if (finished || step === 3) {
       const pickup = finished ? element('div', 'pk-pickup') : button('', () => {
         if (active()) ctx.win('음식을 받았어요');

@@ -24,11 +24,18 @@
 .pk-progress .pk-past { color: #386856; border-color: #91b1a1; }
 .pk-prompt { margin: clamp(10px, 1.8vh, 20px) 0 5px; font-size: clamp(23px, 3.3vw, 34px); line-height: 1.25; letter-spacing: -.045em; }
 .pk-replay { min-height: 44px; padding: 4px 12px; background: transparent; border: 0; font-weight: 700 !important; text-decoration: underline; text-underline-offset: 3px; }
+.pk-kiosk[data-kiosk-step='0'] { padding-block: clamp(9px, 1.4svh, 17px); }
+[data-kiosk-step='0'] .pk-heading {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  column-gap: 12px; margin: 8px 0;
+}
+[data-kiosk-step='0'] .pk-prompt { margin: 0; }
+.pk-heading .pk-replay { flex-shrink: 0; }
 .pk-menu { display: grid; grid-template-columns: repeat(var(--pk-count), minmax(0, 1fr)); gap: clamp(7px, 1.7vw, 18px); margin: 3px auto; }
 .pk-menu .pk-meal:only-child { grid-column: 1 / -1; justify-self: center; width: 50%; }
 .pk-menu-nav {
   display: flex; align-items: center; justify-content: center;
-  gap: clamp(8px, 2.4vw, 28px); margin-top: 14px;
+  gap: clamp(8px, 2.4vw, 28px); margin-top: 10px;
 }
 .pk-menu-nav .pk-secondary { white-space: nowrap; }
 .pk-menu-nav .pk-secondary:disabled { opacity: .46; cursor: default; }

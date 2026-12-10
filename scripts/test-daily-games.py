@@ -37,6 +37,11 @@ def order_meal(page):
     assert previous.is_disabled()
     visible_count = menu.locator('.pk-meal').count()
     assert visible_count in (2, 3)
+    page.wait_for_function("""() => {
+      const nav = document.querySelector('.pk-menu-nav');
+      const edge = nav.closest('.play-school').getBoundingClientRect().bottom;
+      return nav.getBoundingClientRect().bottom <= Math.min(innerHeight, edge);
+    }""")
     seen = []
     while True:
         assert_photos(menu)

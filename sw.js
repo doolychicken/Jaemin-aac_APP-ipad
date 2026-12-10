@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=503');
 
-const CACHE_VERSION = 'v503';
+const CACHE_VERSION = 'v504';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
