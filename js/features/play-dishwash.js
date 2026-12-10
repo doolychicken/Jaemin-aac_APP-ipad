@@ -2,7 +2,7 @@
   'use strict';
 
   const steps = [
-    { id: 'soap', prompt: '수세미에 주방세제를 묻혀요', tool: 'dish-soap', target: 'sponge' },
+    { id: 'soap', prompt: '수세미를 세제 펌프 아래에 놓아요', tool: 'sponge', target: 'dispenser' },
     { id: 'lather', prompt: '수세미를 비벼서 거품을 내요', rub: true, frame: 0 },
     { id: 'tap', prompt: '수도꼭지 손잡이를 위로 올려요' },
     { id: 'scrub', prompt: '접시에 거품을 묻혀 슥슥 닦아요', rub: true, frame: 4 },
@@ -12,11 +12,10 @@
     { id: 'close', prompt: '수도꼭지 손잡이를 아래로 내려요', frame: 7 }
   ];
   const pictures = {
-    'dish-soap': { book: 'kitchen', piece: 'dish-soap', name: '주방세제' },
     sponge: { book: 'kitchen', piece: 'sponge', name: '수세미' },
     plate: { book: 'kitchen', piece: 'plate', name: '접시' }
   };
-  const targetNames = { sponge: '수세미', faucet: '수도꼭지', basin: '싱크대 안 대야', rinse: '흐르는 물', rack: '건조대' };
+  const targetNames = { dispenser: '세제 펌프 아래', basin: '싱크대 안 대야', rinse: '흐르는 물', rack: '건조대' };
   const captions = [
     '재민이 앞에 주방세제와 수세미가 있고, 양념이 묻은 접시가 싱크대 안 대야에 있어요.',
     '재민이가 세제 통을 기울여 수세미 위에 세제를 짜요.',
@@ -28,18 +27,25 @@
     '재민이가 깨끗한 접시를 건조대에 올려요.'
   ];
   const spots = {
-    sponge: [47, 52], faucet: [82, 54], basin: [69, 85], rinse: [69, 49], rack: [91, 62]
+    dispenser: [47.5, 56], faucet: [82, 54], basin: [69, 85], rinse: [69, 49], rack: [85, 61]
   };
   const sources = {
-    soap: [33, 75, 14, 44],
+    soap: [60, 55, 15, 22],
     soak: [53, 65, 25, 46],
     rinse: [66, 84, 27, 29],
-    dry: [66, 64, 29, 53]
+    dry: [33, 50, 16, 35]
   };
   const finish = '설거지를 마쳤어요';
   const water = './audio/watersound.mp3';
   const sheet = './images/play_dishwash/jaemin-dishwashing-storyboard.png';
   const gestures = './images/play_dishwash/jaemin-dishwashing-gestures.png';
+  const scenePhotos = {
+    soap: './images/play_dishwash/soap-pump.webp',
+    spongeUnderPump: './images/play_dishwash/soap-sponge-under-pump.webp',
+    dry: './images/play_dishwash/plate-ready-for-rack.webp',
+    close: './images/play_dishwash/plate-on-rack.webp'
+  };
+  const pumpPrompt = '세제 펌프를 눌러요';
 
   function putAt(node, [x, y]) {
     node.style.setProperty('--dw-x', x + '%');
@@ -202,11 +208,14 @@
     const stage = steps[index];
     const finished = state.phase === 'reward';
     const progress = state.dishes ??= { rubDistance: 0, selected: false };
-    const frame = finished ? 7 : stage.frame ?? index + Number(!!(progress.showWater || progress.squeezing));
-    const preparingSoap = stage.id === 'soap' && !progress.squeezing;
-    const alternate = preparingSoap || stage.id === 'lather';
+    const frame = finished ? 7 : stage.frame ?? index + Number(!!progress.showWater);
+    const soap = stage.id === 'soap';
+    const beneathPump = soap && progress.beneathPump;
+    const tapAtEnd = stage.id === 'close';
+    const alternate = stage.id === 'lather';
+    const scenePhoto = beneathPump ? scenePhotos.spongeUnderPump : scenePhotos[stage.id];
     const active = () => board.isConnected && state.phase === 'question' && !state.paused && state.step === index;
-    const prompt = finished ? finish : stage.prompt;
+    const prompt = finished ? finish : beneathPump ? pumpPrompt : stage.prompt;
     board.classList.add('dw-board');
     board.dataset.dishStage = finished ? 'done' : stage.id;
 
@@ -217,13 +226,18 @@
     const scene = element('div', 'dw-scene');
     const picture = element('div', 'dw-frame');
     picture.dataset.frame = frame;
-    picture.style.backgroundImage = 'url("' + (alternate ? gestures : sheet) + '")';
+    picture.style.backgroundImage = 'url("' + (scenePhoto || (alternate ? gestures : sheet)) + '")';
     if (alternate) picture.classList.add('dw-alternate-frame');
-    picture.style.backgroundPosition = (frame % 2 * 100) + '% ' + (Math.floor(frame / 2) * 100 / 3) + '%';
+    if (scenePhoto) picture.classList.add('dw-single-frame');
+    else picture.style.backgroundPosition = (frame % 2 * 100) + '% ' + (Math.floor(frame / 2) * 100 / 3) + '%';
     picture.setAttribute('role', 'img');
-    picture.setAttribute('aria-label', alternate ? '재민이가 수세미를 손에 들고 있어요.' : captions[frame]);
+    const photoLabel = beneathPump ? '수세미가 세제 펌프 아래에 있어요.'
+      : soap || alternate ? '재민이가 수세미를 손에 들고 있어요.'
+      : stage.id === 'dry' ? '깨끗한 접시를 들고 있고 오른쪽 건조대가 비어 있어요.'
+      : captions[frame];
+    picture.setAttribute('aria-label', photoLabel);
     scene.appendChild(picture);
-    if (!alternate && !ctx.still && frame >= 3 && frame <= 6) {
+    if (!scenePhoto && !alternate && !ctx.still && frame >= 3 && frame <= 6) {
       const movingWater = element('div', 'dw-frame dw-water-motion');
       movingWater.dataset.waterFrame = frame;
       movingWater.style.backgroundImage = picture.style.backgroundImage;
@@ -231,7 +245,7 @@
       movingWater.setAttribute('aria-hidden', 'true');
       scene.appendChild(movingWater);
     }
-    if (stage.id === 'close' && !finished) {
+    if ((stage.id === 'dry' || tapAtEnd) && !finished) {
       const stream = element('div', 'dw-running-stream');
       stream.setAttribute('aria-hidden', 'true');
       scene.appendChild(stream);
@@ -240,8 +254,26 @@
     if (finished) return;
 
     const actions = element('div', 'dw-actions');
-    if (progress.squeezing || progress.showWater) {
-      ctx.after(progress.squeezing ? 800 : 950, next);
+    if (beneathPump) {
+      const pump = button('', () => {
+        if (!active() || progress.pumping) return;
+        progress.pumping = true;
+        draw();
+      }, 'dw-hotspot dw-pump');
+      pump.dataset.dishPump = '';
+      pump.setAttribute('aria-label', pumpPrompt);
+      putAt(pump, [34.8, 39]);
+      if (progress.pumping) {
+        const head = element('div', 'dw-frame dw-single-frame dw-pump-head');
+        head.style.backgroundImage = picture.style.backgroundImage;
+        const liquid = element('div', 'dw-soap-liquid');
+        const bead = element('div', 'dw-soap-bead');
+        [head, liquid, bead].forEach(effect => effect.setAttribute('aria-hidden', 'true'));
+        scene.append(head, liquid, bead);
+        ctx.after(925, next);
+      } else scene.appendChild(pump);
+    } else if (progress.showWater) {
+      ctx.after(950, next);
     } else if (stage.rub) {
       enableRub(ctx, scene, stage, progress, active, next);
     } else if (stage.tool) {
@@ -261,7 +293,7 @@
       tool.style.setProperty('--dw-tool-height', height + '%');
       scene.appendChild(tool);
 
-      const target = button(stage.id === 'dry' ? '' : targetNames[stage.target], () => {
+      const target = button(stage.id === 'dry' || soap ? '' : targetNames[stage.target], () => {
         if (progress.selected) place();
         else ctx.say(prompt);
       }, 'dw-hotspot ps-drop-target');
@@ -269,6 +301,10 @@
       if (stage.id === 'dry') {
         target.classList.add('dw-rack-target');
         tool.classList.add('dw-plate-source');
+      }
+      if (soap) {
+        target.classList.add('dw-under-pump');
+        tool.classList.add('dw-sponge-source');
       }
       target.dataset.dishTarget = stage.target;
       putAt(target, spots[stage.target]);
@@ -282,13 +318,13 @@
       }
       function place() {
         if (!active()) return;
-        if (stage.id === 'soap') {
-          progress.squeezing = true;
+        if (soap) {
+          progress.beneathPump = true;
           progress.selected = false;
           draw();
         } else next();
       }
-    } else if (stage.id === 'close') {
+    } else if (tapAtEnd) {
       addFaucet(-1, next);
     } else {
       addFaucet(1, () => {
@@ -301,17 +337,20 @@
     const replay = button('다시 듣기', () => {
       if (!progress.rubComplete) ctx.say(prompt);
     }, 'ps-control');
-    replay.disabled = !!(progress.showWater || progress.squeezing);
+    replay.disabled = !!(progress.showWater || progress.pumping);
     actions.appendChild(replay);
     board.appendChild(actions);
     if (!replay.disabled) ctx.promptOnce(prompt);
 
     function addFaucet(direction, action) {
-      const faucet = element('button', 'dw-hotspot dw-faucet', direction > 0 ? '↑' : '↓');
+      const faucet = element('button', 'dw-hotspot dw-faucet');
       faucet.type = 'button';
+      const arrow = element('span', 'dw-faucet-arrow', direction > 0 ? '↑' : '↓');
+      arrow.setAttribute('aria-hidden', 'true');
+      faucet.appendChild(arrow);
       faucet.setAttribute('aria-label', prompt);
       faucet.dataset.dishFaucet = '';
-      putAt(faucet, spots.faucet);
+      putAt(faucet, tapAtEnd ? [57, 52] : spots.faucet);
       enableFaucetDrag(faucet, direction, action);
       scene.appendChild(faucet);
     }
@@ -323,8 +362,9 @@
       progress.foamPoints = undefined;
       progress.selected = false;
       progress.showWater = false;
-      progress.squeezing = false;
-      if (stage.id === 'rinse') ctx.playEffect(water, .36);
+      progress.beneathPump = false;
+      progress.pumping = false;
+      if (stage.id === 'rinse' || stage.id === 'dry') ctx.playEffect(water, .36);
       if (index === steps.length - 1) {
         ctx.stopEffect();
         ctx.win(finish);
