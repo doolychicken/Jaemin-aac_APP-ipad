@@ -153,19 +153,28 @@ def wash_dish(page):
     stage('dry', 6)
     assert not board.locator('[data-dish-faucet]').count()
     rack = board.locator('[data-dish-target="rack"]').bounding_box()
-    assert 'plate-ready-for-rack.webp' in board.locator('.dw-frame').evaluate('node => node.style.backgroundImage')
+    background = board.locator('.dw-frame[role="img"]')
+    source = background.evaluate('node => node.style.backgroundImage')
+    assert 'dishwashing-counter.webp' in source
+    assert_photos(board)
+    assert not board.locator('.dw-plate-in-rack').count()
     transfer('plate', 'rack')
     stage('close', 7)
     assert not board.locator('[data-dish-tool], [data-dish-target]').count()
     assert board.locator('.dw-running-stream').is_visible()
-    assert 'plate-on-rack.webp' in board.locator('.dw-frame').evaluate('node => node.style.backgroundImage')
+    assert background.evaluate('node => node.style.backgroundImage') == source
+    assert board.locator('.dw-plate-in-rack').is_visible()
     faucet = board.locator('[data-dish-faucet]').bounding_box()
+    plate = board.locator('.dw-plate-in-rack').bounding_box()
     assert faucet['x'] + faucet['width'] < rack['x']
+    assert faucet['x'] + faucet['width'] < plate['x']
     slide_faucet(-26)
     stage('close', 7)
     slide_faucet(26)
     stage('done', 7)
     assert not board.locator('[data-dish-tool], [data-dish-faucet], .dw-running-stream').count()
+    assert background.evaluate('node => node.style.backgroundImage') == source
+    assert board.locator('.dw-plate-in-rack').is_visible()
 
 
 def set_table(page):
