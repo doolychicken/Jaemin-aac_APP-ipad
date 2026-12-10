@@ -1,5 +1,6 @@
 (function () {
   const GAMES = [
+    { id: 'christmas', title: '크리스마스 놀이', subtitle: '트리와 산타할아버지에 어울리는 사진을 찾아요', image: './images/play_christmas/christmas-tree.webp', tone: 'rose', group: 'daily', rounds: 3 },
     { id: 'kiosk', title: '식당 키오스크', subtitle: '음식을 고르고 카드로 결제해요', image: './images/play_kiosk/gimbap.webp', tone: 'peach', group: 'daily' },
     { id: 'dishwash', title: '설거지 놀이', subtitle: '수세미로 접시를 씻고 건조대에 놓아요', book: 'kitchen', piece: 'sponge', tone: 'mint', group: 'daily', rounds: 1 },
     { id: 'watersteps', title: '물 마시기 순서', subtitle: '컵을 놓고 물을 받아 마셔요', book: 'kitchen', piece: 'purifier', tone: 'blue', group: 'daily', rounds: 1 },
@@ -96,6 +97,7 @@
       tablesetting: window.renderPlayTableSetting, objectnames: window.renderPlayObjectNames,
       yesno: window.renderPlayYesNo, elevator: window.renderPlayElevator,
       lifeprep: window.renderPlayLifePrep, transportmatch: window.renderPlayLifePrep,
+      christmas: window.renderPlayLifePrep,
       watersteps: window.renderPlayWaterSteps,
       fryegg: window.renderPlayFriedEgg,
       fruitblend: window.renderPlayFruitBlend,

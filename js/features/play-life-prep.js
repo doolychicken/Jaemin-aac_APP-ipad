@@ -1,12 +1,12 @@
 (function () {
   'use strict';
-  const { objects, topics, transport } = window.LIFE_PREP;
+  const { objects, topics, transport, christmas } = window.LIFE_PREP;
   const library = PHOTO_AAC_SECTIONS.map(section => ({
     id: section.key,
     label: section.title,
     cards: DATA.screens[section.key].items
   }));
-  const catalog = [...topics, ...transport, ...library];
+  const catalog = [...topics, ...transport, ...christmas, ...library];
   const key = 'jaemin-life-prep-v1';
   const cursor = window.appStorage.load(key, {}, value =>
     value && typeof value === 'object' && !Array.isArray(value) &&
@@ -24,7 +24,8 @@
     const { board, button, element, photo, state } = ctx;
     const mode = state.prepMode || 'tools';
     const transportGame = state.id === 'transportmatch';
-    if (!transportGame) {
+    const christmasGame = state.id === 'christmas';
+    if (!transportGame && !christmasGame) {
       const switcher = element('div', 'lp-tabs');
       for (const [value, label] of [['tools', '물건 준비하기'], ['photos', '사진 AAC 퀴즈']]) {
         const tab = button(label, () => { state.prepMode = value; ctx.draw(); });
@@ -34,7 +35,7 @@
       board.append(switcher);
     }
     const groups = element('div', 'lp-topics');
-    const groupList = transportGame ? transport : (mode === 'tools' ? topics : library);
+    const groupList = christmasGame ? christmas : transportGame ? transport : (mode === 'tools' ? topics : library);
     for (const group of groupList) {
       const topic = button('', () => {
         state.prepGroup = group.id;
@@ -86,12 +87,12 @@
     const task = q.task;
     const done = state.phase === 'reward';
     const total = task.answers.length;
-    const transportGame = state.id === 'transportmatch';
-    const countLabel = transportGame ? '찾은 사진' : '준비한 물건';
-    const completion = transportGame ? '관련 있는 사진을 모두 찾았어요' : '필요한 물건을 모두 찾았어요';
+    const relatedGame = state.id === 'transportmatch' || state.id === 'christmas';
+    const countLabel = relatedGame ? '찾은 사진' : '준비한 물건';
+    const completion = relatedGame ? '관련 있는 사진을 모두 찾았어요' : '필요한 물건을 모두 찾았어요';
     board.classList.add('lp-tools');
     board.dataset.prepTask = task.id;
-    board.append(element('h2', 'lp-heading', done ? (transportGame ? completion : total + '개 모두 준비했어요') : task.prompt));
+    board.append(element('h2', 'lp-heading', done ? (relatedGame ? completion : total + '개 모두 준비했어요') : task.prompt));
     const scene = done ? element('div', 'lp-scene') : button('', () => {
       if (q.selected) place(q.selected);
     }, 'lp-scene');
@@ -128,7 +129,7 @@
     }
     const status = element('p', 'lp-status');
     status.setAttribute('role', 'status');
-    const placeInstruction = transportGame ? '관련 있는 사진을 빈칸으로 끌어다 놓아요' : '물건을 빈칸으로 끌어다 놓아요';
+    const placeInstruction = relatedGame ? '관련 있는 사진을 빈칸으로 끌어다 놓아요' : '물건을 빈칸으로 끌어다 놓아요';
     const selectedInstruction = '빈칸을 눌러서 놓아요';
     status.textContent = q.selected ? selectedInstruction : placeInstruction;
     function place(id) {
@@ -138,7 +139,7 @@
       if (index === -1) {
         choices.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
         scene.classList.remove('lp-ready');
-        status.textContent = transportGame ? '사진을 보고 다시 골라요' : '무엇에 쓰는 물건인지 다시 봐요';
+        status.textContent = relatedGame ? '사진을 보고 다시 골라요' : '무엇에 쓰는 물건인지 다시 봐요';
         ctx.say(status.textContent);
         return;
       }
@@ -211,6 +212,7 @@
 
   window.renderPlayLifePrep = function (ctx) {
     ctx.board.classList.add('lp-board');
+    if (ctx.state.id === 'christmas') ctx.board.classList.add('lp-christmas');
     const group = catalog.find(item => item.id === ctx.state.prepGroup);
     if (!group) { menu(ctx); return; }
     const question = questionFor(ctx, group);

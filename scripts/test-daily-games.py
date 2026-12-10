@@ -74,6 +74,47 @@ def order_meal(page):
     assert_photos(served)
 
 
+def christmas_cards(page):
+    board = page.locator('.lp-christmas')
+    topics = {
+        'christmasTree': [
+            ('christmas-tree-top', ['christmasStar']),
+            ('christmas-tree-decorations', ['christmasBauble', 'christmasLights']),
+            ('christmas-tree-gift', ['christmasGift', 'santaPerson']),
+        ],
+        'christmasSanta': [
+            ('christmas-santa-hat', ['santaHat']),
+            ('christmas-santa-sleigh', ['santaSleigh', 'rudolph']),
+            ('christmas-santa-stocking', ['christmasStocking']),
+        ],
+    }
+    for topic, rounds in topics.items():
+        board.locator('.lp-topic').first.wait_for()
+        assert board.locator('.lp-topic').count() == 2
+        assert_photos(board.locator('.lp-topics'))
+        board.locator(f'[data-prep-topic="{topic}"]').tap()
+        for i, (task_id, solutions) in enumerate(rounds):
+            assert board.get_attribute('data-prep-task') == task_id
+            assert_photos(board)
+            scene = board.locator('.lp-scene')
+            if i == 0:
+                wrong = board.locator(f'.lp-choice:not([data-prep-choice="{solutions[0]}"])').first
+                wrong.drag_to(scene)
+                assert not board.locator('.lp-picked').count()
+            remaining = set(solutions)
+            while remaining:
+                options = ', '.join(f'[data-prep-choice="{key}"]' for key in remaining)
+                card = board.locator(options).first
+                remaining.remove(card.get_attribute('data-prep-choice'))
+                card.drag_to(scene)
+                assert board.locator('.lp-picked').count() == len(solutions) - len(remaining)
+            assert not board.locator('.lp-choice').count()
+            named(page, '다음' if i < 2 else '다 했어요').tap()
+        if topic == 'christmasTree':
+            named(page, '한 번 더').tap()
+    assert page.locator('.ps-complete').is_visible()
+
+
 def wash_dish(page):
     board = page.locator('.dw-board')
 
@@ -776,7 +817,7 @@ def main():
             page.locator(".ps-settings summary").click()
             page.get_by_label("고르는 그림 수").select_option("3")
             page.locator(".ps-settings summary").click()
-            games = [("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water),
+            games = [("christmas", christmas_cards), ("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water),
                      ("fryegg", fry_egg), ("fruitblend", blend_fruit), ("waterplant", water_plant),
                      ("tablesetting", set_table),
                      ("objectnames", find_names), ("yesno", learn_yes_no), ("elevator", ride_elevator),

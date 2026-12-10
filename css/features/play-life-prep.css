@@ -29,6 +29,25 @@
 }
 .lp-board .lp-topic { flex-direction: row; min-height: 92px; font-size: clamp(16px, 2.3vw, 22px); }
 .lp-topic-art { width: 39%; height: 70px; object-fit: contain; }
+.lp-christmas {
+  border-color: #d9dfcf;
+  background: #fbfaf3;
+}
+.lp-christmas .lp-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lp-christmas .lp-topic {
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: clamp(6px, 1.4vw, 12px) clamp(6px, 1.4vw, 12px) 12px;
+  border-color: #cbd9c9;
+}
+.lp-christmas .lp-topic-art {
+  display: block;
+  width: 100%;
+  height: clamp(100px, 31svh, 280px);
+  border-radius: 11px;
+  object-fit: contain;
+}
 .lp-heading { margin: 0; font-size: clamp(21px, 3.4vw, 33px); line-height: 1.25; word-break: keep-all; text-align: center; }
 .lp-board .lp-scene {
   display: grid;

@@ -6,6 +6,11 @@
   const image = (label, file) => ({ label, image: './images/' + file });
   const situation = (label, file) => image(label, 'photo_aac/' + file);
   const task = (id, prompt, cue, answers, distractors) => ({ id, prompt, cue, answers, distractors });
+  const christmasScene = (label, file) => image(label, 'play_christmas/' + file + '.webp');
+  function christmasCard(label, file, column, row) {
+    const cell = 627;
+    return { ...christmasScene(label, file), sheet: [cell * 2, cell * 2], crop: [column * cell, row * cell, cell, cell] };
+  }
 
   const objects = {
     paddle: sticker('밥주걱', 'kitchen', 'paddle'),
@@ -52,6 +57,15 @@
     birthdayHat: PHOTO_AAC_CELEBRATION.hat,
     birthdayGift: PHOTO_AAC_CELEBRATION.gift,
     microphone: PHOTO_AAC_CELEBRATION.microphone,
+    christmasStar: christmasCard('별 장식', 'tree-decorations', 0, 0),
+    christmasBauble: christmasCard('트리 방울 장식', 'tree-decorations', 1, 0),
+    christmasLights: christmasCard('트리 전구', 'tree-decorations', 0, 1),
+    christmasStocking: christmasCard('크리스마스 양말', 'tree-decorations', 1, 1),
+    christmasGift: christmasCard('크리스마스 선물', 'santa-objects', 0, 0),
+    santaSleigh: christmasCard('산타 썰매', 'santa-objects', 1, 0),
+    rudolph: christmasCard('루돌프', 'santa-objects', 0, 1),
+    santaHat: christmasCard('산타 모자', 'santa-objects', 1, 1),
+    santaPerson: christmasScene('산타할아버지', 'santa'),
     ...PHOTO_AAC_TRANSPORT,
     ...PHOTO_AAC_WEATHER_ITEMS
   };
@@ -128,5 +142,25 @@
         ['airport', 'pilot'], ['hospital', 'firefighter', 'taxiDriver'])
     ] }
   ];
-  window.LIFE_PREP = { objects, topics, transport };
+  const tree = christmasScene('크리스마스 트리', 'christmas-tree');
+  const santa = objects.santaPerson;
+  const christmas = [
+    { id: 'christmasTree', label: '크리스마스 트리', tasks: [
+      task('christmas-tree-top', '크리스마스 트리 꼭대기에 무엇을 올릴까요?', tree,
+        ['christmasStar'], ['santaSleigh', 'santaHat', 'rudolph']),
+      task('christmas-tree-decorations', '트리에 달 방울 장식과 전구를 찾아요', tree,
+        ['christmasBauble', 'christmasLights'], ['santaHat', 'santaSleigh', 'rudolph']),
+      task('christmas-tree-gift', '트리 아래에 놓을 선물과 선물을 가져오는 사람을 찾아요', tree,
+        ['christmasGift', 'santaPerson'], ['rudolph', 'santaHat', 'christmasLights'])
+    ] },
+    { id: 'christmasSanta', label: '산타할아버지', tasks: [
+      task('christmas-santa-hat', '산타할아버지가 쓰는 빨간 모자를 찾아요', santa,
+        ['santaHat'], ['christmasBauble', 'christmasStar', 'christmasStocking']),
+      task('christmas-santa-sleigh', '산타할아버지가 타는 썰매와 썰매를 끄는 루돌프를 찾아요', santa,
+        ['santaSleigh', 'rudolph'], ['christmasBauble', 'christmasLights', 'christmasStar']),
+      task('christmas-santa-stocking', '산타할아버지가 선물을 넣을 크리스마스 양말을 찾아요', santa,
+        ['christmasStocking'], ['santaHat', 'christmasBauble', 'christmasLights'])
+    ] }
+  ];
+  window.LIFE_PREP = { objects, topics, transport, christmas };
 })();
