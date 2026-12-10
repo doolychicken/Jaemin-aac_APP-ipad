@@ -150,6 +150,11 @@ def wash_dish(page):
     transfer('plate', 'basin')
     stage('rinse', 5)
     transfer('plate', 'rinse')
+    stage('rinse', 6)
+    assert board.get_attribute('data-dish-activity') == 'rinsing'
+    assert not board.locator('[data-dish-target="rack"]').count()
+    page.wait_for_timeout(1700)
+    assert board.get_attribute('data-dish-activity') == 'rinsing'
     stage('dry', 6)
     assert not board.locator('[data-dish-faucet]').count()
     rack = board.locator('[data-dish-target="rack"]').bounding_box()
@@ -158,7 +163,13 @@ def wash_dish(page):
     assert 'dishwashing-counter.webp' in source
     assert_photos(board)
     assert not board.locator('.dw-plate-in-rack').count()
+    page.wait_for_timeout(1200)
+    assert board.get_attribute('data-dish-stage') == 'dry'
+    assert board.locator('[data-dish-tool="plate"], [data-dish-target="rack"]').count() == 2
     transfer('plate', 'rack')
+    assert board.get_attribute('data-dish-activity') == 'rack-placed'
+    assert board.locator('.dw-plate-in-rack').is_visible()
+    assert not board.locator('[data-dish-faucet]').count()
     stage('close', 7)
     assert not board.locator('[data-dish-tool], [data-dish-target]').count()
     assert board.locator('.dw-running-stream').is_visible()

@@ -208,11 +208,13 @@
     const stage = steps[index];
     const finished = state.phase === 'reward';
     const progress = state.dishes ??= { rubDistance: 0, selected: false };
-    const frame = finished ? 7 : stage.frame ?? index + Number(!!progress.showWater);
+    const rinsing = stage.id === 'rinse' && progress.rinsing;
+    const frame = finished ? 7 : stage.frame ?? index + Number(!!(progress.showWater || rinsing));
     const soap = stage.id === 'soap';
     const beneathPump = soap && progress.beneathPump;
     const tapAtEnd = stage.id === 'close';
     const drying = stage.id === 'dry';
+    const rackSettling = drying && progress.rackPlaced;
     const finishing = drying || tapAtEnd;
     const alternate = stage.id === 'lather';
     const scenePhoto = finishing ? scenePhotos.finish : beneathPump ? scenePhotos.spongeUnderPump : scenePhotos[stage.id];
@@ -220,6 +222,7 @@
     const prompt = finished ? finish : beneathPump ? pumpPrompt : stage.prompt;
     board.classList.add('dw-board');
     board.dataset.dishStage = finished ? 'done' : stage.id;
+    if (rinsing || rackSettling) board.dataset.dishActivity = rinsing ? 'rinsing' : 'rack-placed';
 
     const heading = element('div', 'dw-heading');
     const title = element('h2', 'ps-question', prompt);
@@ -252,7 +255,7 @@
       stream.setAttribute('aria-hidden', 'true');
       scene.appendChild(stream);
     }
-    if (tapAtEnd) {
+    if (tapAtEnd || rackSettling) {
       const placedPlate = photo(pictures.cleanPlate, 'dw-plate-in-rack');
       placedPlate.alt = '건조대에 놓인 깨끗한 접시';
       const rackFront = element('div', 'dw-frame dw-single-frame dw-rack-front');
@@ -282,6 +285,8 @@
         scene.append(head, liquid, bead);
         ctx.after(925, next);
       } else scene.appendChild(pump);
+    } else if (rinsing || rackSettling) {
+      ctx.after(rinsing ? 3200 : 1100, next);
     } else if (progress.showWater) {
       ctx.after(950, next);
     } else if (stage.rub) {
@@ -332,6 +337,13 @@
           progress.beneathPump = true;
           progress.selected = false;
           draw();
+        } else if (stage.id === 'rinse') {
+          progress.rinsing = true;
+          ctx.playEffect(water, .36);
+          draw();
+        } else if (drying) {
+          progress.rackPlaced = true;
+          draw();
         } else next();
       }
     } else if (tapAtEnd) {
@@ -347,7 +359,7 @@
     const replay = button('다시 듣기', () => {
       if (!progress.rubComplete) ctx.say(prompt);
     }, 'ps-control');
-    replay.disabled = !!(progress.showWater || progress.pumping);
+    replay.disabled = !!(progress.showWater || progress.pumping || rinsing || rackSettling);
     actions.appendChild(replay);
     board.appendChild(actions);
     if (!replay.disabled) ctx.promptOnce(prompt);
@@ -374,7 +386,8 @@
       progress.showWater = false;
       progress.beneathPump = false;
       progress.pumping = false;
-      if (stage.id === 'rinse') ctx.playEffect(water, .36);
+      progress.rinsing = false;
+      progress.rackPlaced = false;
       if (index === steps.length - 1) {
         ctx.stopEffect();
         ctx.win(finish);
