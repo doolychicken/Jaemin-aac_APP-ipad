@@ -100,6 +100,8 @@ def wash_dish(page):
             lever = board.locator('.dw-faucet-lever, .dw-opening-lever')
             assert lever.is_visible()
             assert float(lever.evaluate("node => getComputedStyle(node).getPropertyValue('--dw-lever-travel')")) > .5
+            if board.get_attribute('data-dish-stage') == 'close':
+                assert board.locator('.dw-scene[data-reaching] .dw-tap-reach').count() == 1
         page.mouse.up()
 
     def scrub():
@@ -180,6 +182,8 @@ def wash_dish(page):
     transfer('plate', 'rack')
     assert board.get_attribute('data-dish-activity') == 'rack-placed'
     assert board.locator('.dw-plate-in-rack').is_visible()
+    assert 'reach-drying-rack.webp' in board.locator('.dw-rack-reach').evaluate('node => node.style.backgroundImage')
+    page.wait_for_function("Number(getComputedStyle(document.querySelector('.dw-rack-reach')).opacity) > .8")
     assert not board.locator('[data-dish-faucet]').count()
     stage('close', 7)
     assert not board.locator('[data-dish-tool], [data-dish-target]').count()
@@ -195,8 +199,11 @@ def wash_dish(page):
     slide_faucet(26, moves_lever=True)
     assert board.get_attribute('data-dish-activity') == 'closing'
     assert board.locator('.dw-droplets').count() == 1
+    assert 'reach-faucet.webp' in board.locator('.dw-tap-reach').evaluate('node => node.style.backgroundImage')
+    assert float(board.locator('.dw-tap-reach').evaluate('node => getComputedStyle(node).opacity')) > .8
     stage('done', 7)
     assert not board.locator('[data-dish-tool], [data-dish-faucet], .dw-running-stream').count()
+    assert not board.locator('.dw-tap-reach, .dw-rack-reach').count()
     assert background.evaluate('node => node.style.backgroundImage') == source
     assert board.locator('.dw-plate-in-rack').is_visible()
 

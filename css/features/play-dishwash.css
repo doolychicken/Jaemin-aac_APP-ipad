@@ -145,6 +145,27 @@
   clip-path: polygon(85.6% 45.3%, 100% 49.4%, 100% 51.1%, 85.6% 47.2%, 85.6% 63.4%, 100% 68.4%, 100% 100%, 85.6% 100%);
   pointer-events: none;
 }
+.dw-rack-reach, .dw-tap-reach { opacity: 0; pointer-events: none; }
+[data-dish-activity='rack-placed'] .dw-rack-reach { animation: dw-reach-rack 1.45s ease-in-out both; }
+@keyframes dw-reach-rack {
+  0%, 100% { opacity: 0; }
+  18%, 79% { opacity: 1; }
+}
+.dw-tap-reach { transition: opacity .2s ease-out; }
+.dw-scene[data-reaching] .dw-tap-reach { opacity: 1; }
+[data-dish-activity='closing'] .dw-tap-reach { animation: dw-reach-tap 1.2s ease-in-out both; }
+@keyframes dw-reach-tap {
+  0%, 68% { opacity: 1; }
+  100% { opacity: 0; }
+}
+:is([data-dish-stage='dry'], [data-dish-stage='close']) .dw-running-stream { z-index: 1; }
+[data-dish-activity='rack-placed'] .dw-running-stream {
+  mask-image: linear-gradient(black 4%, transparent 8% 22%, black 26%);
+}
+:is(.dw-scene[data-reaching], [data-dish-activity='closing']) .dw-running-stream {
+  mask-image: linear-gradient(black 24%, transparent 29% 42%, black 46%);
+}
+[data-dish-stage='close'] .dw-droplets { z-index: 1; }
 .dw-board .dw-under-pump { width: 12%; height: 19%; min-width: 44px; border-style: dashed; }
 :is(.dw-plate-source, .dw-sponge-source) .dw-tool-label { display: none; }
 .dw-board .dw-pump {
@@ -231,9 +252,11 @@
   background: transparent;
   width: clamp(44px, 9%, 84px);
   height: 18%;
+  z-index: 2;
 }
 .dw-faucet-arrow { pointer-events: none; }
 [data-dish-stage='close'] .dw-faucet-arrow {
+  pointer-events: auto;
   position: absolute;
   left: 50%;
   bottom: calc(100% + 4px);
@@ -329,10 +352,19 @@
 .dw-still :is(.dw-droplets, .dw-basin-ripple, .dw-dip-plate-motion, .dw-rinse-plate-motion) { display: none; }
 .dw-still .dw-soap-liquid { transform: translateX(-50%); }
 .dw-still .dw-soap-bead { transform: translate(-50%, -50%); }
+.dw-still[data-dish-activity='rack-placed'] .dw-rack-reach,
+.dw-still[data-dish-activity='closing'] .dw-tap-reach {
+  animation: none;
+  opacity: 1;
+}
+.dw-still .dw-tap-reach { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .dw-board :is(.dw-running-stream, .dw-pump-head, .dw-soap-liquid, .dw-soap-bead,
     .dw-basin-ripple, .dw-droplets span, .dw-dip-plate-motion, .dw-rinse-plate-motion, .dw-plate-in-rack) { animation: none; }
   .dw-board :is(.dw-droplets, .dw-basin-ripple, .dw-dip-plate-motion, .dw-rinse-plate-motion) { display: none; }
   .dw-soap-liquid { transform: translateX(-50%); }
   .dw-soap-bead { transform: translate(-50%, -50%); }
+  [data-dish-activity='rack-placed'] .dw-rack-reach,
+  [data-dish-activity='closing'] .dw-tap-reach { animation: none; opacity: 1; }
+  .dw-tap-reach { transition: none; }
 }

@@ -45,7 +45,9 @@
   const scenePhotos = {
     soap: './images/play_dishwash/soap-pump.webp',
     spongeUnderPump: './images/play_dishwash/soap-sponge-under-pump.webp',
-    finish: './images/play_dishwash/dishwashing-motion-counter.webp'
+    finish: './images/play_dishwash/dishwashing-motion-counter.webp',
+    reachRack: './images/play_dishwash/reach-drying-rack.webp',
+    reachTap: './images/play_dishwash/reach-faucet.webp'
   };
   const leverSource = './images/play_dishwash/dishwashing-counter.webp';
   const pumpPrompt = '세제 펌프를 눌러요';
@@ -55,7 +57,7 @@
     node.style.setProperty('--dw-y', y + '%');
   }
 
-  function enableFaucetDrag(faucet, direction, moveLever, action) {
+  function enableFaucetDrag(faucet, direction, moveLever, action, setReaching) {
     let start;
     faucet.addEventListener('click', event => {
       if (event.detail === 0) {
@@ -66,6 +68,7 @@
     faucet.addEventListener('pointerdown', event => {
       if (event.button !== 0 || !event.isPrimary) return;
       start = { id: event.pointerId, y: event.clientY };
+      setReaching(true);
       faucet.setPointerCapture(event.pointerId);
     });
     faucet.addEventListener('pointermove', event => {
@@ -80,7 +83,10 @@
       if (Math.abs(lift) < 10 || lift * direction >= 10) {
         moveLever(1);
         action();
-      } else moveLever(0);
+      } else {
+        moveLever(0);
+        setReaching(false);
+      }
     });
     faucet.addEventListener('pointercancel', reset);
     faucet.addEventListener('lostpointercapture', reset);
@@ -89,6 +95,7 @@
       if (!start) return;
       start = undefined;
       moveLever(0);
+      setReaching(false);
     }
   }
 
@@ -292,6 +299,7 @@
     }
     if (dipping) scene.appendChild(copyPicture('dw-dip-plate-motion'));
     if (rinsing) scene.appendChild(copyPicture('dw-rinse-plate-motion'));
+    if (finishing && !finished) scene.appendChild(copyPicture('dw-tap-reach', scenePhotos.reachTap));
     if (tapAtEnd || rackSettling) {
       const placedPlate = photo(pictures.cleanPlate, 'dw-plate-in-rack');
       placedPlate.alt = '건조대에 놓인 깨끗한 접시';
@@ -300,6 +308,7 @@
       rackFront.setAttribute('aria-hidden', 'true');
       scene.append(placedPlate, rackFront);
     }
+    if (drying) scene.appendChild(copyPicture('dw-rack-reach', scenePhotos.reachRack));
     board.append(heading, scene);
     if (finished) return;
 
@@ -323,7 +332,7 @@
         ctx.after(925, next);
       } else scene.appendChild(pump);
     } else if (dipping || rinsing || rackSettling || closing) {
-      ctx.after(rinsing ? 3200 : rackSettling ? 1100 : dipping ? 950 : 780, next);
+      ctx.after(rinsing ? 3200 : rackSettling ? 1450 : dipping ? 950 : 1200, next);
     } else if (progress.showWater) {
       ctx.after(950, next);
     } else if (stage.rub) {
@@ -426,7 +435,14 @@
       faucet.setAttribute('aria-label', prompt);
       faucet.dataset.dishFaucet = '';
       putAt(faucet, tapAtEnd ? [77, 54.5] : spots.faucet);
-      enableFaucetDrag(faucet, direction, amount => scene.style.setProperty('--dw-lever-travel', String(amount)), action);
+      enableFaucetDrag(
+        faucet, direction,
+        amount => scene.style.setProperty('--dw-lever-travel', String(amount)),
+        action,
+        reaching => {
+          if (tapAtEnd) scene.toggleAttribute('data-reaching', reaching);
+        }
+      );
       scene.appendChild(faucet);
     }
 
