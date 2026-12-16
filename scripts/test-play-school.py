@@ -275,9 +275,10 @@ def main():
             page.locator('[data-choice="me"]').drag_to(page.locator('.ps-drop-target').first)
             assert page.locator('.ps-reward-actions').count() == 1
             open_game('life')
-            assert page.locator('.ps-target > img').get_attribute('src') == page.evaluate('STUDY_SCREEN_MAP.playContent.associations[0].cueImage')
-            assert page.locator('[data-choice="toilet"] img').get_attribute('src') == page.evaluate('STUDY_SCREEN_MAP.playContent.associations[0].image')
-            page.locator('[data-choice="toilet"]').drag_to(page.locator('.ps-drop-target').first)
+            page.locator('[data-prep-topic="life-meal"]').tap()
+            assert page.locator('.lp-cue').get_attribute('src').endswith('/routine_ai_03.jpg')
+            page.locator('[data-prep-choice="spoon"]').drag_to(page.locator('.lp-scene'))
+            assert page.locator('.lp-picked').get_by_text('숟가락', exact=True).is_visible()
             assert page.locator('.ps-reward-actions').count() == 1
             open_game('name')
             page.locator('[data-choice="hong"]').click()

@@ -43,6 +43,9 @@ walk(context.window.STICKER_BOOKS, 'STICKER_BOOKS');
 vm.runInContext(read('js/data/life-prep-data.js'), context);
 const lifePrep = context.window.LIFE_PREP;
 walk(lifePrep, 'LIFE_PREP');
+vm.runInContext(read('js/data/life-association-data.js'), context);
+const associations = context.window.LIFE_ASSOCIATIONS;
+walk(associations, 'LIFE_ASSOCIATIONS');
 for (const text of ['오늘은 2026년 9월 29일 화요일입니다. 날씨는 맑음입니다.',
   '오늘은 2028년 2월 29일 화요일입니다.',
   '우유 아니야. 사과를 주세요', '하나로마트에 가요 완료!', '양치하기 완료했어요', '월요일 스케줄 수정',
@@ -64,6 +67,11 @@ function assetsIn(object) {
 assetsIn(data);
 assetsIn(context.window.STICKER_BOOKS);
 assetsIn(lifePrep);
+assetsIn(associations);
+const associationCues = new Set(associations.groups.flatMap(group => group.tasks.map(task => task.cue.image)));
+for (const card of vm.runInContext('PHOTO_AAC_SECTIONS.flatMap(section => DATA.screens[section.key].items)', context)) {
+  if (!associationCues.has(card.image)) missing.push(['life association cue', card.image]);
+}
 for (const item of Object.values(lifePrep.objects)) {
   if (!item.book) continue;
   const book = context.window.STICKER_BOOKS.find(book => book.id === item.book);
@@ -71,13 +79,19 @@ for (const item of Object.values(lifePrep.objects)) {
     missing.push(['life prep sticker', item.book + '/' + item.piece]);
   }
 }
-for (const { tasks } of [...lifePrep.topics, ...lifePrep.transport, ...lifePrep.christmas]) {
-  for (const task of tasks) {
-    for (const id of [...task.answers.flat(), ...task.distractors]) {
-      if (!Object.hasOwn(lifePrep.objects, id)) missing.push(['life prep object', task.id + '/' + id]);
-    }
-    if (task.distractors.length < 2 || task.distractors.some(id => task.answers.flat().includes(id))) {
-      missing.push(['life prep choices', task.id]);
+for (const [groups, objects] of [
+  [[...lifePrep.topics, ...lifePrep.transport, ...lifePrep.christmas], lifePrep.objects],
+  [associations.groups, associations.objects]
+]) {
+  for (const { tasks } of groups) {
+    for (const task of tasks) {
+      const answers = task.answers.flat();
+      for (const id of [...answers, ...task.distractors]) {
+        if (!Object.hasOwn(objects, id)) missing.push(['life prep object', task.id + '/' + id]);
+      }
+      if (task.distractors.length < 2 || task.distractors.some(id => answers.includes(id))) {
+        missing.push(['life prep choices', task.id]);
+      }
     }
   }
 }

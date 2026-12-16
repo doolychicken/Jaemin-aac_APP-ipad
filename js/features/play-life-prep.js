@@ -1,12 +1,13 @@
 (function () {
   'use strict';
-  const { objects, topics, transport, christmas } = window.LIFE_PREP;
+  const { topics, transport, christmas } = window.LIFE_PREP;
+  const associations = window.LIFE_ASSOCIATIONS.groups;
   const library = PHOTO_AAC_SECTIONS.map(section => ({
     id: section.key,
     label: section.title,
     cards: DATA.screens[section.key].items
   }));
-  const catalog = [...topics, ...transport, ...christmas, ...library];
+  const catalog = [...topics, ...transport, ...christmas, ...library, ...associations];
   const key = 'jaemin-life-prep-v1';
   const cursor = window.appStorage.load(key, {}, value =>
     value && typeof value === 'object' && !Array.isArray(value) &&
@@ -25,8 +26,9 @@
     const mode = state.prepMode || 'tools';
     const transportGame = state.id === 'transportmatch';
     const christmasGame = state.id === 'christmas';
+    const associationGame = state.id === 'life';
     if (christmasGame) window.addChristmasDecorationChoices(ctx);
-    if (!transportGame && !christmasGame) {
+    if (!transportGame && !christmasGame && !associationGame) {
       const switcher = element('div', 'lp-tabs');
       for (const [value, label] of [['tools', '물건 준비하기'], ['photos', '사진 AAC 퀴즈']]) {
         const tab = button(label, () => { state.prepMode = value; ctx.draw(); });
@@ -36,12 +38,16 @@
       board.append(switcher);
     }
     const groups = element('div', 'lp-topics');
-    const groupList = christmasGame ? christmas : transportGame ? transport : (mode === 'tools' ? topics : library);
+    let groupList = christmasGame ? christmas : transportGame ? transport : (mode === 'tools' ? topics : library);
+    const pageSize = 6;
+    const page = state.associationPage || 0;
+    if (associationGame) groupList = associations.slice(page * pageSize, (page + 1) * pageSize);
     for (const group of groupList) {
       const topic = button('', () => {
         state.prepGroup = group.id;
         state.prepRound = null;
         state.lastPrompt = '';
+        if (associationGame) state.round = 0;
         ctx.draw();
       }, 'lp-topic');
       topic.dataset.prepTopic = group.id;
@@ -49,6 +55,24 @@
       groups.append(topic);
     }
     board.append(groups);
+    if (associationGame) {
+      const pagination = element('nav', 'lp-actions lp-category-pages');
+      pagination.setAttribute('aria-label', '카테고리 페이지');
+      const count = Math.ceil(associations.length / pageSize);
+      const previous = button('이전', () => changePage(page - 1));
+      const next = button('다음', () => changePage(page + 1));
+      previous.disabled = page === 0;
+      next.disabled = page === count - 1;
+      pagination.append(previous, element('span', '', (page + 1) + ' / ' + count), next);
+      board.append(pagination);
+
+      function changePage(index) {
+        const parent = board.parentElement;
+        state.associationPage = index;
+        ctx.draw();
+        parent.querySelector('.lp-topic')?.focus({ preventScroll: true });
+      }
+    }
   }
 
   function displayChoices(ctx, entries, onChoose) {
@@ -88,7 +112,9 @@
     const task = q.task;
     const done = state.phase === 'reward';
     const total = task.answers.length;
-    const relatedGame = state.id === 'transportmatch' || state.id === 'christmas';
+    const associationGame = state.id === 'life';
+    const objects = associationGame ? window.LIFE_ASSOCIATIONS.objects : window.LIFE_PREP.objects;
+    const relatedGame = associationGame || state.id === 'transportmatch' || state.id === 'christmas';
     const countLabel = relatedGame ? '찾은 사진' : '준비한 물건';
     const completion = relatedGame ? '관련 있는 사진을 모두 찾았어요' : '필요한 물건을 모두 찾았어요';
     board.classList.add('lp-tools');
@@ -122,7 +148,14 @@
     tray.append(count, slots);
     scene.append(art, tray);
     board.append(scene);
-    if (done) return;
+    if (done) {
+      if (associationGame) {
+        const actions = element('div', 'lp-actions');
+        actions.append(button('종류 바꾸기', () => showTopics(ctx)));
+        board.append(actions);
+      }
+      return;
+    }
     if (!q.choiceIds) {
       const possible = shuffled(q.remaining.flat()).slice(0, ctx.settings.choices - 1);
       const wrong = shuffled(task.distractors).slice(0, ctx.settings.choices - possible.length);
@@ -206,14 +239,23 @@
     const actions = ctx.element('div', 'lp-actions');
     actions.append(ctx.button('다시 듣기', () => ctx.say(phrase)),
       ctx.button('사진 힌트', showHint),
-      ctx.button('종류 바꾸기', () => { ctx.say(''); ctx.state.prepGroup = null; ctx.draw(); }));
+      ctx.button('종류 바꾸기', () => showTopics(ctx)));
     ctx.board.append(actions);
     ctx.promptOnce(phrase);
+  }
+
+  function showTopics(ctx) {
+    ctx.say('');
+    ctx.state.prepGroup = null;
+    ctx.state.lastPrompt = '';
+    ctx.state.phase = 'question';
+    ctx.draw();
   }
 
   window.renderPlayLifePrep = function (ctx) {
     ctx.board.classList.add('lp-board');
     if (ctx.state.id === 'christmas') ctx.board.classList.add('lp-christmas');
+    if (ctx.state.id === 'life') ctx.board.classList.add('lp-associations');
     if (ctx.state.christmasDecoration) {
       window.renderPlayChristmasDecoration(ctx);
       return;

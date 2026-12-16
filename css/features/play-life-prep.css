@@ -29,6 +29,19 @@
 }
 .lp-board .lp-topic { flex-direction: row; min-height: 92px; font-size: clamp(16px, 2.3vw, 22px); }
 .lp-topic-art { width: 39%; height: 70px; object-fit: contain; }
+.lp-associations .lp-topic {
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 14px;
+}
+.lp-associations .lp-topic-art {
+  width: 100%;
+  height: clamp(70px, 17svh, 150px);
+  border-radius: 8px;
+}
+.lp-category-pages { align-items: center; }
+.lp-category-pages span { min-width: 4ch; text-align: center; font-weight: 700; }
+.lp-category-pages button:disabled { opacity: .5; }
 .lp-christmas {
   border-color: #d9dfcf;
   background: #fbfaf3;

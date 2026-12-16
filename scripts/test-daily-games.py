@@ -96,6 +96,43 @@ def order_meal(page):
     assert_photos(served)
 
 
+def life_associations(page):
+    board = page.locator('.lp-associations')
+    topics = board.locator('[data-prep-topic]')
+    ids = []
+    for index in range(3):
+        assert_photos(board.locator('.lp-topics'))
+        ids.extend(topics.evaluate_all("topics => topics.map(topic => topic.dataset.prepTopic)"))
+        if index < 2:
+            board.get_by_role('button', name='다음', exact=True).tap()
+    assert len(ids) == len(set(ids)) == 13
+    assert board.get_by_role('button', name='다음', exact=True).is_disabled()
+    board.get_by_role('button', name='이전', exact=True).tap()
+    board.get_by_role('button', name='이전', exact=True).tap()
+    board.locator('[data-prep-topic="life-bathroom"]').tap()
+    scene = board.locator('.lp-scene')
+    wrong = board.locator('[data-prep-choice="wateringCan"], [data-prep-choice="tvRemote"], [data-prep-choice="bag"]').first
+    wrong.drag_to(scene)
+    assert not board.locator('.lp-picked').count()
+    remaining = {'toothbrush', 'toothpaste', 'rinseCup'}
+    while remaining:
+        assert_photos(board)
+        possible = ','.join(f'[data-prep-choice="{key}"]' for key in remaining)
+        card = board.locator(possible).first
+        remaining.remove(card.get_attribute('data-prep-choice'))
+        if len(remaining) == 1:
+            card.tap()
+            scene.tap()
+        else:
+            card.drag_to(scene)
+        assert board.locator('.lp-picked').count() == 3 - len(remaining)
+    assert page.locator('.ps-reward-actions').is_visible()
+    board.get_by_role('button', name='종류 바꾸기', exact=True).tap()
+    board.locator('[data-prep-topic="life-bathroom"]').tap()
+    assert board.get_attribute('data-prep-task') == 'life-bathroom-2'
+    board.get_by_role('button', name='종류 바꾸기', exact=True).tap()
+
+
 def christmas_cards(page):
     board = page.locator('.lp-christmas')
     topics = {
@@ -863,6 +900,11 @@ def main():
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             base.open_study_menu(page)
             page.get_by_text("재민이 놀이학교", exact=True).tap()
+            named(page, "우리집 · 앱 공부").tap()
+            base.find_play_school_game(page, "life").tap()
+            life_associations(page)
+            page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()
+            print("PASS: life association categories, matching, and saved progress", flush=True)
             named(page, "생활 놀이").tap()
             page.locator(".ps-settings summary").click()
             page.get_by_label("고르는 그림 수").select_option("3")

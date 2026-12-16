@@ -165,7 +165,7 @@
       kiosk: window.renderPlayKiosk, dishwash: window.renderPlayDishwash,
       tablesetting: window.renderPlayTableSetting, objectnames: window.renderPlayObjectNames,
       yesno: window.renderPlayYesNo, elevator: window.renderPlayElevator,
-      lifeprep: window.renderPlayLifePrep, transportmatch: window.renderPlayLifePrep,
+      life: window.renderPlayLifePrep, lifeprep: window.renderPlayLifePrep, transportmatch: window.renderPlayLifePrep,
       christmas: window.renderPlayLifePrep,
       watersteps: window.renderPlayWaterSteps,
       fryegg: window.renderPlayFriedEgg,
@@ -418,7 +418,6 @@
       }
       let pool;
       if (id === 'family') pool = studyContent.family;
-      else if (id === 'life') pool = studyContent.associations.slice(0, settings.vocabulary === 'familiar' ? 3 : 6);
       else if (id === 'parking') pool = CARS.slice(0, settings.choices);
       else if (id === 'count') pool = Array.from({ length: settings.choices }, (_, i) => ({ id: String(i + 1), label: String(i + 1) }));
       else if (id === 'delivery') pool = [ITEMS[0], ITEMS[2], ITEMS[4], ITEMS[5]].slice(0, settings.vocabulary === 'familiar' ? 2 : 4);
@@ -437,7 +436,6 @@
     }
     function prompt() {
       if (state.id === 'family') return state.target.label + ' 찾아주세요';
-      if (state.id === 'life') return '그림과 어울리는 짝을 찾아요';
       if (state.id === 'name') return '글자를 끌어서 파란 칸에 놓아요';
       if (state.id === 'numbers') return '숫자를 끌어서 자동차 수와 맞춰요';
       if (state.id === 'pairs') return '그림을 끌어서 같은 짝에 놓아요';
@@ -883,7 +881,9 @@
       const rounds = roundLimit();
       progress.setAttribute('aria-label', '전체 ' + rounds + '번 중 ' + Math.min(state.round + 1, rounds) + '번째');
       for (let i = 0; i < rounds; i++) progress.appendChild(element('span', i <= state.round ? 'is-done' : ''));
-      if (!state.christmasDecoration && game.id !== 'music' && (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
+      const choosingLifeCategory = game.id === 'life' && !state.prepGroup;
+      if (!state.christmasDecoration && !choosingLifeCategory && game.id !== 'music' &&
+          (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
       if (game.id === 'christmas' && settings.sound && !state.paused) {
         const control = button('', () => {
           carolMuted = carolOn;
@@ -1007,10 +1007,6 @@
           stage.setAttribute('aria-label', '조각 놓는 곳');
         }
         if (state.id === 'name') stage.appendChild(renderName());
-        else if (state.id === 'life') {
-          stage.appendChild(photo({ image: state.target.cueImage }));
-          stage.appendChild(element('strong', 'ps-life-label', state.target.cueLabel));
-        }
         else if (state.id === 'match' || (['listen', 'family'].includes(state.id) && (state.hint || !settings.sound))) stage.appendChild(photo(state.target));
         else if (['listen', 'family'].includes(state.id)) {
           const replay = button('다시 듣기', () => say(question), 'ps-listen');

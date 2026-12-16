@@ -196,11 +196,18 @@ def main():
             assert page.locator('.ps-memory-card img').count() == 4
             print('PASS: number pairing, memory cards and new recorded prompts work offline', flush=True)
 
-            for game, answers in [('family', ['me']), ('life', ['toilet']), ('name', ['hong', 'jae', 'min'])]:
+            for game, answers in [('family', ['me']), ('name', ['hong', 'jae', 'min'])]:
                 page.evaluate("game => { pushScreen('playSchool_' + game, game); render(); }", game)
                 for answer in answers:
                     page.locator(f'[data-choice="{answer}"]').drag_to(page.locator('.ps-drop-target').first)
                 assert page.locator('.ps-reward-actions').is_visible()
+            page.evaluate("pushScreen('playSchool_life', '생활 그림 연결'); render();")
+            page.locator('[data-prep-topic="life-meal"]').tap()
+            page.locator('.lp-cue').evaluate('image => image.decode()')
+            prompt = page.locator('.lp-heading').inner_text()
+            assert page.evaluate("prompt => !!window.offlineSpeech.plan(prompt)", prompt)
+            page.locator('[data-prep-choice="spoon"]').drag_to(page.locator('.lp-scene'))
+            assert page.locator('.lp-picked').get_by_text('숟가락', exact=True).is_visible()
             assert page.evaluate("window.offlineSpeech.play('글자를 끌어서 파란 칸에 놓아요')") is True
             print('PASS: family, life associations and name game work offline with recorded guidance', flush=True)
 
