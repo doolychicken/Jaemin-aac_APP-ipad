@@ -21,9 +21,10 @@
       label: '산타 썰매 꾸미기',
       image: folder + 'empty-sleigh.webp',
       pieces: [
-        piece('santa', '산타할아버지', '산타할아버지를 썰매에 태워요', 'sleigh-stickers', 0, 0, [21, 48, 23, 36]),
+        { id: 'santa', label: '산타할아버지', prompt: '산타할아버지를 썰매에 태워요',
+          image: folder + 'seated-santa.webp', position: [25, 49, 24, 46] },
         piece('rudolph', '루돌프', '루돌프를 썰매 앞에 놓아요', 'sleigh-stickers', 1, 0, [75, 61, 35, 50]),
-        piece('basket', '선물 바구니', '선물 바구니를 썰매에 실어요', 'sleigh-stickers', 0, 1, [41, 57, 18, 27])
+        piece('basket', '선물 바구니', '선물 바구니를 썰매에 실어요', 'sleigh-stickers', 0, 1, [13, 52, 18, 27])
       ]
     }
   };
@@ -39,6 +40,38 @@
     node.style.setProperty('--cd-y', top + '%');
     node.style.setProperty('--cd-w', width + '%');
     node.style.setProperty('--cd-h', height + '%');
+  }
+
+  function renderSleighDeparture(ctx, scene, progress) {
+    const snowfield = ctx.photo({ image: folder + 'sleigh-snowfield.webp' }, 'cd-scene-art');
+    const team = ctx.photo({ image: folder + 'sleigh-team.webp' }, 'cd-sleigh-team');
+    team.alt = '썰매 끈으로 연결된 루돌프와 썰매에 앉은 산타할아버지';
+    team.dataset.sleighTeam = '';
+    const journey = ctx.element('div', 'cd-sleigh-journey');
+    journey.append(team);
+    scene.append(snowfield, journey);
+    if (ctx.settings.motion === 'still' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const replay = ctx.button('썰매 다시 출발', () => {
+      progress.sleighDeparted = false;
+      ctx.draw();
+    });
+    const actions = ctx.element('div', 'lp-actions');
+    actions.appendChild(replay);
+    ctx.board.append(actions);
+    if (progress.sleighDeparted) {
+      journey.classList.add('cd-sleigh-gone');
+      return;
+    }
+    replay.disabled = true;
+    journey.addEventListener('animationend', event => {
+      if (event.target !== journey) return;
+      progress.sleighDeparted = true;
+      replay.disabled = false;
+    });
+    Promise.all([snowfield.decode(), team.decode()]).then(() => {
+      if (journey.isConnected) journey.classList.add('cd-sleigh-departing');
+    }, () => { replay.disabled = false; });
   }
 
   window.addChristmasDecorationChoices = function (ctx) {
@@ -69,6 +102,12 @@
     heading.setAttribute('role', 'status');
     const layout = element('div', 'cd-layout' + (finished ? ' cd-finished' : ''));
     const scene = element('div', 'cd-scene');
+    layout.appendChild(scene);
+    board.append(heading, layout);
+    if (finished && progress.id === 'sleigh') {
+      renderSleighDeparture(ctx, scene, progress);
+      return;
+    }
     const background = photo(mode, 'cd-scene-art');
     background.alt = mode.label;
     scene.appendChild(background);
@@ -78,8 +117,6 @@
       position(art, placed.position);
       scene.appendChild(art);
     }
-    layout.appendChild(scene);
-    board.append(heading, layout);
     if (finished) return;
 
     const destination = button('', () => {

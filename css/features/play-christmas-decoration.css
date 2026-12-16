@@ -59,8 +59,29 @@
   height: var(--cd-h);
   transform: translate(-50%, -50%);
 }
-.cd-placed { pointer-events: none; }
+.cd-placed { object-fit: contain; pointer-events: none; }
+.cd-placed[data-placed="santa"] { z-index: 1; }
+.cd-sleigh-journey {
+  position: absolute;
+  left: 4%;
+  bottom: 14%;
+  width: 90%;
+  pointer-events: none;
+}
+.cd-sleigh-team { display: block; width: 100%; height: auto; }
+.cd-sleigh-departing { animation: cd-sleigh-travel 4.6s ease-in 1.7s forwards; }
+.cd-sleigh-departing .cd-sleigh-team { animation: cd-sleigh-stride .47s ease-in-out 1.7s 10 alternate; }
+.cd-sleigh-gone { transform: translateX(110%); }
+@keyframes cd-sleigh-travel {
+  from { transform: translateX(0); }
+  to { transform: translateX(110%); }
+}
+@keyframes cd-sleigh-stride {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2%); }
+}
 .cd-scene .cd-target {
+  z-index: 2;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
@@ -97,6 +118,7 @@
   display: block;
   width: 100%;
   height: clamp(70px, 20svh, 160px);
+  object-fit: contain;
   pointer-events: none;
 }
 .cd-count { font-weight: 700; }

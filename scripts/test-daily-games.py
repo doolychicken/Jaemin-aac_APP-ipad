@@ -194,9 +194,25 @@ def christmas_decoration(page):
                 target.tap()
             else:
                 card.drag_to(target)
-            assert board.locator('[data-placed]').count() == index + 1
+            if mode != 'sleigh' or index < len(pieces) - 1:
+                assert board.locator('[data-placed]').count() == index + 1
         assert board.get_by_text('메리 크리스마스!', exact=True).is_visible()
         assert not board.locator('[data-decoration-target]').count()
+        if mode == 'sleigh':
+            assert_photos(board)
+            team = board.locator('[data-sleigh-team]')
+            journey = board.locator('.cd-sleigh-journey')
+            replay = named(page, '썰매 다시 출발')
+            assert team.is_visible()
+            assert replay.is_disabled()
+            page.wait_for_function("""() => {
+              const track = document.querySelector('.cd-sleigh-departing');
+              const frame = track?.closest('.cd-scene').getBoundingClientRect();
+              return frame && track.getBoundingClientRect().left > frame.right;
+            }""")
+            replay.tap()
+            assert journey.locator('[data-sleigh-team]').is_visible()
+            assert replay.is_disabled()
         named(page, '다 했어요').tap()
         assert page.locator('.ps-complete').is_visible()
         named(page, '한 번 더').tap()
