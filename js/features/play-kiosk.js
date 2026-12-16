@@ -41,7 +41,7 @@
   ];
   const drinks = [
     { id: 'water', label: '물', price: 1000, image: './images/sticker_food/drinks.png', sheet: [1086, 1448], crop: [770, 1089, 187, 327] },
-    { id: 'juice', label: '주스', price: 2000, image: './images/mart_items/juice.png' },
+    { id: 'juice', label: '주스', price: 2000, image: './images/storage_dress/storage-items.png', sheet: [1254, 1254], crop: [1034, 345, 115, 291] },
     { id: 'cola', label: '콜라', price: 2000, image: './images/real_items/coca_cola_can_v2.png' }
   ];
   const meals = menuPages.flat();
