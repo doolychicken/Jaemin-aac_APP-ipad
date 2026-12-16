@@ -10,30 +10,55 @@
     };
   }
 
-  const meals = [
-    { id: 'gimbap', label: '김밥', price: '3,500원', confirm: '김밥을 주문할까요?', image: './images/play_kiosk/gimbap.webp' },
-    { id: 'udon', label: '우동', price: '5,000원', confirm: '우동을 주문할까요?', image: './images/play_kiosk/udon.webp' },
-    { id: 'omurice', label: '오므라이스', price: '6,500원', confirm: '오므라이스를 주문할까요?', image: './images/play_kiosk/omurice.webp' },
-    { id: 'tteokbokki', label: '떡볶이', price: '4,500원', confirm: '떡볶이를 주문할까요?', ...menuPhoto('snacks', 0, 0) },
-    { id: 'corn', label: '옥수수', price: '2,500원', confirm: '옥수수를 주문할까요?', ...menuPhoto('snacks', 1, 0) },
-    { id: 'fishcake', label: '오뎅', price: '2,000원', confirm: '오뎅을 주문할까요?', ...menuPhoto('snacks', 0, 1) },
-    { id: 'pork-cutlet', label: '돈가스', price: '9,000원', confirm: '돈가스를 주문할까요?', ...menuPhoto('rice-noodles', 0, 0) },
-    { id: 'curry-rice', label: '카레밥', price: '7,000원', confirm: '카레밥을 주문할까요?', ...menuPhoto('rice-noodles', 1, 0) },
-    { id: 'jjajang-rice', label: '짜장밥', price: '7,000원', confirm: '짜장밥을 주문할까요?', ...menuPhoto('rice-noodles', 0, 1) },
-    { id: 'jjajang-noodles', label: '짜장면', price: '7,000원', confirm: '짜장면을 주문할까요?', ...menuPhoto('rice-noodles', 1, 1) },
-    { id: 'hamburger', label: '햄버거', price: '6,000원', confirm: '햄버거를 주문할까요?', ...menuPhoto('favorites', 0, 0) },
-    { id: 'sushi', label: '초밥', price: '10,000원', confirm: '초밥을 주문할까요?', ...menuPhoto('favorites', 1, 0) },
-    { id: 'pizza', label: '피자', price: '12,000원', confirm: '피자를 주문할까요?', ...menuPhoto('favorites', 0, 1) },
-    { id: 'fried-chicken', label: '치킨', price: '11,000원', confirm: '치킨을 주문할까요?', ...menuPhoto('favorites', 1, 1) }
+  const menuPages = [
+    [
+      { id: 'gimbap', label: '김밥', price: 3500, confirm: '김밥을 주문할까요?', image: './images/play_kiosk/gimbap.webp' },
+      { id: 'tteokbokki', label: '떡볶이', price: 4500, confirm: '떡볶이를 주문할까요?', ...menuPhoto('snacks', 0, 0) },
+      { id: 'fishcake', label: '오뎅', price: 2000, confirm: '오뎅을 주문할까요?', ...menuPhoto('snacks', 0, 1) }
+    ],
+    [
+      { id: 'curry-rice', label: '카레밥', price: 7000, confirm: '카레밥을 주문할까요?', ...menuPhoto('rice-noodles', 1, 0) },
+      { id: 'omurice', label: '오므라이스', price: 6500, confirm: '오므라이스를 주문할까요?', image: './images/play_kiosk/omurice.webp' },
+      { id: 'pork-cutlet', label: '돈가스', price: 9000, confirm: '돈가스를 주문할까요?', ...menuPhoto('rice-noodles', 0, 0) }
+    ],
+    [
+      { id: 'jjajang-rice', label: '짜장밥', price: 7000, confirm: '짜장밥을 주문할까요?', ...menuPhoto('rice-noodles', 0, 1) },
+      { id: 'jjajang-noodles', label: '짜장면', price: 7000, confirm: '짜장면을 주문할까요?', ...menuPhoto('rice-noodles', 1, 1) },
+      { id: 'jjampong', label: '짬뽕', price: 8000, confirm: '짬뽕을 주문할까요?', image: './images/play_kiosk/jjampong.webp' }
+    ],
+    [
+      { id: 'hamburger', label: '햄버거', price: 6000, confirm: '햄버거를 주문할까요?', ...menuPhoto('favorites', 0, 0) },
+      { id: 'pizza', label: '피자', price: 12000, confirm: '피자를 주문할까요?', ...menuPhoto('favorites', 0, 1) },
+      { id: 'fried-chicken', label: '치킨', price: 11000, confirm: '치킨을 주문할까요?', ...menuPhoto('favorites', 1, 1) }
+    ],
+    [
+      { id: 'sushi', label: '초밥', price: 10000, confirm: '초밥을 주문할까요?', ...menuPhoto('favorites', 1, 0) },
+      { id: 'udon', label: '우동', price: 5000, confirm: '우동을 주문할까요?', image: './images/play_kiosk/udon.webp' }
+    ],
+    [
+      { id: 'corn', label: '옥수수', price: 2500, confirm: '옥수수를 주문할까요?', ...menuPhoto('snacks', 1, 0) }
+    ]
   ];
+  const drinks = [
+    { id: 'water', label: '물', price: 1000, image: './images/sticker_food/drinks.png', sheet: [1086, 1448], crop: [770, 1089, 187, 327] },
+    { id: 'juice', label: '주스', price: 2000, image: './images/mart_items/juice.png' },
+    { id: 'cola', label: '콜라', price: 2000, image: './images/real_items/coca_cola_can_v2.png' }
+  ];
+  const meals = menuPages.flat();
+  const won = new Intl.NumberFormat('ko-KR');
+  const priceLabel = price => won.format(price) + '원';
   const steps = ['음식 고르기', '주문 확인', '카드 결제', '음식 받기'];
   const prompts = ['먹고 싶은 음식을 골라요', '', '카드를 단말기에 대요', '주문한 음식을 받아요'];
 
   window.renderPlayKiosk = function (ctx) {
-    const { board, state, settings, element, button, photo } = ctx;
+    const { board, state, element, button, photo } = ctx;
     const finished = state.phase === 'reward';
     const step = state.step;
     const chosen = meals.find(meal => meal.id === state.kioskMeal);
+    const drink = drinks.find(item => item.id === state.kioskDrink);
+    const order = drink ? [chosen, drink] : [chosen];
+    const choosingDrink = step === 'drink';
+    const progressStep = choosingDrink ? 1 : step;
     const kiosk = element('section', 'pk-kiosk');
     kiosk.dataset.kioskStep = finished ? 'served' : String(step);
     board.appendChild(kiosk);
@@ -46,22 +71,39 @@
       state.step = next;
       ctx.draw();
     }
-    function mealSummary(meal) {
-      const summary = element('div', 'pk-summary');
-      summary.append(photo(meal, 'pk-thumb'), element('strong', '', meal.label), element('span', '', meal.price));
-      return summary;
+    function itemCard(item, className, photoClass, choose) {
+      const card = choose ? button('', choose, className) : element('div', className);
+      if (drinks.includes(item)) card.dataset.kioskDrink = item.id;
+      else card.dataset.kioskMeal = item.id;
+      card.append(photo(item, photoClass), element('strong', '', item.label));
+      return card;
+    }
+    function orderItems(photoClass, showPrices = false) {
+      const items = element('div', 'pk-order-items');
+      for (const item of order) {
+        const card = itemCard(item, 'pk-order-item', photoClass);
+        if (showPrices) card.appendChild(element('span', '', priceLabel(item.price)));
+        items.appendChild(card);
+      }
+      return items;
+    }
+    function orderTotal() {
+      return element('strong', 'pk-total', '합계 ' + priceLabel(chosen.price + (drink?.price || 0)));
     }
 
     const progress = element('ol', 'pk-progress');
     progress.setAttribute('aria-label', '주문 순서');
     steps.forEach((label, i) => {
-      const marker = element('li', i < step || finished ? 'pk-past' : '', label);
-      if (!finished && i === step) marker.setAttribute('aria-current', 'step');
+      const marker = element('li', i < progressStep || finished ? 'pk-past' : '', label);
+      if (!finished && i === progressStep) marker.setAttribute('aria-current', 'step');
       progress.appendChild(marker);
     });
     kiosk.appendChild(progress);
 
-    const prompt = finished ? '맛있게 먹어요!' : step === 1 ? chosen.confirm : prompts[step];
+    let prompt = prompts[step];
+    if (finished) prompt = '맛있게 먹어요!';
+    else if (choosingDrink) prompt = '마시고 싶은 음료를 골라요';
+    else if (step === 1) prompt = drink ? '주문을 확인해요' : chosen.confirm;
     const heading = element('div', 'pk-heading');
     heading.appendChild(element('h2', 'pk-prompt', prompt));
     if (!finished) {
@@ -73,29 +115,36 @@
       const pickup = finished ? element('div', 'pk-pickup') : button('', () => {
         if (active()) ctx.win('음식을 받았어요');
       }, 'pk-pickup pk-collect');
-      pickup.dataset.kioskMeal = chosen.id;
-      pickup.append(photo(chosen, 'pk-served-photo'), element('strong', '', chosen.label));
+      pickup.appendChild(orderItems('pk-served-photo'));
       if (!finished) pickup.appendChild(element('span', 'pk-primary', '음식 받기'));
       kiosk.appendChild(pickup);
       return;
     }
-    if (step === 0) {
+    if (step === 0 || choosingDrink) {
       const menu = element('div', 'pk-menu');
-      const pageSize = settings.choices === 3 ? 3 : 2;
-      const pageCount = Math.ceil(meals.length / pageSize);
+      const pageCount = menuPages.length;
       const page = Math.min(state.kioskMenuPage || 0, pageCount - 1);
-      const offered = meals.slice(page * pageSize, (page + 1) * pageSize);
-      menu.style.setProperty('--pk-count', String(pageSize));
-      offered.forEach(meal => {
-        const card = button('', () => {
+      const offered = choosingDrink ? drinks : menuPages[page];
+      menu.style.setProperty('--pk-count', String(offered.length));
+      for (const item of offered) {
+        const card = itemCard(item, 'pk-meal', 'pk-food', () => {
           if (!active()) return;
-          state.kioskMeal = meal.id;
+          if (choosingDrink) state.kioskDrink = item.id;
+          else state.kioskMeal = item.id;
           go(1);
-        }, 'pk-meal');
-        card.dataset.kioskMeal = meal.id;
-        card.append(photo(meal, 'pk-food'), element('strong', '', meal.label), element('span', '', meal.price));
+        });
+        card.appendChild(element('span', '', priceLabel(item.price)));
         menu.appendChild(card);
-      });
+      }
+      if (choosingDrink) {
+        const actions = element('div', 'pk-actions');
+        actions.appendChild(button('음료 없이 주문하기', () => {
+          state.kioskDrink = null;
+          go(1);
+        }, 'pk-secondary'));
+        kiosk.append(menu, actions);
+        return;
+      }
       const navigation = element('div', 'pk-menu-nav');
       const previous = button('‹ 이전 메뉴', () => showPage(page - 1), 'pk-secondary');
       const next = button('다음 메뉴 ›', () => showPage(page + 1), 'pk-secondary');
@@ -121,19 +170,22 @@
     }
     if (step === 1) {
       const review = element('div', 'pk-review');
-      review.append(photo(chosen, 'pk-review-photo'), element('strong', '', chosen.label), element('span', '', chosen.price));
+      review.append(orderItems('pk-review-photo', true), orderTotal());
       const actions = element('div', 'pk-actions');
       const back = button('다시 고르기', () => go(0), 'pk-secondary');
       const confirm = button('카드로 결제하기', () => {
         state.kioskCardSelected = false;
         go(2);
       }, 'pk-primary');
-      actions.append(back, confirm);
+      const chooseDrink = button(drink ? '음료 바꾸기' : '음료 고르기', () => go('drink'), 'pk-secondary');
+      actions.append(back, chooseDrink, confirm);
       kiosk.append(review, actions);
       return;
     }
 
-    kiosk.appendChild(mealSummary(chosen));
+    const summary = element('div', 'pk-summary');
+    summary.append(orderItems('pk-thumb'), orderTotal());
+    kiosk.appendChild(summary);
     const payment = element('div', 'pk-payment');
     const card = button('', () => {
       if (!active()) return;

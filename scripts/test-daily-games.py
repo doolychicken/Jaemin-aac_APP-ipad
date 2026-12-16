@@ -35,8 +35,7 @@ def order_meal(page):
     previous = page.locator('[data-kiosk-page="previous"]')
     following = page.locator('[data-kiosk-page="next"]')
     assert previous.is_disabled()
-    visible_count = menu.locator('.pk-meal').count()
-    assert visible_count in (2, 3)
+    assert menu.locator('.pk-meal').count() == 3
     page.wait_for_function("""() => {
       const nav = document.querySelector('.pk-menu-nav');
       const edge = nav.closest('.play-school').getBoundingClientRect().bottom;
@@ -46,31 +45,54 @@ def order_meal(page):
     while True:
         assert_photos(menu)
         cards = menu.locator('.pk-meal')
-        assert 1 <= cards.count() <= visible_count
-        seen.extend(cards.evaluate_all("cards => cards.map(card => card.dataset.kioskMeal)"))
+        seen.append(cards.evaluate_all("cards => cards.map(card => card.dataset.kioskMeal)"))
         if following.is_disabled():
             break
         following.tap()
-    assert seen == ['gimbap', 'udon', 'omurice', 'tteokbokki', 'corn', 'fishcake', 'pork-cutlet',
-                    'curry-rice', 'jjajang-rice', 'jjajang-noodles', 'hamburger', 'sushi', 'pizza', 'fried-chicken']
+    assert seen == [
+        ['gimbap', 'tteokbokki', 'fishcake'],
+        ['curry-rice', 'omurice', 'pork-cutlet'],
+        ['jjajang-rice', 'jjajang-noodles', 'jjampong'],
+        ['hamburger', 'pizza', 'fried-chicken'],
+        ['sushi', 'udon'],
+        ['corn'],
+    ]
     last_page = page.locator('.pk-menu-page').inner_text()
+    previous.tap()
     previous.tap()
     assert menu.locator('[data-kiosk-meal="hamburger"], [data-kiosk-meal="sushi"]').count()
     following.tap()
+    following.tap()
+    menu.locator('[data-kiosk-meal="corn"]').tap()
+    named(page, "다시 고르기").tap()
+    assert page.locator('.pk-menu-page').inner_text() == last_page
+    previous.tap()
+    previous.tap()
     menu.locator('[data-kiosk-meal="pizza"]').tap()
     assert page.locator('.pk-prompt').inner_text() == '피자를 주문할까요?'
     assert_photos(page.locator('.pk-review'))
-    named(page, "다시 고르기").tap()
-    assert page.locator('.pk-menu-page').inner_text() == last_page
-    menu.locator('[data-kiosk-meal="pizza"]').tap()
+    named(page, "음료 고르기").tap()
+    assert_photos(menu)
+    assert menu.locator('.pk-meal').evaluate_all("cards => cards.map(card => card.dataset.kioskDrink)") == ['water', 'juice', 'cola']
+    menu.locator('[data-kiosk-drink="water"]').tap()
+    review = page.locator('.pk-review')
+    assert review.locator('.pk-total').inner_text() == '합계 13,000원'
+    named(page, "음료 바꾸기").tap()
+    named(page, "음료 없이 주문하기").tap()
+    assert not review.locator('[data-kiosk-drink]').count()
+    assert review.locator('.pk-total').inner_text() == '합계 12,000원'
+    named(page, "음료 고르기").tap()
+    menu.locator('[data-kiosk-drink="juice"]').tap()
     named(page, "카드로 결제하기").tap()
     reader = page.locator("[data-kiosk-reader]")
     reader.tap()
     assert reader.is_visible() and not page.locator(".pk-collect").count()
+    assert page.locator('.pk-summary .pk-total').inner_text() == '합계 14,000원'
     page.locator("[data-kiosk-card]").drag_to(reader)
-    page.locator('.pk-collect[data-kiosk-meal="pizza"]').tap()
-    served = page.locator('[data-kiosk-step="served"] [data-kiosk-meal="pizza"]')
-    assert served.is_visible()
+    page.locator('.pk-collect').tap()
+    served = page.locator('[data-kiosk-step="served"]')
+    assert served.locator('[data-kiosk-meal="pizza"]').is_visible()
+    assert served.locator('[data-kiosk-drink="juice"]').is_visible()
     assert_photos(served)
 
 

@@ -32,7 +32,7 @@
 [data-kiosk-step='0'] .pk-prompt { margin: 0; }
 .pk-heading .pk-replay { flex-shrink: 0; }
 .pk-menu { display: grid; grid-template-columns: repeat(var(--pk-count), minmax(0, 1fr)); gap: clamp(7px, 1.7vw, 18px); margin: 3px auto; }
-.pk-menu .pk-meal:only-child { grid-column: 1 / -1; justify-self: center; width: 50%; }
+.pk-menu .pk-meal:only-child { justify-self: center; width: min(72%, 300px); }
 .pk-menu-nav {
   display: flex; align-items: center; justify-content: center;
   gap: clamp(8px, 2.4vw, 28px); margin-top: 10px;
@@ -50,6 +50,9 @@
 .pk-food { width: 100%; height: clamp(100px, 24svh, 220px); }
 .pk-meal strong, .pk-review strong, .pk-pickup strong { font-size: clamp(20px, 2.8vw, 29px); }
 .pk-meal span, .pk-review span, .pk-summary span { color: #62554b; font-weight: 700; }
+.pk-order-items { display: flex; align-items: stretch; justify-content: center; flex-wrap: wrap; gap: clamp(8px, 2vw, 22px); }
+.pk-order-item { display: grid; flex: 1; grid-template-rows: auto 1fr; min-width: 0; justify-items: center; gap: 3px; }
+.pk-review .pk-order-items, .pk-pickup .pk-order-items { width: 100%; }
 .pk-review, .pk-pickup {
   width: min(100%, 480px); box-sizing: border-box; margin: 4px auto 0; padding: 9px;
   gap: 4px; border: 2px solid #ddd0bf; border-radius: 18px; background: #fff;
@@ -62,7 +65,9 @@
   background: var(--pk-orange); color: #fff; font-size: clamp(17px, 2.2vw, 22px); font-weight: 800;
 }
 .pk-kiosk .pk-secondary { background: #fff; color: #523d30; border-color: #d9c6b3; }
-.pk-summary { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 auto 7px; }
+.pk-total { color: #624133; font-size: clamp(16px, 2vw, 22px); }
+.pk-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; margin: 0 auto 10px; }
+.pk-summary .pk-order-item { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .pk-thumb { width: 54px; height: 43px; object-fit: contain; border: 1px solid #e3d8c8; border-radius: 8px; background: white; }
 .pk-payment { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); width: min(100%, 570px); align-items: center; gap: clamp(5px, 1.8vw, 18px); margin: 0 auto; }
 .pk-kiosk .pk-card, .pk-card.ps-drag-ghost {
