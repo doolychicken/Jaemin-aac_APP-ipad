@@ -66,6 +66,74 @@
     let musicVolume = 0.3;
     let musicRequest = 0;
     let activityEffect = null;
+    let carol = null;
+    let carolOn = false;
+    let carolSpeech = null;
+
+    function updateCarolButton() {
+      const control = gridEl.querySelector('[data-christmas-carol]');
+      if (!control) return;
+      control.textContent = carolOn ? '캐럴 끄기' : '캐럴 켜기';
+    }
+
+    function pauseCarol() {
+      if (!carol?.source) return;
+      carol.offset += carol.context.currentTime - carol.startedAt;
+      const source = carol.source;
+      carol.source = null;
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+    }
+
+    async function resumeCarol() {
+      const player = carol;
+      if (!carolOn || carolSpeech || !player || player.source) return;
+      try {
+        const track = await player.track;
+        if (carol !== player || !carolOn || carolSpeech || player.source) return;
+        if (!track) throw new Error('Carol audio unavailable');
+        const source = player.context.createBufferSource();
+        source.buffer = track;
+        source.connect(player.context.destination);
+        source.onended = () => {
+          if (player.source !== source) return;
+          source.disconnect();
+          player.source = null;
+          player.offset = 0;
+          setCarol(false);
+        };
+        player.startedAt = player.context.currentTime;
+        source.start(0, Math.min(player.offset, track.duration));
+        player.source = source;
+      } catch (_) {
+        if (carol === player) {
+          carol = null;
+          setCarol(false);
+        }
+      }
+    }
+
+    function setCarol(enabled) {
+      let context;
+      if (enabled && settings.sound) {
+        try { context = window.offlineSpeech?.unlock(); } catch (_) {}
+      }
+      carolOn = !!context;
+      if (carolOn) {
+        if (!carol) {
+          const track = fetch('./audio/christmas/jingle-bells.wav').then(response => {
+            if (!response.ok) throw new Error('Carol audio unavailable');
+            return response.arrayBuffer();
+          }).then(bytes => context.decodeAudioData(bytes)).catch(() => null);
+          carol = { context, track, offset: 0 };
+        }
+        resumeCarol();
+      } else {
+        pauseCarol();
+      }
+      updateCarolButton();
+    }
     function stopActivityEffect() {
       activityEffect?.pause();
       activityEffect = null;
@@ -76,7 +144,7 @@
       gridEl.querySelectorAll('[data-instrument]').forEach(node => node.classList.remove('ps-playing'));
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { stopInstruments(); stopActivityEffect(); dragCleanup?.(); }
+      if (document.hidden) { stopInstruments(); stopActivityEffect(); setCarol(false); dragCleanup?.(); }
     });
     const saved = window.appStorage.load(KEY, { settings: DEFAULTS, stats: {} }, value =>
       value && value.settings && [2, 3].includes(value.settings.choices)
@@ -110,12 +178,26 @@
     let menuPage = 0;
 
     function save() { window.appStorage.save(KEY, { settings, stats }); }
-    function say(text) { return settings.sound ? speak(text) : Promise.resolve(); }
+    function say(text) {
+      if (!settings.sound) return Promise.resolve();
+      if (state?.id !== 'christmas' || !text) return speak(text);
+      const request = {};
+      carolSpeech = request;
+      pauseCarol();
+      return speak(text).finally(() => {
+        if (carolSpeech !== request) return;
+        carolSpeech = null;
+        resumeCarol();
+      });
+    }
     function clear() {
       dragCleanup?.();
       tasks.clear();
       stopInstruments();
       stopActivityEffect();
+      setCarol(false);
+      carol = null;
+      carolSpeech = null;
       gridEl.scrollTop = 0;
       document.querySelectorAll('.ps-drag-ghost').forEach(el => el.remove());
       state = null;
@@ -167,6 +249,7 @@
     function open(game) {
       pushScreen(game.nav || 'playSchool_' + game.id, game.title);
       render();
+      if (game.id === 'christmas') setCarol(true);
     }
     function menu() {
       say('놀이 목록');
@@ -664,6 +747,7 @@
         tasks.clear();
         stopInstruments();
         stopActivityEffect();
+        setCarol(false);
         state.paused = true;
         say('쉬어요');
         render();
@@ -797,7 +881,13 @@
       progress.setAttribute('aria-label', '전체 ' + rounds + '번 중 ' + Math.min(state.round + 1, rounds) + '번째');
       for (let i = 0; i < rounds; i++) progress.appendChild(element('span', i <= state.round ? 'is-done' : ''));
       if (game.id !== 'music' && (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
+      if (game.id === 'christmas' && settings.sound && !state.paused) {
+        const control = button('', () => setCarol(!carolOn));
+        control.dataset.christmasCarol = '';
+        header.appendChild(control);
+      }
       gridEl.appendChild(header);
+      updateCarolButton();
       if (state.paused) {
         const rest = element('div', 'ps-rest');
         rest.appendChild(element('span', 'ps-rest-icon', '☁'));

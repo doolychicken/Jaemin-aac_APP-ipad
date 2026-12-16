@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=510');
 
-const CACHE_VERSION = 'v510';
+const CACHE_VERSION = 'v511';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -144,6 +144,7 @@ const PRECACHE_ASSETS = [
   './images/play_christmas/santa.webp',
   './images/play_christmas/tree-decorations.webp',
   './images/play_christmas/santa-objects.webp',
+  './audio/christmas/jingle-bells.wav',
   './images/photo_aac/birthday-celebration.webp',
   './images/photo_aac/birthday-cake.webp',
   './images/photo_aac/birthday-candle.webp',
