@@ -53,6 +53,18 @@
     '물뿌리개를 싱크대에 놓아요', '수도꼭지를 눌러 물을 받아요',
     '물이 든 물뿌리개를 화분으로 옮겨요', '화분에 물을 줬어요!'
   ];
+  const riceStage = { open: 0, bowl: 1, paddle: 2, scoop: 3, fill: 4, close: 5, table: 6, spoon: 7, bite: 8, done: 9 };
+  const ricePrompts = [
+    '밥솥 뚜껑을 열어요', '왼손에 빈 밥그릇을 들어요', '오른손에 밥주걱을 들어요',
+    '밥주걱으로 밥솥에서 밥을 퍼요', '주걱에 푼 밥을 그릇에 담아요', '밥솥 뚜껑을 닫아요',
+    '밥그릇을 식탁 위에 놓아요', '숟가락으로 밥을 한입 떠요', '숟가락을 입으로 가져가요', '밥을 맛있게 한입 먹었어요!'
+  ];
+  const ricePhoto = name => ({ image: './images/play_rice/' + name + '.webp' });
+  const riceCooker = kitchen('cooker', '밥솥');
+  const ricePaddle = kitchen('paddle', '밥주걱');
+  const filledRiceBowl = kitchen('bowl', '밥이 든 그릇');
+  const emptyRiceBowl = { id: 'empty-bowl', label: '빈 밥그릇', ...ricePhoto('empty-bowl') };
+  const riceBite = ricePhoto('rice-bite');
 
   function activity(ctx, kind, prompts) {
     const { board, state, element } = ctx;
@@ -139,6 +151,125 @@
     control.append(ctx.photo(item, 'kc-tool-photo'), ctx.element('strong', '', item.label));
     tray.append(control);
   }
+
+  window.renderPlayRiceServing = function (ctx) {
+    const { state, photo, element, button } = ctx;
+    const { tray, scene, advance, animate, motion } = activity(ctx, 'rice', ricePrompts);
+    const s = riceStage;
+    const step = state.step;
+    const dining = step >= s.spoon || motion === 'rice-table';
+    const cookerOpen = step > s.open && step <= s.close && motion !== 'rice-close';
+    const opening = motion === 'rice-open';
+    const closing = motion === 'rice-close';
+    const cookerArt = open => photo(open ? ricePhoto('open-cooker') : riceCooker,
+      'kc-rice-prop ' + (open ? 'kc-rice-cooker-open' : 'kc-rice-cooker'));
+    const tablePhoto = ricePhoto('dining');
+    const background = step === s.done ? ricePhoto('finished-bite') : (dining ? tablePhoto : ricePhoto('counter'));
+    scene.append(photo(background, 'kc-rice-background'));
+    if (!motion && step < s.done) {
+      const actions = element('div', 'kc-rice-actions');
+      actions.append(button('다시 듣기', () => ctx.say(ricePrompts[step])));
+      ctx.board.append(actions);
+    }
+    if (opening || closing) {
+      const fading = cookerArt(closing);
+      fading.classList.add('kc-rice-fading');
+      scene.append(fading);
+    }
+    if (!dining && step !== s.table) {
+      const cooker = cookerArt(cookerOpen || opening);
+      if (opening || closing) cooker.classList.add('kc-rice-appearing');
+      scene.append(cooker);
+    }
+
+    function utensilArt(utensil, loaded) {
+      const art = element('span', 'kc-rice-utensil');
+      art.append(photo(utensil, 'kc-rice-utensil-photo'));
+      if (loaded) art.append(photo(riceBite, 'kc-rice-grains'));
+      return art;
+    }
+
+    function prop(item, spot, extra = '') {
+      return photo(item, 'kc-rice-prop ' + spot + ' ' + extra);
+    }
+
+    function movingTool(zone, item, spot, loaded = false, label = item.label) {
+      const source = zone.source(item.id, label, 'kc-rice-source ' + spot);
+      source.append(item === ricePaddle || item === utensils.spoon
+        ? utensilArt(item, loaded) : photo(item, 'kc-rice-utensil-photo'));
+      scene.append(source, zone.target);
+      return source;
+    }
+
+    function animatedUtensil(utensil, className) {
+      const wrapper = element('span', className);
+      wrapper.append(utensilArt(utensil, true));
+      scene.append(wrapper);
+    }
+
+    if (dining) {
+      scene.append(prop(filledRiceBowl, 'kc-rice-table-bowl', motion === 'rice-table' ? 'kc-rice-landing' : ''));
+      if (motion === 'rice-eat') animatedUtensil(utensils.spoon, 'kc-rice-to-mouth');
+      else if (step === s.spoon) {
+        const zone = dropZone(ctx, '밥그릇에서 밥 뜨기', () => advance(s.bite), 'kc-rice-table-target');
+        movingTool(zone, utensils.spoon, 'kc-rice-table-spoon');
+      } else if (step === s.bite) {
+        const zone = dropZone(ctx, '입으로 밥 먹기', () => animate('rice-eat', s.done, 1200), 'kc-rice-mouth');
+        movingTool(zone, utensils.spoon, 'kc-rice-loaded-spoon', true, '밥을 뜬 숟가락');
+      }
+      return;
+    }
+
+    if (step >= s.paddle && step < s.table) {
+      scene.append(prop(step >= s.close || motion === 'rice-fill' ? filledRiceBowl : emptyRiceBowl,
+        'kc-rice-hand-bowl', motion === 'rice-fill' ? 'kc-rice-filling' : ''));
+      if (motion === 'rice-fill') scene.append(prop(emptyRiceBowl, 'kc-rice-hand-bowl', 'kc-rice-emptying'));
+    }
+    if (motion === 'rice-scoop') animatedUtensil(ricePaddle, 'kc-rice-lifting');
+    if (motion === 'rice-fill') animatedUtensil(ricePaddle, 'kc-rice-to-bowl');
+    if (motion) return;
+
+    switch (step) {
+      case s.open:
+      case s.close: {
+        const opens = step === s.open;
+        const moveLid = () => animate(opens ? 'rice-open' : 'rice-close', opens ? s.bowl : s.table, 550);
+        const lid = button(opens ? '↑' : '↓', moveLid, 'kc-target kc-rice-lid ' + (opens ? '' : 'kc-rice-lid-up'));
+        lid.setAttribute('aria-label', ricePrompts[step]);
+        const lift = element('span', 'kc-rice-lid-destination ' + (opens ? '' : 'kc-rice-lid-destination-low'));
+        lift.setAttribute('aria-hidden', 'true');
+        ctx.bindDrag(lid, lift, moveLid);
+        scene.append(lid, lift);
+        break;
+      }
+      case s.bowl:
+      case s.paddle: {
+        const isBowl = step === s.bowl;
+        const tool = isBowl ? emptyRiceBowl : ricePaddle;
+        const zone = dropZone(ctx, isBowl ? '왼손에 밥그릇 들기' : '오른손에 밥주걱 들기',
+          () => advance(step + 1), isBowl ? 'kc-rice-left-hand' : 'kc-rice-right-hand');
+        scene.append(zone.target);
+        supply(ctx, tray, zone, tool);
+        break;
+      }
+      case s.scoop: {
+        const zone = dropZone(ctx, '밥솥에서 밥 푸기', () => animate('rice-scoop', s.fill, 690), 'kc-rice-pot');
+        movingTool(zone, ricePaddle, 'kc-rice-hand-paddle');
+        break;
+      }
+      case s.fill: {
+        const zone = dropZone(ctx, '밥그릇에 밥 담기', () => animate('rice-fill', s.close, 900), 'kc-rice-bowl-target');
+        movingTool(zone, ricePaddle, 'kc-rice-loaded-paddle', true, '밥을 푼 주걱');
+        break;
+      }
+      case s.table: {
+        const zone = dropZone(ctx, '식탁에 밥그릇 놓기', () => animate('rice-table', s.spoon, 650), 'kc-rice-table-preview');
+        zone.target.append(photo(tablePhoto, 'kc-rice-preview-photo'), element('strong', '', '식탁'));
+        movingTool(zone, filledRiceBowl, 'kc-rice-hand-bowl');
+        break;
+      }
+    }
+  };
 
   function wateringCanArt(ctx, filled) {
     const art = ctx.element('span', 'kc-watering-can-art');

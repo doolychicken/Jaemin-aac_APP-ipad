@@ -30,6 +30,102 @@
   font-weight: 760;
 }
 .kc-tool-photo { display: block; width: 100%; height: clamp(68px, 14svh, 128px); object-fit: contain; pointer-events: none; }
+.kc-rice .kc-scene {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  overflow: hidden;
+  width: min(100%, 79svh);
+  aspect-ratio: 3 / 2;
+  border-radius: 18px;
+  background: #f4eee3;
+}
+.kc-rice-background { width: 100%; height: 100%; display: block; object-fit: fill; pointer-events: none; }
+.kc-rice[data-kitchen-stage="9"] .kc-layout { grid-template-columns: minmax(0, 1fr); }
+.kc-rice[data-kitchen-stage="9"] .kc-tools { display: none; }
+.kc-rice[data-kitchen-stage="9"] .kc-scene { width: min(100%, 72svh); }
+.kc-rice-prop, .kc-rice-source, .kc-rice-lid-destination, .kc-rice .kc-target,
+.kc-rice-lifting, .kc-rice-to-bowl, .kc-rice-to-mouth {
+  position: absolute;
+  left: var(--rice-x);
+  top: var(--rice-y);
+  width: var(--rice-w);
+  height: var(--rice-h);
+  transform: translate(-50%, -50%);
+}
+.kc-rice-prop { object-fit: contain; pointer-events: none; }
+.kc-rice-utensil, .kc-rice-utensil-photo { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.kc-rice-utensil { position: relative; }
+.kc-rice-grains { position: absolute; top: 7%; left: 30%; width: 40%; height: 19%; object-fit: contain; }
+.kc-rice-source, .kc-rice-source.ps-drag-ghost {
+  z-index: 5; border: 2px solid #3c838d; border-radius: 12px; padding: 2px;
+  background: #fff7; box-shadow: 0 0 0 2px #f4fcffb5;
+}
+.kc-rice-source.ps-drag-ghost { position: fixed; transform: none; background: #fffc; }
+.kc-rice-cooker { --rice-x: 73%; --rice-y: 64%; --rice-w: 35%; --rice-h: 42%; }
+.kc-rice-cooker-open { --rice-x: 73%; --rice-y: 53%; --rice-w: 38%; --rice-h: 63%; }
+.kc-rice .kc-rice-lid {
+  --rice-x: 73%; --rice-y: 47%; --rice-w: 15%; --rice-h: 14%;
+  min-width: 44px; min-height: 44px;
+  font-size: clamp(24px, 4vw, 38px); font-weight: 800; color: #174e5c; background: #f4fcffd9;
+}
+.kc-rice .kc-rice-lid-up, .kc-rice-lid-destination {
+  --rice-x: 73%; --rice-y: 29%; --rice-w: 15%; --rice-h: 14%;
+}
+.kc-rice-lid-destination-low { --rice-y: 49%; }
+.kc-rice-lid-destination { pointer-events: none; border-radius: 14px; }
+.kc-rice-lid.ps-dragging + .kc-rice-lid-destination { border: 2px dashed #24748a; background: #effbff6b; }
+.kc-rice-lid-destination.ps-drop-over { outline: 3px dashed #358b66; }
+.kc-rice-actions { display: flex; justify-content: center; }
+.kc-rice-left-hand, .kc-rice-bowl-target { --rice-x: 36%; --rice-y: 68%; --rice-w: 20%; --rice-h: 23%; }
+.kc-rice-hand-bowl { --rice-x: 36%; --rice-y: 64%; --rice-w: 20%; --rice-h: 22%; }
+.kc-rice-right-hand { --rice-x: 18%; --rice-y: 65%; --rice-w: 14%; --rice-h: 32%; }
+.kc-rice-hand-paddle { --rice-x: 18%; --rice-y: 61%; --rice-w: 12%; --rice-h: 35%; }
+.kc-rice-pot { --rice-x: 73%; --rice-y: 54%; --rice-w: 29%; --rice-h: 20%; }
+.kc-rice-loaded-paddle, .kc-rice-lifting, .kc-rice-to-bowl { --rice-x: 73%; --rice-y: 45%; --rice-w: 15%; --rice-h: 37%; }
+.kc-rice-table-preview { --rice-x: 73%; --rice-y: 58%; --rice-w: 43%; --rice-h: 52%; overflow: hidden; }
+.kc-rice-preview-photo { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.kc-rice-table-preview strong { position: absolute; bottom: 5%; left: 7%; border-radius: 8px; padding: 3px 9px; background: #fff; }
+.kc-rice-table-bowl, .kc-rice-table-target { --rice-x: 51%; --rice-y: 81%; --rice-w: 25%; --rice-h: 24%; }
+.kc-rice-table-spoon { --rice-x: 20%; --rice-y: 81%; --rice-w: 12%; --rice-h: 30%; }
+.kc-rice-loaded-spoon, .kc-rice-to-mouth { --rice-x: 34%; --rice-y: 78%; --rice-w: 16%; --rice-h: 32%; }
+.kc-rice-mouth { --rice-x: 60%; --rice-y: 40%; --rice-w: 19%; --rice-h: 20%; }
+.kc-rice-fading { z-index: 2; animation: kc-rice-fade var(--kc-time) var(--kc-delay) ease-in both; }
+.kc-rice-appearing { animation: kc-rice-appear var(--kc-time) var(--kc-delay) ease-out both; }
+.kc-rice-emptying { animation: kc-rice-fade var(--kc-time) var(--kc-delay) steps(1, end) both; }
+.kc-rice-filling { animation: kc-rice-fill-bowl var(--kc-time) var(--kc-delay) linear both; }
+.kc-rice-landing { animation: kc-rice-land var(--kc-time) var(--kc-delay) ease-out both; }
+.kc-rice-lifting, .kc-rice-to-bowl, .kc-rice-to-mouth { z-index: 4; pointer-events: none; }
+.kc-rice-lifting { animation: kc-rice-lift var(--kc-time) var(--kc-delay) ease-out both; }
+.kc-rice-to-bowl { animation: kc-rice-deliver var(--kc-time) var(--kc-delay) ease-in-out both; }
+.kc-rice-to-mouth { animation: kc-rice-feed var(--kc-time) var(--kc-delay) ease-in-out both; }
+.kc-rice-to-mouth .kc-rice-grains { animation: kc-rice-bite var(--kc-time) var(--kc-delay) steps(1, end) both; }
+@keyframes kc-rice-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes kc-rice-appear { from { opacity: .12; } to { opacity: 1; } }
+@keyframes kc-rice-fill-bowl { 0%, 70% { opacity: 0; } 76%, 100% { opacity: 1; } }
+@keyframes kc-rice-land { from { transform: translate(-50%, -100%); } to { transform: translate(-50%, -50%); } }
+@keyframes kc-rice-lift {
+  from { transform: translate(-50%, -22%) rotate(20deg); }
+  to { transform: translate(-50%, -50%); }
+}
+@keyframes kc-rice-deliver {
+  0% { left: 73%; top: 45%; transform: translate(-50%, -50%); }
+  52% { left: 40%; top: 43%; }
+  76%, 100% { left: 37%; top: 61%; transform: translate(-50%, -50%) rotate(-54deg); }
+}
+@keyframes kc-rice-feed {
+  0% { left: 34%; top: 78%; transform: translate(-50%, -50%); }
+  60%, 78% { left: 54%; top: 50%; transform: translate(-50%, -50%) rotate(43deg); }
+  100% { left: 44%; top: 67%; transform: translate(-50%, -50%) rotate(20deg); }
+}
+@keyframes kc-rice-bite { 0% { opacity: 1; } 73%, 100% { opacity: 0; } }
+.kc-still :is(.kc-rice-fading, .kc-rice-emptying) { visibility: hidden; }
+@media (max-width: 650px) {
+  .kc-rice .kc-tools:empty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kc-rice-fading, .kc-rice-emptying { visibility: hidden; }
+}
 .kc-board button.kc-target {
   position: absolute;
   z-index: 7;

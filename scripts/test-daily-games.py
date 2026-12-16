@@ -133,6 +133,61 @@ def life_associations(page):
     board.get_by_role('button', name='종류 바꾸기', exact=True).tap()
 
 
+def serve_rice(page):
+    board = page.locator('.kc-rice')
+
+    def stage(number):
+        page.locator(f'.kc-rice[data-kitchen-stage="{number}"]').wait_for()
+
+    def transfer(tool, destination, tap=False):
+        card = board.locator(f'[data-kitchen-tool="{tool}"]')
+        target = board.locator(destination)
+        if tap:
+            card.tap()
+            target.tap()
+        else:
+            card.drag_to(target)
+
+    stage(0)
+    assert board.locator('.kc-rice-cooker').is_visible()
+    assert not board.locator('.kc-rice-cooker-open').count()
+    board.locator('.kc-rice-lid').tap()
+    stage(1)
+    assert_photos(board)
+    bowl = board.locator('[data-kitchen-tool="empty-bowl"]')
+    bowl.drag_to(board.locator('.kc-heading'))
+    assert bowl.is_visible()
+    transfer('empty-bowl', '.kc-rice-left-hand')
+    stage(2)
+    assert board.locator('.kc-rice-hand-bowl').is_visible()
+    transfer('paddle', '.kc-rice-right-hand', tap=True)
+    stage(3)
+    assert board.locator('.kc-rice-hand-paddle[data-kitchen-tool="paddle"]').is_visible()
+    transfer('paddle', '.kc-rice-pot')
+    stage(4)
+    assert board.locator('.kc-rice-loaded-paddle .kc-rice-grains').is_visible()
+    transfer('paddle', '.kc-rice-bowl-target')
+    stage(5)
+    assert board.locator('.kc-rice-hand-bowl svg').is_visible()
+    lid = board.locator('.kc-rice-lid').bounding_box()
+    close = board.locator('.kc-rice-lid-destination').bounding_box()
+    page.mouse.move(lid['x'] + lid['width'] / 2, lid['y'] + lid['height'] / 2)
+    page.mouse.down()
+    page.mouse.move(close['x'] + close['width'] / 2, close['y'] + close['height'] / 2, steps=10)
+    page.mouse.up()
+    stage(6)
+    transfer('bowl', '.kc-rice-table-preview')
+    stage(7)
+    assert board.locator('.kc-rice-table-bowl').is_visible()
+    transfer('spoon', '.kc-rice-table-target')
+    stage(8)
+    assert board.locator('.kc-rice-loaded-spoon .kc-rice-grains').is_visible()
+    transfer('spoon', '.kc-rice-mouth')
+    stage(9)
+    assert_photos(board)
+    assert page.locator('.ps-reward-actions').is_visible()
+
+
 def christmas_cards(page):
     board = page.locator('.lp-christmas')
     topics = {
@@ -927,7 +982,7 @@ def main():
             page.locator(".ps-settings summary").click()
             games = [("christmas", christmas_decoration), ("christmas", christmas_cards),
                      ("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water),
-                     ("fryegg", fry_egg), ("fruitblend", blend_fruit), ("waterplant", water_plant),
+                     ("fryegg", fry_egg), ("riceserving", serve_rice), ("fruitblend", blend_fruit), ("waterplant", water_plant),
                      ("tablesetting", set_table),
                      ("objectnames", find_names), ("yesno", learn_yes_no), ("elevator", ride_elevator),
                      ("lifeprep", prepare_life_items), ("transportmatch", match_transport),
