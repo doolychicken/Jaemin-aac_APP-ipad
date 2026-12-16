@@ -25,6 +25,7 @@
     const mode = state.prepMode || 'tools';
     const transportGame = state.id === 'transportmatch';
     const christmasGame = state.id === 'christmas';
+    if (christmasGame) window.addChristmasDecorationChoices(ctx);
     if (!transportGame && !christmasGame) {
       const switcher = element('div', 'lp-tabs');
       for (const [value, label] of [['tools', '물건 준비하기'], ['photos', '사진 AAC 퀴즈']]) {
@@ -213,6 +214,10 @@
   window.renderPlayLifePrep = function (ctx) {
     ctx.board.classList.add('lp-board');
     if (ctx.state.id === 'christmas') ctx.board.classList.add('lp-christmas');
+    if (ctx.state.christmasDecoration) {
+      window.renderPlayChristmasDecoration(ctx);
+      return;
+    }
     const group = catalog.find(item => item.id === ctx.state.prepGroup);
     if (!group) { menu(ctx); return; }
     const question = questionFor(ctx, group);

@@ -1,6 +1,6 @@
 (function () {
   const GAMES = [
-    { id: 'christmas', title: '크리스마스 놀이', subtitle: '트리와 산타할아버지에 어울리는 사진을 찾아요', image: './images/play_christmas/christmas-tree.webp', tone: 'rose', group: 'daily', rounds: 3 },
+    { id: 'christmas', title: '크리스마스 놀이', subtitle: '트리와 산타 썰매를 꾸며요', image: './images/play_christmas/christmas-tree.webp', tone: 'rose', group: 'daily', rounds: 3 },
     { id: 'kiosk', title: '식당 키오스크', subtitle: '음식을 고르고 카드로 결제해요', image: './images/play_kiosk/gimbap.webp', tone: 'peach', group: 'daily' },
     { id: 'dishwash', title: '설거지 놀이', subtitle: '수세미로 접시를 씻고 건조대에 놓아요', book: 'kitchen', piece: 'sponge', tone: 'mint', group: 'daily', rounds: 1 },
     { id: 'watersteps', title: '물 마시기 순서', subtitle: '컵을 놓고 물을 받아 마셔요', book: 'kitchen', piece: 'purifier', tone: 'blue', group: 'daily', rounds: 1 },
@@ -69,6 +69,7 @@
     let carol = null;
     let carolOn = false;
     let carolSpeech = null;
+    let carolMuted = false;
 
     function updateCarolButton() {
       const control = gridEl.querySelector('[data-christmas-carol]');
@@ -198,6 +199,7 @@
       setCarol(false);
       carol = null;
       carolSpeech = null;
+      carolMuted = false;
       gridEl.scrollTop = 0;
       document.querySelectorAll('.ps-drag-ghost').forEach(el => el.remove());
       state = null;
@@ -492,6 +494,7 @@
       render();
     }
     function roundLimit() {
+      if (state.christmasDecoration) return 1;
       return state.id === 'peoplenames' ? state.people.length : GAMES.find(game => game.id === state.id)?.rounds || settings.rounds;
     }
     function next() {
@@ -880,9 +883,12 @@
       const rounds = roundLimit();
       progress.setAttribute('aria-label', '전체 ' + rounds + '번 중 ' + Math.min(state.round + 1, rounds) + '번째');
       for (let i = 0; i < rounds; i++) progress.appendChild(element('span', i <= state.round ? 'is-done' : ''));
-      if (game.id !== 'music' && (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
+      if (!state.christmasDecoration && game.id !== 'music' && (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
       if (game.id === 'christmas' && settings.sound && !state.paused) {
-        const control = button('', () => setCarol(!carolOn));
+        const control = button('', () => {
+          carolMuted = carolOn;
+          setCarol(!carolMuted);
+        });
         control.dataset.christmasCarol = '';
         header.appendChild(control);
       }
@@ -953,11 +959,15 @@
             state.lastPrompt = text;
             tasks.setTimeout(() => { if (active() && state.lastPrompt === text) say(text); }, 180);
           },
-          win(text) {
+          win(text, { restartCarol = false } = {}) {
             if (!active()) return;
             tasks.clear();
             state.phase = 'reward';
             say(text);
+            if (restartCarol && state.id === 'christmas' && !carolMuted) {
+              if (carol) carol.offset = 0;
+              setCarol(true);
+            }
             render();
           }
         });

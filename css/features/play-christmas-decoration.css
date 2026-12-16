@@ -1,0 +1,108 @@
+.cd-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cd-choices .cd-choice {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 7px;
+  border: 2px solid #a8c9ba;
+  border-radius: 14px;
+  background: #fff;
+  color: #173e34;
+  font-size: clamp(16px, 2.6vw, 24px);
+}
+.cd-choices .cd-choice .lp-topic-art,
+.cd-choices + .lp-topics .lp-topic .lp-topic-art {
+  height: clamp(60px, 16svh, 140px);
+}
+.cd-choices .cd-choice .lp-topic-art {
+  width: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 60%;
+}
+.cd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 23%);
+  align-items: center;
+  gap: clamp(7px, 1.5vw, 16px);
+}
+.cd-layout.cd-finished {
+  display: block;
+  width: min(100%, 720px, 94svh);
+  margin-inline: auto;
+}
+.cd-scene {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #e6efeb;
+}
+.cd-scene-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+.cd-scene .cd-target, .cd-placed {
+  position: absolute;
+  left: var(--cd-x);
+  top: var(--cd-y);
+  width: var(--cd-w);
+  height: var(--cd-h);
+  transform: translate(-50%, -50%);
+}
+.cd-placed { pointer-events: none; }
+.cd-scene .cd-target {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 2px dashed #fafffa;
+  border-radius: 12px;
+  background: #17594944;
+  box-shadow: 0 0 0 2px #215a4d;
+}
+.cd-scene .cd-target.cd-selected, .cd-scene .cd-target.ps-drop-over {
+  background: #00795766;
+  box-shadow: 0 0 0 4px #55d8a8;
+}
+.cd-tray {
+  display: grid;
+  gap: 7px;
+  text-align: center;
+}
+.cd-tray .cd-piece, .cd-piece.ps-drag-ghost {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 7px;
+  border: 2px solid #82aa97;
+  border-radius: 14px;
+  background: #fff;
+  color: #173e34;
+  font-size: clamp(15px, 2.6vw, 24px);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.cd-piece[aria-pressed="true"] { outline: 3px solid #237968; }
+.cd-piece-art {
+  display: block;
+  width: 100%;
+  height: clamp(70px, 20svh, 160px);
+  pointer-events: none;
+}
+.cd-count { font-weight: 700; }
+@media (max-width: 540px) and (orientation: portrait) {
+  .cd-layout { grid-template-columns: minmax(0, 1fr); }
+  .cd-tray { justify-items: center; }
+  .cd-tray .cd-piece { width: min(60%, 160px); }
+  .cd-piece-art { height: 80px; }
+}

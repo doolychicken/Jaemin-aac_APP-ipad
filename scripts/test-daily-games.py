@@ -115,6 +115,34 @@ def christmas_cards(page):
     assert page.locator('.ps-complete').is_visible()
 
 
+def christmas_decoration(page):
+    for mode, pieces in (
+        ('tree', ['star', 'red-left', 'gold-right', 'bow', 'red-right', 'gold-left']),
+        ('sleigh', ['santa', 'rudolph', 'basket']),
+    ):
+        page.locator(f'[data-christmas-mode="{mode}"]').tap()
+        board = page.locator(f'.cd-board[data-decoration="{mode}"]')
+        assert not board.locator('[data-placed]').count()
+        for index, piece in enumerate(pieces):
+            card = board.locator(f'[data-decoration-piece="{piece}"]')
+            target = board.locator(f'[data-decoration-target="{piece}"]')
+            assert_photos(board)
+            if index == 0:
+                card.drag_to(board.locator('.lp-heading'))
+                assert card.is_visible()
+            if piece == 'basket':
+                card.tap()
+                target.tap()
+            else:
+                card.drag_to(target)
+            assert board.locator('[data-placed]').count() == index + 1
+        assert board.get_by_text('메리 크리스마스!', exact=True).is_visible()
+        assert not board.locator('[data-decoration-target]').count()
+        named(page, '다 했어요').tap()
+        assert page.locator('.ps-complete').is_visible()
+        named(page, '한 번 더').tap()
+
+
 def wash_dish(page):
     board = page.locator('.dw-board')
 
@@ -817,7 +845,8 @@ def main():
             page.locator(".ps-settings summary").click()
             page.get_by_label("고르는 그림 수").select_option("3")
             page.locator(".ps-settings summary").click()
-            games = [("christmas", christmas_cards), ("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water),
+            games = [("christmas", christmas_decoration), ("christmas", christmas_cards),
+                     ("kiosk", order_meal), ("dishwash", wash_dish), ("watersteps", drink_water),
                      ("fryegg", fry_egg), ("fruitblend", blend_fruit), ("waterplant", water_plant),
                      ("tablesetting", set_table),
                      ("objectnames", find_names), ("yesno", learn_yes_no), ("elevator", ride_elevator),

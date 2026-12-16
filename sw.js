@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=510');
+importScripts('./js/data/speech-manifest.js?v=512');
 
-const CACHE_VERSION = 'v511';
+const CACHE_VERSION = 'v512';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -36,6 +36,7 @@ const PRECACHE_ASSETS = [
   './css/features/play-yesno.css',
   './css/features/play-elevator.css',
   './css/features/play-life-prep.css',
+  './css/features/play-christmas-decoration.css',
   './css/features/play-water-steps.css',
   './css/features/play-kitchen.css',
   './css/features/play-household.css',
@@ -126,6 +127,7 @@ const PRECACHE_ASSETS = [
   './js/features/play-yesno.js',
   './js/features/play-elevator.js',
   './js/features/play-life-prep.js',
+  './js/features/play-christmas-decoration.js',
   './js/features/play-water-steps.js',
   './js/features/play-kitchen.js',
   './images/play_household/drink-water.png',
@@ -144,6 +146,10 @@ const PRECACHE_ASSETS = [
   './images/play_christmas/santa.webp',
   './images/play_christmas/tree-decorations.webp',
   './images/play_christmas/santa-objects.webp',
+  './images/play_christmas/bare-tree.webp',
+  './images/play_christmas/empty-sleigh.webp',
+  './images/play_christmas/ornament-stickers.webp',
+  './images/play_christmas/sleigh-stickers.webp',
   './audio/christmas/jingle-bells.wav',
   './images/photo_aac/birthday-celebration.webp',
   './images/photo_aac/birthday-cake.webp',
