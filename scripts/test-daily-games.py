@@ -161,10 +161,13 @@ def serve_rice(page):
     transfer('empty-bowl', '.kc-rice-left-hand')
     stage(2)
     assert board.locator('[data-rice-frame="holding-bowl"]').is_visible()
+    counter_paddle = board.locator('.kc-rice-counter-paddle').bounding_box()
     transfer('paddle', '.kc-rice-right-hand', tap=True)
     stage(3)
     assert board.locator('[data-rice-frame="holding-both"]').is_visible()
-    assert board.locator('.kc-rice-hand-paddle[data-kitchen-tool="paddle"]').is_visible()
+    hand_paddle = board.locator('.kc-rice-hand-paddle[data-kitchen-tool="paddle"]').bounding_box()
+    assert abs(counter_paddle['height'] - hand_paddle['height']) < 1
+    assert abs(counter_paddle['width'] - hand_paddle['width']) < 1
     transfer('paddle', '.kc-rice-pot')
     stage(4)
     assert board.locator('[data-rice-frame="scooping"]').is_visible()
@@ -188,8 +191,15 @@ def serve_rice(page):
     stage(13)
     assert board.locator('.kc-rice-loaded-spoon .kc-rice-grains').is_visible()
     transfer('spoon', '.kc-rice-mouth')
+    board.locator('[data-rice-frame="eating-rice"]').evaluate('image => image.decode()')
     stage(14)
     assert board.locator('[data-rice-setting]').count() == 6
+    setting = {
+        item: board.locator(f'[data-rice-setting="{item}"]').bounding_box()
+        for item in ('bowl', 'soup', 'side-dishes', 'spoon', 'chopsticks')
+    }
+    assert setting['spoon']['x'] < setting['chopsticks']['x'] < setting['soup']['x'] < setting['side-dishes']['x'] < setting['bowl']['x']
+    assert setting['side-dishes']['y'] > max(setting['bowl']['y'], setting['soup']['y'])
     assert_photos(board)
     assert page.locator('.ps-reward-actions').is_visible()
 

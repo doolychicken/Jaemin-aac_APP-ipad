@@ -44,8 +44,7 @@
 .kc-rice .kc-layout { grid-template-columns: minmax(0, 1fr); }
 .kc-rice .kc-tools { display: none; }
 .kc-rice-complete .kc-scene { width: min(100%, 72svh); }
-.kc-rice-prop, .kc-rice-source, .kc-rice-lid-destination, .kc-rice .kc-target,
-.kc-rice-to-mouth {
+.kc-rice-prop, .kc-rice-source, .kc-rice-lid-destination, .kc-rice .kc-target {
   position: absolute;
   left: var(--rice-x);
   top: var(--rice-y);
@@ -86,34 +85,28 @@
 .kc-rice-bowl-target { --rice-x: 40%; --rice-y: 72%; --rice-w: 18%; --rice-h: 20%; }
 .kc-rice-hand-bowl { --rice-x: 36%; --rice-y: 64%; --rice-w: 20%; --rice-h: 22%; }
 .kc-rice-counter-bowl { --rice-x: 36%; --rice-y: 87%; --rice-w: 17%; --rice-h: 19%; }
-.kc-rice-counter-paddle { --rice-x: 16%; --rice-y: 87%; --rice-w: 18%; --rice-h: 15%; }
+.kc-rice-counter-paddle, .kc-rice-hand-paddle { --rice-w: 11%; --rice-h: 31%; }
+.kc-rice-counter-paddle { --rice-x: 9.5%; --rice-y: 73%; }
+.kc-rice-source.kc-rice-counter-paddle, .kc-rice-source.kc-rice-hand-paddle { padding: 0; border: 0; }
 .kc-rice-right-hand { --rice-x: 18%; --rice-y: 65%; --rice-w: 14%; --rice-h: 32%; }
-.kc-rice-hand-paddle { --rice-x: 18%; --rice-y: 61%; --rice-w: 12%; --rice-h: 35%; }
+.kc-rice-hand-paddle { --rice-x: 20%; --rice-y: 60%; }
 .kc-rice-pot { --rice-x: 73%; --rice-y: 54%; --rice-w: 29%; --rice-h: 20%; }
 .kc-rice-loaded-paddle { --rice-x: 60%; --rice-y: 62%; --rice-w: 19%; --rice-h: 23%; }
 .kc-rice-table-supply { --rice-x: 14%; --rice-y: 86%; --rice-w: 19%; --rice-h: 23%; }
-.kc-rice-place-bowl, .kc-rice-table-target { --rice-x: 49%; --rice-y: 82%; --rice-w: 15%; --rice-h: 21%; }
-.kc-rice-place-soup { --rice-x: 63%; --rice-y: 80%; --rice-w: 14%; --rice-h: 20%; }
-.kc-rice-place-side-dishes { --rice-x: 77%; --rice-y: 78%; --rice-w: 13%; --rice-h: 19%; }
-.kc-rice-place-glass { --rice-x: 33%; --rice-y: 78%; --rice-w: 11%; --rice-h: 24%; }
-.kc-rice-place-spoon { --rice-x: 87%; --rice-y: 86%; --rice-w: 7%; --rice-h: 22%; }
-.kc-rice-place-chopsticks { --rice-x: 94%; --rice-y: 86%; --rice-w: 6%; --rice-h: 22%; }
+.kc-rice-place-bowl, .kc-rice-table-target { --rice-x: 68%; --rice-y: 79%; --rice-w: 15%; --rice-h: 18%; }
+.kc-rice-place-soup { --rice-x: 43%; --rice-y: 79%; --rice-w: 15%; --rice-h: 18%; }
+.kc-rice-place-side-dishes { --rice-x: 55%; --rice-y: 90%; --rice-w: 15%; --rice-h: 17%; }
+.kc-rice-place-glass { --rice-x: 84%; --rice-y: 79%; --rice-w: 11%; --rice-h: 22%; }
+.kc-rice-place-spoon { --rice-x: 28%; --rice-y: 85%; --rice-w: 7%; --rice-h: 22%; }
+.kc-rice-place-chopsticks { --rice-x: 34%; --rice-y: 85%; --rice-w: 6%; --rice-h: 22%; }
 .kc-rice-place-label { display: block; font-size: clamp(11px, 1.6vw, 16px); font-weight: 700; color: #194952; }
 .kc-rice .kc-target[class*="kc-rice-place-"] { min-width: 44px; min-height: 44px; }
-.kc-rice-loaded-spoon, .kc-rice-to-mouth { --rice-x: 34%; --rice-y: 78%; --rice-w: 16%; --rice-h: 32%; }
+.kc-rice-loaded-spoon { --rice-x: 68%; --rice-y: 67%; --rice-w: 15%; --rice-h: 29%; }
 .kc-rice-mouth { --rice-x: 60%; --rice-y: 40%; --rice-w: 19%; --rice-h: 20%; }
 .kc-rice-fading { z-index: 2; animation: kc-rice-fade var(--kc-time) var(--kc-delay) ease-in both; }
 .kc-rice-appearing { animation: kc-rice-appear var(--kc-time) var(--kc-delay) ease-out both; }
-.kc-rice-to-mouth { z-index: 4; pointer-events: none; animation: kc-rice-feed var(--kc-time) var(--kc-delay) ease-in-out both; }
-.kc-rice-to-mouth .kc-rice-grains { animation: kc-rice-bite var(--kc-time) var(--kc-delay) steps(1, end) both; }
 @keyframes kc-rice-fade { from { opacity: 1; } to { opacity: 0; } }
 @keyframes kc-rice-appear { from { opacity: .12; } to { opacity: 1; } }
-@keyframes kc-rice-feed {
-  0% { left: 34%; top: 78%; transform: translate(-50%, -50%); }
-  60%, 78% { left: 54%; top: 50%; transform: translate(-50%, -50%) rotate(43deg); }
-  100% { left: 44%; top: 67%; transform: translate(-50%, -50%) rotate(20deg); }
-}
-@keyframes kc-rice-bite { 0% { opacity: 1; } 73%, 100% { opacity: 0; } }
 .kc-still :is(.kc-rice-fading, .kc-rice-background-closing) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .kc-rice-fading, .kc-rice-background-closing { visibility: hidden; }

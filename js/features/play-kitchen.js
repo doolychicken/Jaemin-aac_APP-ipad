@@ -175,7 +175,7 @@
     const cookerArt = open => photo(open ? ricePhoto('open-cooker') : riceCooker,
       'kc-rice-prop ' + (open ? 'kc-rice-cooker-open' : 'kc-rice-cooker'));
     let frame = 'counter';
-    if (dining) frame = step === s.done ? 'finished-bite' : 'dining';
+    if (dining) frame = motion === 'rice-eat' ? 'eating-rice' : (step === s.done ? 'finished-bite' : 'dining');
     else if (motion === 'rice-fill' || step === s.close) frame = 'serving-bowl';
     else if (step === s.fill || motion === 'rice-scoop') frame = 'scooping';
     else if (step === s.scoop) frame = 'holding-both';
@@ -225,12 +225,6 @@
       return source;
     }
 
-    function animatedUtensil(utensil, className) {
-      const wrapper = element('span', className);
-      wrapper.append(utensilArt(utensil, true));
-      scene.append(wrapper);
-    }
-
     if (dining) {
       const count = Math.min(step - s.table, riceSetting.length);
       for (const [item] of riceSetting.slice(0, count)) {
@@ -239,12 +233,12 @@
         placed.dataset.riceSetting = item.id;
         scene.append(placed);
       }
-      if (motion === 'rice-eat') animatedUtensil(utensils.spoon, 'kc-rice-to-mouth');
-      else if (step === s.spoon) {
+      if (motion) return;
+      if (step === s.spoon) {
         const zone = dropZone(ctx, '밥그릇에서 밥 뜨기', () => advance(s.bite), 'kc-rice-table-target');
         movingTool(zone, utensils.spoon, 'kc-rice-place-spoon');
       } else if (step === s.bite) {
-        const zone = dropZone(ctx, '입으로 밥 먹기', () => animate('rice-eat', s.done, 1200), 'kc-rice-mouth');
+        const zone = dropZone(ctx, '입으로 밥 먹기', () => animate('rice-eat', s.done, 1750), 'kc-rice-mouth');
         movingTool(zone, utensils.spoon, 'kc-rice-loaded-spoon', true, '밥을 뜬 숟가락');
       } else if (count < riceSetting.length) {
         const [item] = riceSetting[count];
