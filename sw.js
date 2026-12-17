@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=517');
+importScripts('./js/data/speech-manifest.js?v=518');
 
-const CACHE_VERSION = 'v517';
+const CACHE_VERSION = 'v518';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -157,6 +157,10 @@ const PRECACHE_ASSETS = [
   './images/play_rice/counter.webp',
   './images/play_rice/dining.webp',
   './images/play_rice/finished-bite.webp',
+  './images/play_rice/holding-bowl.webp',
+  './images/play_rice/holding-both.webp',
+  './images/play_rice/scooping.webp',
+  './images/play_rice/serving-bowl.webp',
   './images/play_rice/open-cooker.webp',
   './images/play_rice/empty-bowl.webp',
   './images/play_rice/rice-bite.webp',
