@@ -165,6 +165,14 @@ def communication_board(page):
     named(page, '전달하기').tap()
     assert board.locator('.cm-message').inner_text() == '물을 마시고 싶어요'
     named(page, '새로 말하기').tap()
+    board.locator('[data-communication-action="go"]').tap()
+    assert board.locator('.cm-strip .cm-action').inner_text() == '가다'
+    for destination in ('학교', '산책', '마트', '빵가게', '커피숍'):
+        assert board.locator(f'[data-communication-item="{destination}"]').is_visible()
+    board.locator('[data-communication-item="산책"]').tap()
+    named(page, '전달하기').tap()
+    assert board.locator('.cm-message').inner_text() == '산책 가고 싶어요'
+    named(page, '새로 말하기').tap()
     named(page, '모든 사진').tap()
     categories = board.get_by_role('combobox', name='사진 카테고리')
     assert categories.locator('option').count() == page.evaluate(

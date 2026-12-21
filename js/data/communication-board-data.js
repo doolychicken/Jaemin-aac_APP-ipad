@@ -25,9 +25,11 @@
     { id: 'drink', ...photo('마시고 싶어요', 'play_household/drink-banana.png'), items: [water, juice, milk] },
     { id: 'wear', ...photo('입고 싶어요', 'photo_aac/routine_ai_11.jpg'),
       items: [wardrobe('윗도리', 'shirt'), wardrobe('바지', 'pants'), wardrobe('잠옷', 'pajamas'), wardrobe('겉옷', 'coat')] },
-    { id: 'go', ...photo('가고 싶어요', 'photo_aac/outing_weather_02.jpg'), particle: '에',
-      items: [photo('놀이터', 'photo_aac/places_answers_02.jpg'), photo('학교', 'photo_aac/places_answers_01.jpg'),
-        photo('공원', 'photo_aac/places_answers_13.jpg'), photo('마트', 'photo_aac/places_answers_04.jpg')] },
+    { id: 'go', ...photo('가다', 'photo_aac/outing_weather_02.jpg'), spoken: '가고 싶어요', particle: '에',
+      items: [photo('학교', 'photo_aac/places_answers_01.jpg'), { ...photo('산책', 'shoes.png'), particle: '' },
+        photo('마트', 'photo_aac/places_answers_04.jpg'), photo('빵가게', 'photo_aac/outing_weather_12.jpg'),
+        photo('커피숍', 'places/cafe_with_dad.png'), photo('놀이터', 'photo_aac/places_answers_02.jpg'),
+        photo('공원', 'photo_aac/places_answers_13.jpg')] },
     { id: 'ride', ...photo('타고 싶어요', 'photo_aac/feelings_hobbies_08.jpg'),
       items: [photo('버스', 'bus.png'), photo('지하철', 'photo_aac/transport/subway.webp'),
         photo('자전거', 'photo_aac/feelings_hobbies_10.jpg'), photo('자동차', 'dad_carkey.png')] },
@@ -57,8 +59,8 @@
   function phrase(action, item) {
     if (!action) return item.speech || item.label;
     const last = item.label.charCodeAt(item.label.length - 1);
-    const particle = action.particle ?? ((last - 0xac00) % 28 ? '을' : '를');
-    return item.label + particle + ' ' + action.label;
+    const particle = item.particle ?? action.particle ?? ((last - 0xac00) % 28 ? '을' : '를');
+    return item.label + particle + ' ' + (action.spoken || action.label);
   }
 
   window.COMMUNICATION_BOARD = { actions, library, phrase };
