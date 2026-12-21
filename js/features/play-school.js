@@ -26,7 +26,7 @@
     { id: 'name', title: '내 이름 완성', subtitle: '홍 · 재 · 민을 하나씩 맞춰요', badge: '홍 재 민', tone: 'lavender', group: 'study' },
     { id: 'life', title: '생활 그림 연결', subtitle: '그림과 어울리는 짝을 찾아요', image: './images/dad_carkey.png', tone: 'mint', group: 'study' },
     { id: 'photosentences', title: '사진으로 문장 만들기', subtitle: '우리 사진으로 낱말과 동사를 붙여요', image: './images/play_rice/eating-rice.webp', tone: 'mint', group: 'study', rounds: 3 },
-    { id: 'symbolsentences', title: '그림카드로 문장 만들기', subtitle: '그림 상징으로 낱말과 동사를 붙여요', image: './images/play_sentences/wear.webp', tone: 'peach', group: 'study', rounds: 3 },
+    { id: 'symbolsentences', title: '그림카드로 문장 만들기', subtitle: '먹고 싶은 음식 카드를 골라요', image: './images/play_sentences/eat.webp', tone: 'peach', group: 'study', rounds: 1 },
     { id: 'numbers', title: '숫자 짝 맞추기', subtitle: '숫자와 자동차 수를 연결해요', badge: '1 2 3', tone: 'blue', group: 'pairs' },
     { id: 'pairs', title: '그림 짝 맞추기', subtitle: '끌어서 같은 그림을 연결해요', badge: '● ●', tone: 'mint', group: 'pairs' },
     { id: 'memory', title: '기억 카드 놀이', subtitle: '카드를 뒤집어 같은 짝을 찾아요', badge: '★ ?', tone: 'lavender', group: 'pairs' },

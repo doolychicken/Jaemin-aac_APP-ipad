@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=521');
+importScripts('./js/data/speech-manifest.js?v=523');
 
-const CACHE_VERSION = 'v522';
+const CACHE_VERSION = 'v523';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -178,6 +178,7 @@ const PRECACHE_ASSETS = [
   './images/play_sentences/drink.webp',
   './images/play_sentences/print/01_photo_cards_A4.jpg',
   './images/play_sentences/print/02_picture_cards_A4.jpg',
+  './images/play_sentences/print/03_food_choice_cards_A4.jpg',
   './audio/christmas/jingle-bells.wav',
   './images/photo_aac/birthday-celebration.webp',
   './images/photo_aac/birthday-cake.webp',

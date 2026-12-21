@@ -1,9 +1,14 @@
 (function () {
   'use strict';
 
-  const picture = new URLSearchParams(location.search).get('set') === 'picture';
-  const title = picture ? '그림 문장 카드' : '사진 문장 카드';
-  const filename = picture ? '02_picture_cards_A4.jpg' : '01_photo_cards_A4.jpg';
+  const sets = new Map([
+    ['photo', ['사진 문장 카드', '01_photo_cards_A4.jpg']],
+    ['picture', ['그림 문장 카드', '02_picture_cards_A4.jpg']],
+    ['food', ['먹고 싶은 음식 카드', '03_food_choice_cards_A4.jpg']]
+  ]);
+  const requested = new URLSearchParams(location.search).get('set');
+  const set = sets.has(requested) ? requested : 'photo';
+  const [title, filename] = sets.get(set);
   const url = './images/play_sentences/print/' + filename;
   const sheet = document.getElementById('cardSheet');
   const save = document.getElementById('saveFile');
@@ -12,7 +17,7 @@
 
   document.title = title;
   document.getElementById('printTitle').textContent = title;
-  document.getElementById(picture ? 'pictureSet' : 'photoSet').setAttribute('aria-current', 'page');
+  document.getElementById(set + 'Set').setAttribute('aria-current', 'page');
   save.href = url;
   save.download = filename;
   print.addEventListener('click', () => window.print());

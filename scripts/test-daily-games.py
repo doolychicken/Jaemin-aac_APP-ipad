@@ -96,7 +96,7 @@ def order_meal(page):
     assert_photos(served)
 
 
-def sentence_cards(page, illustrated):
+def sentence_cards(page):
     board = page.locator('.sc-board')
     for noun, action, phrase in (
         ('clothes', 'wear', '옷을 입어요'),
@@ -107,7 +107,7 @@ def sentence_cards(page, illustrated):
         assert_photos(board)
         picture = board.locator('.sc-noun img, .sc-noun svg image')
         source = picture.get_attribute('src') or picture.get_attribute('href')
-        assert ('/play_sentences/' in source) == illustrated
+        assert '/play_sentences/' not in source
         target = board.locator('.sc-target')
         if noun == 'clothes':
             board.locator('[data-sentence-verb="drink"]').drag_to(target)
@@ -122,6 +122,31 @@ def sentence_cards(page, illustrated):
         named(page, '문장 다시 듣기').tap()
         page.wait_for_function('phrase => window.spoken.at(-1) === phrase', arg=phrase)
         named(page, '다 했어요' if noun == 'juice' else '다음').tap()
+    assert page.locator('.ps-complete').is_visible()
+
+
+def food_sentence_cards(page):
+    board = page.locator('.sc-board')
+    pair = board.locator('.sc-pair')
+    target = pair.locator('.sc-target')
+    assert pair.locator(':scope > button').last.inner_text() == '먹어요'
+    assert target.inner_text() == '음식 카드 놓기'
+    assert board.locator('.sc-print-link').get_attribute('href').endswith('?set=food')
+    assert_photos(board)
+    for food, phrase in (('rice','밥을 먹어요'), ('banana','바나나를 먹어요'), ('tart','에그타르트를 먹어요')):
+        selected = board.locator(f'[data-sentence-food="{food}"]')
+        if food == 'banana':
+            selected.tap()
+            target.tap()
+        else:
+            selected.drag_to(target)
+        assert board.get_by_role('heading', name=phrase, exact=True).is_visible()
+        assert pair.locator(':scope > button').last.inner_text() == '먹어요'
+        page.wait_for_function('phrase => window.spoken.at(-1) === phrase', arg=phrase)
+        if food != 'tart':
+            named(page, '다른 음식 고르기').tap()
+            assert target.inner_text() == '음식 카드 놓기'
+    named(page, '다 했어요').tap()
     assert page.locator('.ps-complete').is_visible()
 
 
@@ -1024,9 +1049,9 @@ def main():
             base.open_study_menu(page)
             page.get_by_text("재민이 놀이학교", exact=True).tap()
             named(page, "우리집 · 앱 공부").tap()
-            for game in ("photosentences", "symbolsentences"):
+            for game, check in (("photosentences", sentence_cards), ("symbolsentences", food_sentence_cards)):
                 base.find_play_school_game(page, game).tap()
-                sentence_cards(page, game == "symbolsentences")
+                check(page)
                 page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()
                 print("PASS: " + game, flush=True)
             base.find_play_school_game(page, "life").tap()
