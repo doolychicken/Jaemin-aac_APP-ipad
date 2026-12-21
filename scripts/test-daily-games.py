@@ -96,6 +96,35 @@ def order_meal(page):
     assert_photos(served)
 
 
+def sentence_cards(page, illustrated):
+    board = page.locator('.sc-board')
+    for noun, action, phrase in (
+        ('clothes', 'wear', '옷을 입어요'),
+        ('rice', 'eat', '밥을 먹어요'),
+        ('juice', 'drink', '주스를 마셔요'),
+    ):
+        assert board.get_attribute('data-sentence-round') == noun
+        assert_photos(board)
+        picture = board.locator('.sc-noun img, .sc-noun svg image')
+        source = picture.get_attribute('src') or picture.get_attribute('href')
+        assert ('/play_sentences/' in source) == illustrated
+        target = board.locator('.sc-target')
+        if noun == 'clothes':
+            board.locator('[data-sentence-verb="drink"]').drag_to(target)
+            assert not page.locator('.ps-reward-actions').count()
+        card = board.locator(f'[data-sentence-verb="{action}"]')
+        if noun == 'rice':
+            card.tap()
+            target.tap()
+        else:
+            card.drag_to(target)
+        assert board.get_by_role('heading', name=phrase, exact=True).is_visible()
+        named(page, '문장 다시 듣기').tap()
+        page.wait_for_function('phrase => window.spoken.at(-1) === phrase', arg=phrase)
+        named(page, '다 했어요' if noun == 'juice' else '다음').tap()
+    assert page.locator('.ps-complete').is_visible()
+
+
 def life_associations(page):
     board = page.locator('.lp-associations')
     topics = board.locator('[data-prep-topic]')
@@ -995,6 +1024,11 @@ def main():
             base.open_study_menu(page)
             page.get_by_text("재민이 놀이학교", exact=True).tap()
             named(page, "우리집 · 앱 공부").tap()
+            for game in ("photosentences", "symbolsentences"):
+                base.find_play_school_game(page, game).tap()
+                sentence_cards(page, game == "symbolsentences")
+                page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()
+                print("PASS: " + game, flush=True)
             base.find_play_school_game(page, "life").tap()
             life_associations(page)
             page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()

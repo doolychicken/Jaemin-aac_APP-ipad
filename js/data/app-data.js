@@ -471,6 +471,8 @@ const DATA = {
     playSchool_peoplenames: { title: "인물 이름 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "peoplenames" },
     playSchool_name: { title: "내 이름 완성", helper: "", hero: [], items: [], layout: "playSchool", game: "name" },
     playSchool_life: { title: "생활 그림 연결", helper: "", hero: [], items: [], layout: "playSchool", game: "life" },
+    playSchool_photosentences: { title: "사진으로 문장 만들기", helper: "", hero: [], items: [], layout: "playSchool", game: "photosentences" },
+    playSchool_symbolsentences: { title: "그림카드로 문장 만들기", helper: "", hero: [], items: [], layout: "playSchool", game: "symbolsentences" },
     playSchool_numbers: { title: "숫자 짝 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "numbers" },
     playSchool_pairs: { title: "그림 짝 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "pairs" },
     playSchool_memory: { title: "기억 카드 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "memory" },

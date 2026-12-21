@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=518');
+importScripts('./js/data/speech-manifest.js?v=521');
 
-const CACHE_VERSION = 'v520';
+const CACHE_VERSION = 'v521';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -39,6 +39,7 @@ const PRECACHE_ASSETS = [
   './css/features/play-christmas-decoration.css',
   './css/features/play-water-steps.css',
   './css/features/play-kitchen.css',
+  './css/features/play-sentences.css',
   './css/features/play-household.css',
   './css/features/play-dishwash.css',
   './css/features/play-kiosk.css',
@@ -130,6 +131,7 @@ const PRECACHE_ASSETS = [
   './js/features/play-christmas-decoration.js',
   './js/features/play-water-steps.js',
   './js/features/play-kitchen.js',
+  './js/features/play-sentences.js',
   './images/play_household/drink-water.png',
   './images/play_household/receive-water.png',
   './images/play_household/eat-egg-ready.webp',
@@ -165,6 +167,12 @@ const PRECACHE_ASSETS = [
   './images/play_rice/open-cooker.webp',
   './images/play_rice/empty-bowl.webp',
   './images/play_rice/rice-bite.webp',
+  './images/play_sentences/clothes.webp',
+  './images/play_sentences/rice.webp',
+  './images/play_sentences/juice.webp',
+  './images/play_sentences/wear.webp',
+  './images/play_sentences/eat.webp',
+  './images/play_sentences/drink.webp',
   './audio/christmas/jingle-bells.wav',
   './images/photo_aac/birthday-celebration.webp',
   './images/photo_aac/birthday-cake.webp',
