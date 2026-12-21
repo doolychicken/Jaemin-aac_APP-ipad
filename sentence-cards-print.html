@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef4ef">
+  <title>실물 문장 카드</title>
+  <link rel="stylesheet" href="./css/sentence-cards-print.css">
+  <script defer src="./js/features/sentence-cards-print.js"></script>
+</head>
+<body>
+  <header class="print-controls">
+    <h1 id="printTitle">실물 문장 카드</h1>
+    <nav aria-label="카드 종류">
+      <a id="photoSet" href="?set=photo">사진 카드</a>
+      <a id="pictureSet" href="?set=picture">그림 카드</a>
+    </nav>
+    <p>A4 세로로 인쇄해요. 아래 확인선이 5cm인지 확인해 주세요.</p>
+    <div class="print-actions">
+      <button type="button" id="printButton" disabled>인쇄</button>
+      <a id="saveFile" download>JPG 저장</a>
+    </div>
+    <p id="printStatus" role="status" hidden></p>
+  </header>
+  <main>
+    <img id="cardSheet" width="2480" height="3508" alt="낱말 카드와 동사 카드 여섯 장">
+  </main>
+</body>
+</html>

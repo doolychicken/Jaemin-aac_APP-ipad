@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=521');
 
-const CACHE_VERSION = 'v521';
+const CACHE_VERSION = 'v522';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -40,6 +40,7 @@ const PRECACHE_ASSETS = [
   './css/features/play-water-steps.css',
   './css/features/play-kitchen.css',
   './css/features/play-sentences.css',
+  './css/sentence-cards-print.css',
   './css/features/play-household.css',
   './css/features/play-dishwash.css',
   './css/features/play-kiosk.css',
@@ -132,6 +133,8 @@ const PRECACHE_ASSETS = [
   './js/features/play-water-steps.js',
   './js/features/play-kitchen.js',
   './js/features/play-sentences.js',
+  './js/features/sentence-cards-print.js',
+  './sentence-cards-print.html',
   './images/play_household/drink-water.png',
   './images/play_household/receive-water.png',
   './images/play_household/eat-egg-ready.webp',
@@ -173,6 +176,8 @@ const PRECACHE_ASSETS = [
   './images/play_sentences/wear.webp',
   './images/play_sentences/eat.webp',
   './images/play_sentences/drink.webp',
+  './images/play_sentences/print/01_photo_cards_A4.jpg',
+  './images/play_sentences/print/02_picture_cards_A4.jpg',
   './audio/christmas/jingle-bells.wav',
   './images/photo_aac/birthday-celebration.webp',
   './images/photo_aac/birthday-cake.webp',

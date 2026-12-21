@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef4ef; color: #193c36; font: 100% system-ui, sans-serif; }
+.print-controls { margin: 0 auto; width: min(100%, 780px); padding: 16px; text-align: center; }
+h1 { font-size: clamp(22px, 5vw, 32px); margin: 0 0 12px; }
+nav, .print-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+nav a, .print-actions :is(a, button) {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #81a799;
+  border-radius: 10px;
+  background: #fff;
+  color: #193c36;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+nav a[aria-current="page"], #printButton { background: #247166; color: #fff; }
+#printButton:disabled { opacity: .5; }
+main { padding: 0 12px 20px; }
+#cardSheet {
+  display: block;
+  margin: 0 auto;
+  width: min(100%, 780px);
+  height: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 18px #284f3d1f;
+}
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { margin: 0; background: white; }
+  .print-controls { display: none; }
+  main { padding: 0; }
+  #cardSheet {
+    width: 209.5mm;
+    max-width: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

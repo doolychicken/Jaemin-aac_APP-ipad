@@ -31,7 +31,13 @@
     }
 
     const heading = element('h2', 'sc-heading', finished ? phrase(round.answer) : '문장을 완성해요');
-    board.append(heading);
+    const header = element('div', 'sc-header');
+    const print = element('a', 'sc-print-link', '실물 카드 인쇄');
+    print.href = './sentence-cards-print.html?set=' + (illustrated ? 'picture' : 'photo');
+    print.target = '_blank';
+    print.rel = 'noopener';
+    header.append(heading, print);
+    board.append(header);
     const sentence = element('div', 'sc-pair');
     const left = button('', () => ctx.say(noun.label), 'sc-card sc-noun');
     fill(left, noun);
