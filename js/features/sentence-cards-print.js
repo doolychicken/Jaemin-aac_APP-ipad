@@ -7,7 +7,7 @@
     ['food', ['먹고 싶은 음식 카드', '03_food_choice_cards_A4.jpg']],
     ['piano', ['피아노 계이름 스티커', '04_piano_stickers_A4.jpg']],
     ['hangul', ['한글 동그라미 스티커', '05_hangul_stickers_A4.jpg']],
-    ['numbers', ['큰 숫자 스티커 1–10', '06_number_stickers_A4.jpg']]
+    ['numbers', ['숫자 스티커 1–10 · 3세트', '07_number_1-10_3sets_A4.jpg']]
   ]);
   const requested = new URLSearchParams(location.search).get('set');
   const set = sets.has(requested) ? requested : 'photo';
