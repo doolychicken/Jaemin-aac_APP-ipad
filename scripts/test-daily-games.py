@@ -173,6 +173,21 @@ def communication_board(page):
     named(page, '전달하기').tap()
     assert board.locator('.cm-message').inner_text() == '산책 가고 싶어요'
     named(page, '새로 말하기').tap()
+    for action, card_label, choices, example, phrase in (
+        ('wear', '입어요', ('옷', '팬티', '윗도리', '바지', '잠바', '잠옷'), '팬티', '팬티 입어요'),
+        ('remove', '벗어요', ('옷', '팬티', '윗도리', '바지', '잠바', '잠옷'), '옷', '옷 벗어요'),
+        ('ride', '타다', ('차', '버스', '자전거', '지하철', '기차'), '기차', '기차 타요'),
+    ):
+        board.locator(f'[data-communication-action="{action}"]').tap()
+        assert board.locator('.cm-strip .cm-action').inner_text() == card_label
+        assert tuple(board.locator('[data-communication-item]').evaluate_all(
+            'cards => cards.map(card => card.dataset.communicationItem)'
+        )) == choices
+        assert_photos(board)
+        board.locator(f'[data-communication-item="{example}"]').tap()
+        named(page, '전달하기').tap()
+        assert board.locator('.cm-message').inner_text() == phrase
+        named(page, '새로 말하기').tap()
     named(page, '모든 사진').tap()
     categories = board.get_by_role('combobox', name='사진 카테고리')
     assert categories.locator('option').count() == page.evaluate(

@@ -13,6 +13,10 @@
   const ipad = photo('아이패드', 'ipad.png');
   const shoe = photo('운동화', 'shoes.png');
   const wardrobe = (label, piece) => ({ label, book: 'kidswardrobe', piece });
+  const clothes = [
+    wardrobe('옷', 'folded-shirt'), wardrobe('팬티', 'underwear'), wardrobe('윗도리', 'shirt'),
+    wardrobe('바지', 'pants'), wardrobe('잠바', 'jacket'), wardrobe('잠옷', 'pajamas')
+  ];
   const tv = { label: '텔레비전', book: 'living', piece: 'tv' };
   const direct = [
     { ...photo('도와줘요', 'emotions/help.jpg'), speech: '도와줘요' },
@@ -23,16 +27,17 @@
     { id: 'eat', ...photo('먹고 싶어요', 'play_rice/eating-rice.webp'),
       items: [rice, banana, tart, soup, kitchen('계란프라이', 'fried-egg'), kitchen('반찬', 'side-dishes')] },
     { id: 'drink', ...photo('마시고 싶어요', 'play_household/drink-banana.png'), items: [water, juice, milk] },
-    { id: 'wear', ...photo('입고 싶어요', 'photo_aac/routine_ai_11.jpg'),
-      items: [wardrobe('윗도리', 'shirt'), wardrobe('바지', 'pants'), wardrobe('잠옷', 'pajamas'), wardrobe('겉옷', 'coat')] },
+    { id: 'wear', ...photo('입어요', 'photo_aac/routine_ai_11.jpg'), particle: '', items: clothes },
+    { id: 'remove', ...photo('벗어요', 'photo_aac/home_leisure_08.jpg'), particle: '', items: clothes },
     { id: 'go', ...photo('가다', 'photo_aac/outing_weather_02.jpg'), spoken: '가고 싶어요', particle: '에',
       items: [photo('학교', 'photo_aac/places_answers_01.jpg'), { ...photo('산책', 'shoes.png'), particle: '' },
         photo('마트', 'photo_aac/places_answers_04.jpg'), photo('빵가게', 'photo_aac/outing_weather_12.jpg'),
         photo('커피숍', 'places/cafe_with_dad.png'), photo('놀이터', 'photo_aac/places_answers_02.jpg'),
         photo('공원', 'photo_aac/places_answers_13.jpg')] },
-    { id: 'ride', ...photo('타고 싶어요', 'photo_aac/feelings_hobbies_08.jpg'),
-      items: [photo('버스', 'bus.png'), photo('지하철', 'photo_aac/transport/subway.webp'),
-        photo('자전거', 'photo_aac/feelings_hobbies_10.jpg'), photo('자동차', 'dad_carkey.png')] },
+    { id: 'ride', ...photo('타다', 'photo_aac/feelings_hobbies_08.jpg'), spoken: '타요', particle: '',
+      items: [photo('차', 'traffic_game/car_red.png'), photo('버스', 'bus.png'),
+        photo('자전거', 'photo_aac/feelings_hobbies_10.jpg'), photo('지하철', 'photo_aac/transport/subway.webp'),
+        photo('기차', 'communication_board/train.webp')] },
     { id: 'watch', ...photo('보고 싶어요', 'photo_aac/routine_ai_tv_bebefinn.jpg'),
       items: [tv, photo('유튜브', 'youtube.png')] },
     { id: 'do', ...photo('하고 싶어요', 'photo_aac/feelings_hobbies_16.jpg'),
