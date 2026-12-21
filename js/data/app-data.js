@@ -466,6 +466,8 @@ const DATA = {
     playSchool_parentphones: { title: "부모님 전화번호 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "parentphones" },
     playSchool_crosswalk: { title: "신호등 건너기", helper: "", hero: [], items: [], layout: "playSchool", game: "crosswalk" },
     playSchool_music: { title: "악기 소리 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "music" },
+    playSchool_pianokeys: { title: "피아노 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "pianokeys" },
+    playSchool_hangulsongs: { title: "한글 노래", helper: "", hero: [], items: [], layout: "playSchool", game: "hangulsongs" },
     playSchool_carwash: { title: "반짝 세차장", helper: "", hero: [], items: [], layout: "playSchool", game: "carwash" },
     playSchool_snackshop: { title: "내가 고르는 매점", helper: "", hero: [], items: [], layout: "playSchool", game: "snackshop" },
     playSchool_family: { title: "우리 가족 찾기", helper: "", hero: [], items: [], layout: "playSchool", game: "family" },

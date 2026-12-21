@@ -4,7 +4,9 @@
   const sets = new Map([
     ['photo', ['사진 문장 카드', '01_photo_cards_A4.jpg']],
     ['picture', ['그림 문장 카드', '02_picture_cards_A4.jpg']],
-    ['food', ['먹고 싶은 음식 카드', '03_food_choice_cards_A4.jpg']]
+    ['food', ['먹고 싶은 음식 카드', '03_food_choice_cards_A4.jpg']],
+    ['piano', ['피아노 계이름 스티커', '04_piano_stickers_A4.jpg']],
+    ['hangul', ['한글 동그라미 스티커', '05_hangul_stickers_A4.jpg']]
   ]);
   const requested = new URLSearchParams(location.search).get('set');
   const set = sets.has(requested) ? requested : 'photo';

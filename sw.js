@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=526');
+importScripts('./js/data/speech-manifest.js?v=527');
 
-const CACHE_VERSION = 'v526';
+const CACHE_VERSION = 'v527';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -42,6 +42,7 @@ const PRECACHE_ASSETS = [
   './css/features/play-sentences.css',
   './css/sentence-cards-print.css',
   './css/features/communication-board.css',
+  './css/features/music-learning.css',
   './css/communication-cards-print.css',
   './css/features/play-household.css',
   './css/features/play-dishwash.css',
@@ -140,6 +141,9 @@ const PRECACHE_ASSETS = [
   './communication-cards-print.html',
   './js/features/communication-cards-print.js',
   './js/features/play-communication-board.js',
+  './js/features/play-music-learning.js',
+  ...Array.from({ length: 13 }, (_, i) => `./audio/music_learning/piano-${i + 60}.wav`),
+  ...Array.from({ length: 14 }, (_, i) => `./audio/music_learning/hangul-${i + 1}.wav`),
   './js/data/communication-board-data.js',
   './images/communication_board/train.webp',
   './images/play_household/drink-water.png',
@@ -186,6 +190,8 @@ const PRECACHE_ASSETS = [
   './images/play_sentences/print/01_photo_cards_A4.jpg',
   './images/play_sentences/print/02_picture_cards_A4.jpg',
   './images/play_sentences/print/03_food_choice_cards_A4.jpg',
+  './images/play_sentences/print/04_piano_stickers_A4.jpg',
+  './images/play_sentences/print/05_hangul_stickers_A4.jpg',
   './audio/christmas/jingle-bells.wav',
   './images/photo_aac/birthday-celebration.webp',
   './images/photo_aac/birthday-cake.webp',

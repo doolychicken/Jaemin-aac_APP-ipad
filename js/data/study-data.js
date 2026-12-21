@@ -583,6 +583,7 @@ function buildStudyScreensMap() {
       { label: "한글 퍼즐", nav: "studyHangulPuzzle", image: "./images/real_items/hangul_learning.jpg" },
       { label: "가나다라 버전1", nav: "studyHangulGanadaraPuzzle", image: "./images/real_items/hangul_learning.jpg" },
       { label: "가나다라 버전2", nav: "studyHangulGanadaraPuzzleV2", image: "./images/real_items/hangul_learning.jpg" },
+      { label: "한글 노래", nav: "playSchool_hangulsongs", image: "./images/real_items/hangul_learning.jpg" },
       { label: "ㄱㄴㄷ", nav: "studyHangulLetters", image: "./images/real_items/hangul_learning.jpg" },
       { label: "이름", nav: "studyNames", image: "./images/person/me.png" }
     ],

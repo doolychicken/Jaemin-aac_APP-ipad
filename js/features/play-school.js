@@ -37,7 +37,9 @@
     { id: 'parking', title: '색깔 주차장', subtitle: '차와 같은 색을 찾아요', image: './images/traffic_game/car_blue.png', tone: 'lavender' },
     { id: 'delivery', title: '주스 배달', subtitle: '물건을 싣고 출발해요', image: './images/mart_items/juice.png', tone: 'yellow' },
     { id: 'count', title: '자동차 세기', subtitle: '한 대, 두 대를 살펴봐요', image: './images/traffic_game/car_silver.png', tone: 'rose' },
-    { id: 'music', title: '악기 소리 놀이', subtitle: '누르면 악기 소리가 나요', image: './images/piano.png', tone: 'yellow' }
+    { id: 'music', title: '악기 소리 놀이', subtitle: '누르면 악기 소리가 나요', image: './images/piano.png', tone: 'yellow' },
+    { id: 'pianokeys', title: '피아노 놀이', subtitle: '도부터 높은 도까지 연주해요', image: './images/piano.png', tone: 'mint', group: 'sounds' },
+    { id: 'hangulsongs', title: '한글 노래', subtitle: '가부터 하까지 글자 노래를 들어요', image: './images/real_items/hangul_learning.jpg', tone: 'yellow', group: 'sounds' }
   ];
   const ITEMS = [
     { id: 'juice', label: '주스', image: './images/meal_juice.png' },
@@ -165,6 +167,7 @@
     let dragCleanup = null;
     let settingsOpen = false;
     const activityViews = {
+      pianokeys: window.renderPianoKeys, hangulsongs: window.renderHangulSongs,
       communication: window.renderCommunicationBoard,
       photosentences: window.renderPlaySentenceCards, symbolsentences: window.renderPlaySentenceCards,
       carwash: window.renderPlayCarwash, snackshop: window.renderPlaySnackshop,
@@ -889,7 +892,8 @@
       progress.setAttribute('aria-label', '전체 ' + rounds + '번 중 ' + Math.min(state.round + 1, rounds) + '번째');
       for (let i = 0; i < rounds; i++) progress.appendChild(element('span', i <= state.round ? 'is-done' : ''));
       const choosingLifeCategory = game.id === 'life' && !state.prepGroup;
-      if (!state.christmasDecoration && !choosingLifeCategory && game.id !== 'music' && game.id !== 'communication' &&
+      if (!state.christmasDecoration && !choosingLifeCategory &&
+          !['music', 'communication', 'pianokeys', 'hangulsongs'].includes(game.id) &&
           (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
       if (game.id === 'christmas' && settings.sound && !state.paused) {
         const control = button('', () => {
@@ -946,8 +950,8 @@
           after(delay, action) {
             tasks.setTimeout(() => { if (active()) action(); }, delay);
           },
-          playEffect(url, volume) {
-            if (!settings.sound || !active()) return;
+          playEffect(url, volume, { intentional = false } = {}) {
+            if ((!intentional && !settings.sound) || !active()) return;
             stopActivityEffect();
             activityEffect = new Audio(url);
             activityEffect.volume = volume;
