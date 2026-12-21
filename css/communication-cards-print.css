@@ -1,0 +1,45 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 100% system-ui, sans-serif; color: #163c33; background: #ecf4ef; text-align: center; }
+.cp-toolbar { padding: 10px; }
+.cp-toolbar h1 { margin: 0 0 9px; }
+.cp-toolbar :is(select, button) { min-height: 44px; padding: 4px 10px; font: inherit; }
+.cp-page {
+  max-width: 210mm;
+  margin: 0 auto 12px;
+  background: white;
+  padding: 8mm;
+  break-after: page;
+}
+.cp-page:last-child { break-after: auto; }
+.cp-page h2 { margin: 0 0 4mm; font-size: 15pt; }
+.cp-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3mm; }
+.cp-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1mm;
+  min-width: 0;
+  height: 57mm;
+  padding: 2mm;
+  border: 1.2pt solid #496e62;
+  border-radius: 3mm;
+  font-size: 14pt;
+  word-break: keep-all;
+}
+.cp-card :is(img,svg) { display: block; width: 100%; height: 39mm; object-fit: contain; }
+.cp-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 134mm);
+  height: 63mm;
+  border: 1.2pt dashed #496e62;
+  margin: 3mm auto 0;
+}
+.cp-strip span { display: grid; place-items: center; }
+.cp-strip span + span { border-left: 1pt dashed #496e62; }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body { background: white; }
+  .cp-toolbar { display: none; }
+  .cp-page { margin: 0; }
+}

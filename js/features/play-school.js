@@ -27,6 +27,7 @@
     { id: 'life', title: '생활 그림 연결', subtitle: '그림과 어울리는 짝을 찾아요', image: './images/dad_carkey.png', tone: 'mint', group: 'study' },
     { id: 'photosentences', title: '사진으로 문장 만들기', subtitle: '우리 사진으로 낱말과 동사를 붙여요', image: './images/play_rice/eating-rice.webp', tone: 'mint', group: 'study', rounds: 3 },
     { id: 'symbolsentences', title: '그림카드로 문장 만들기', subtitle: '먹고 싶은 음식 카드를 골라요', image: './images/play_sentences/eat.webp', tone: 'peach', group: 'study', rounds: 1 },
+    { id: 'communication', title: '사진 의사소통판', subtitle: '원하는 사진을 골라 상대에게 전달해요', image: './images/play_rice/eating-rice.webp', tone: 'mint', group: 'study' },
     { id: 'numbers', title: '숫자 짝 맞추기', subtitle: '숫자와 자동차 수를 연결해요', badge: '1 2 3', tone: 'blue', group: 'pairs' },
     { id: 'pairs', title: '그림 짝 맞추기', subtitle: '끌어서 같은 그림을 연결해요', badge: '● ●', tone: 'mint', group: 'pairs' },
     { id: 'memory', title: '기억 카드 놀이', subtitle: '카드를 뒤집어 같은 짝을 찾아요', badge: '★ ?', tone: 'lavender', group: 'pairs' },
@@ -164,6 +165,7 @@
     let dragCleanup = null;
     let settingsOpen = false;
     const activityViews = {
+      communication: window.renderCommunicationBoard,
       photosentences: window.renderPlaySentenceCards, symbolsentences: window.renderPlaySentenceCards,
       carwash: window.renderPlayCarwash, snackshop: window.renderPlaySnackshop,
       kiosk: window.renderPlayKiosk, dishwash: window.renderPlayDishwash,
@@ -887,7 +889,7 @@
       progress.setAttribute('aria-label', '전체 ' + rounds + '번 중 ' + Math.min(state.round + 1, rounds) + '번째');
       for (let i = 0; i < rounds; i++) progress.appendChild(element('span', i <= state.round ? 'is-done' : ''));
       const choosingLifeCategory = game.id === 'life' && !state.prepGroup;
-      if (!state.christmasDecoration && !choosingLifeCategory && game.id !== 'music' &&
+      if (!state.christmasDecoration && !choosingLifeCategory && game.id !== 'music' && game.id !== 'communication' &&
           (game.id !== 'yesno' || state.oxMode === 'quiz')) header.appendChild(progress);
       if (game.id === 'christmas' && settings.sound && !state.paused) {
         const control = button('', () => {

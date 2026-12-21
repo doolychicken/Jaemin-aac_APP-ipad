@@ -438,6 +438,7 @@ const DATA = {
         { label: "아침 일정", nav: "morningRoutine", image: "./images/app_schedule.svg" },
         { label: "강화물",   nav: "ipadReinforcers", image: "./images/meal_juice.png" },
         { label: "사진 AAC", nav: "photoAacHome", image: "./images/photo_aac/actions_01.jpg", imageFit: "contain" },
+        { label: "사진 의사소통판", nav: "playSchool_communication", image: "./images/play_rice/eating-rice.webp", imageFit: "contain" },
         { label: "재민이 놀이학교", nav: "playSchoolHome", image: "./images/traffic_game/car_red.png", imageFit: "contain" }
       ],
       layout: "main",
@@ -473,6 +474,7 @@ const DATA = {
     playSchool_life: { title: "생활 그림 연결", helper: "", hero: [], items: [], layout: "playSchool", game: "life" },
     playSchool_photosentences: { title: "사진으로 문장 만들기", helper: "", hero: [], items: [], layout: "playSchool", game: "photosentences" },
     playSchool_symbolsentences: { title: "그림카드로 문장 만들기", helper: "", hero: [], items: [], layout: "playSchool", game: "symbolsentences" },
+    playSchool_communication: { title: "사진 의사소통판", helper: "", hero: [], items: [], layout: "playSchool", game: "communication" },
     playSchool_numbers: { title: "숫자 짝 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "numbers" },
     playSchool_pairs: { title: "그림 짝 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "pairs" },
     playSchool_memory: { title: "기억 카드 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "memory" },

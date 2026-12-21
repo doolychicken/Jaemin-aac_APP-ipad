@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사진 의사소통 카드</title>
+  <link rel="stylesheet" href="./css/communication-cards-print.css?v=524">
+  <script defer src="./js/data/study-data.js?v=490"></script>
+  <script defer src="./js/data/sticker-book-data.js?v=428"></script>
+  <script defer src="./js/data/home-sticker-data.js?v=476"></script>
+  <script defer src="./js/data/storage-dress-data.js?v=466"></script>
+  <script defer src="./js/data/entry-utility-sticker-data.js?v=483"></script>
+  <script defer src="./js/data/app-data.js?v=524"></script>
+  <script defer src="./js/data/communication-board-data.js?v=524"></script>
+  <script defer src="./js/features/communication-cards-print.js?v=524"></script>
+</head>
+<body>
+  <header class="cp-toolbar">
+    <h1>사진 의사소통 카드</h1>
+    <label for="printSet">인쇄할 카드</label>
+    <select id="printSet"></select>
+    <button id="printCards" type="button" disabled>인쇄</button>
+    <p id="printNote" role="status">A4 세로로 인쇄한 뒤 테두리를 따라 오려요.</p>
+  </header>
+  <main id="printSheets"></main>
+</body>
+</html>

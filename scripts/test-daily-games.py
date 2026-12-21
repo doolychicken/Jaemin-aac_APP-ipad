@@ -150,6 +150,34 @@ def food_sentence_cards(page):
     assert page.locator('.ps-complete').is_visible()
 
 
+def communication_board(page):
+    board = page.locator('.cm-board')
+    board.locator('[data-communication-action="eat"]').tap()
+    assert named(page, '전달하기').is_disabled()
+    board.locator('[data-communication-item="바나나"]').drag_to(board.locator('.cm-slot'))
+    assert board.locator('.cm-phrase').inner_text() == '바나나를 먹고 싶어요'
+    named(page, '전달하기').tap()
+    assert board.get_attribute('data-communication-view') == 'delivered'
+    page.wait_for_function("window.spoken.at(-1) === '바나나를 먹고 싶어요'")
+    named(page, '새로 말하기').tap()
+    board.locator('[data-communication-action="drink"]').tap()
+    board.locator('[data-communication-item="물"]').tap()
+    named(page, '전달하기').tap()
+    assert board.locator('.cm-message').inner_text() == '물을 마시고 싶어요'
+    named(page, '새로 말하기').tap()
+    named(page, '모든 사진').tap()
+    categories = board.get_by_role('combobox', name='사진 카테고리')
+    assert categories.locator('option').count() == page.evaluate(
+        'PHOTO_AAC_SECTIONS.length + window.STICKER_BOOKS.length + 2'
+    )
+    categories.select_option('quick')
+    board.locator('[data-communication-item="에그타르트"]').tap()
+    named(page, '전달하기').tap()
+    assert board.locator('.cm-message').inner_text() == '에그타르트 주세요'
+    named(page, '새로 말하기').tap()
+    assert board.locator('.cm-print').count() == 2
+
+
 def life_associations(page):
     board = page.locator('.lp-associations')
     topics = board.locator('[data-prep-topic]')
@@ -1049,7 +1077,8 @@ def main():
             base.open_study_menu(page)
             page.get_by_text("재민이 놀이학교", exact=True).tap()
             named(page, "우리집 · 앱 공부").tap()
-            for game, check in (("photosentences", sentence_cards), ("symbolsentences", food_sentence_cards)):
+            for game, check in (("photosentences", sentence_cards), ("symbolsentences", food_sentence_cards),
+                                ("communication", communication_board)):
                 base.find_play_school_game(page, game).tap()
                 check(page)
                 page.locator(".ps-footer").get_by_role("button", name="놀이 목록", exact=True).tap()
