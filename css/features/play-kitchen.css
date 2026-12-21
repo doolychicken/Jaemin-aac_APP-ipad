@@ -99,6 +99,14 @@
 .kc-rice-place-glass { --rice-x: 84%; --rice-y: 79%; --rice-w: 11%; --rice-h: 22%; }
 .kc-rice-place-spoon { --rice-x: 28%; --rice-y: 85%; --rice-w: 7%; --rice-h: 22%; }
 .kc-rice-place-chopsticks { --rice-x: 34%; --rice-y: 85%; --rice-w: 6%; --rice-h: 22%; }
+.kc-rice-prop:is(.kc-rice-place-spoon, .kc-rice-place-chopsticks) {
+  transform: translate(-50%, -50%) rotate(180deg);
+}
+.kc-rice-place-spoon .kc-rice-utensil,
+.kc-rice-table-supply[data-kitchen-tool="spoon"] .kc-rice-utensil,
+.kc-rice-table-supply[data-kitchen-tool="chopsticks"] .kc-rice-utensil-photo {
+  transform: rotate(180deg);
+}
 .kc-rice-place-label { display: block; font-size: clamp(11px, 1.6vw, 16px); font-weight: 700; color: #194952; }
 .kc-rice .kc-target[class*="kc-rice-place-"] { min-width: 44px; min-height: 44px; }
 .kc-rice-loaded-spoon { --rice-x: 68%; --rice-y: 67%; --rice-w: 15%; --rice-h: 29%; }

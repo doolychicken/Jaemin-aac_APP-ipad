@@ -187,6 +187,9 @@ def serve_rice(page):
         transfer(item, '.kc-target.kc-rice-place-' + item)
         stage(7 + index)
     assert board.locator('[data-rice-setting]').count() == 5
+    assert board.locator('.kc-rice-place-spoon .kc-rice-utensil').evaluate(
+        "art => new DOMMatrix(getComputedStyle(art).transform).d"
+    ) == -1
     transfer('spoon', '.kc-rice-table-target')
     stage(13)
     assert board.locator('.kc-rice-loaded-spoon .kc-rice-grains').is_visible()
@@ -194,6 +197,10 @@ def serve_rice(page):
     board.locator('[data-rice-frame="eating-rice"]').evaluate('image => image.decode()')
     stage(14)
     assert board.locator('[data-rice-setting]').count() == 6
+    for item in ('spoon', 'chopsticks'):
+        assert board.locator(f'[data-rice-setting="{item}"]').evaluate(
+            "art => new DOMMatrix(getComputedStyle(art).transform).d"
+        ) == -1
     setting = {
         item: board.locator(f'[data-rice-setting="{item}"]').bounding_box()
         for item in ('bowl', 'soup', 'side-dishes', 'spoon', 'chopsticks')
