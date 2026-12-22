@@ -7,6 +7,8 @@
     const selection = state.communication ??= { mode: 'actions', page: 0, group: 'needs' };
     const { mode, action, item, delivered } = selection;
     const putsNoun = mode === 'actions' && !!action;
+    const hasCartoons = putsNoun && !!action.cartoon;
+    const useCartoon = hasCartoons && selection.art === 'cartoon';
     const reset = values => { Object.assign(selection, values); ctx.draw(); };
     const clear = () => reset({ action: null, item: null, delivered: false, page: 0 });
     board.classList.add('cm-board');
@@ -14,7 +16,7 @@
     const text = item ? phrase(putsNoun ? action : null, item) : '';
 
     function fill(node, card) {
-      const art = photo(card, 'cm-photo');
+      const art = photo(useCartoon && card.cartoon ? card.cartoon : card, 'cm-photo');
       node.append(art, element('strong', '', card.label));
       return node;
     }
@@ -31,8 +33,8 @@
     function drawStrip(chooseTarget = false) {
       const fixed = putsNoun ? fill(element('div', 'cm-card cm-action'), action) : null;
       const noun = item ? fill(element('div', 'cm-card cm-noun'), item) :
-        element('div', 'cm-card cm-slot', putsNoun ? '고른 사진 놓기' : '고른 카드');
-      if (chooseTarget) noun.setAttribute('aria-label', '선택한 사진을 놓는 자리');
+        element('div', 'cm-card cm-slot', putsNoun ? '카드 놓기' : '고른 카드');
+      if (chooseTarget) noun.setAttribute('aria-label', '선택한 카드를 놓는 자리');
       strip.replaceChildren(noun, ...(fixed ? [fixed] : []));
       return noun;
     }
@@ -68,6 +70,17 @@
       category.addEventListener('change', () => reset({ group: category.value, item: null, page: 0 }));
       board.append(category);
     }
+    if (hasCartoons) {
+      const styles = element('div', 'cm-controls');
+      styles.setAttribute('role', 'group');
+      styles.setAttribute('aria-label', '카드 그림 고르기');
+      for (const [value, label] of [['photo', '실물 사진'], ['cartoon', '만화 그림']]) {
+        const option = button(label, () => reset({ art: value }));
+        option.setAttribute('aria-pressed', String((selection.art || 'photo') === value));
+        styles.append(option);
+      }
+      tabs.append(styles);
+    }
 
     let target;
     if (putsNoun || isLibrary) {
@@ -82,16 +95,18 @@
       tools.append(send);
       if (putsNoun) tools.append(button('동사 바꾸기', clear));
       else if (item) tools.append(button('선택 지우기', () => reset({ item: null })));
+      if (hasCartoons) tools.append(printLink('이 카드 인쇄', action.id + (useCartoon ? '-cartoon' : '')));
       board.append(strip);
       if (item) board.append(element('p', 'cm-phrase', text));
       board.append(tools);
     }
-    board.append(element('h2', 'cm-guidance', putsNoun ? '원하는 사진을 골라요' : (isLibrary ? '전달할 사진을 골라요' : '하고 싶은 말을 골라요')));
+    board.append(element('h2', 'cm-guidance', putsNoun ? '원하는 카드를 골라요' : (isLibrary ? '전달할 사진을 골라요' : '하고 싶은 말을 골라요')));
     const options = isLibrary ? group.items : (putsNoun ? action.items : actions);
     const changePage = page => reset({ page });
-    const from = selection.page * 6;
+    const pageSize = hasCartoons ? 3 : 6;
+    const from = selection.page * pageSize;
     const cards = element('div', 'cm-options');
-    for (const card of options.slice(from, from + 6)) {
+    for (const card of options.slice(from, from + pageSize)) {
       const actionSelect = !putsNoun && !isLibrary;
       const select = () => reset(actionSelect ? { action: card, item: null, page: 0 } : { item: card });
       const choice = fill(button('', select, 'cm-card ' + (actionSelect ? 'cm-action' : 'cm-noun')), card);
@@ -104,18 +119,20 @@
       cards.append(choice);
     }
     board.append(cards);
-    if (options.length > 6) {
+    if (options.length > pageSize) {
       const pagination = element('div', 'cm-controls');
       const back = button('이전', () => changePage(selection.page - 1));
       const next = button('다음', () => changePage(selection.page + 1));
       back.disabled = from === 0;
-      next.disabled = from + 6 >= options.length;
-      pagination.append(back, element('span', '', (selection.page + 1) + ' / ' + Math.ceil(options.length / 6)), next);
+      next.disabled = from + pageSize >= options.length;
+      pagination.append(back, element('span', '', (selection.page + 1) + ' / ' + Math.ceil(options.length / pageSize)), next);
       board.append(pagination);
     }
-    const prints = element('div', 'cm-controls');
-    prints.append(printLink('동사 카드와 문장 띠 인쇄', 'actions'));
-    if (isLibrary || putsNoun) prints.append(printLink('이 사진 카드 인쇄', isLibrary ? group.id : action.id));
-    board.append(prints);
+    if (!hasCartoons) {
+      const prints = element('div', 'cm-controls');
+      prints.append(printLink('동사 카드와 문장 띠 인쇄', 'actions'));
+      if (isLibrary || putsNoun) prints.append(printLink('이 사진 카드 인쇄', isLibrary ? group.id : action.id));
+      board.append(prints);
+    }
   };
 })();

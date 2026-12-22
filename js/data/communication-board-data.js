@@ -23,21 +23,45 @@
     { ...photo('쉬고 싶어요', 'sleep.png'), speech: '쉬고 싶어요' },
     { ...photo('화장실 가고 싶어요', 'pee.png'), speech: '화장실 가고 싶어요' }
   ];
+  function withCartoon(card, index) {
+    const size = 256;
+    return {
+      ...card,
+      cartoon: {
+        image: './images/communication_board/travel-cartoons.webp',
+        sheet: [4 * size, 4 * size],
+        crop: [(index % 4) * size, Math.floor(index / 4) * size, size, size]
+      }
+    };
+  }
+  const destinations = [
+    SCHOOL_PLACE_CARD,
+    photo('병원', 'photo_aac/transport/hospital.webp'),
+    photo('화장실', 'toilet.png'),
+    { ...photo('산책', 'shoes.png'), particle: '' },
+    photo('마트', 'photo_aac/places_answers_04.jpg'),
+    photo('빵가게', 'photo_aac/outing_weather_12.jpg'),
+    photo('커피숍', 'places/cafe_with_dad.png'),
+    photo('놀이터', 'photo_aac/places_answers_02.jpg'),
+    photo('공원', 'photo_aac/places_answers_13.jpg')
+  ].map((card, index) => withCartoon(card, index + 1));
+  const vehicles = [
+    photo('차', 'traffic_game/car_red.png'),
+    photo('버스', 'bus.png'),
+    photo('자전거', 'transport_bike.png'),
+    photo('지하철', 'photo_aac/transport/subway.webp'),
+    photo('기차', 'communication_board/train.webp')
+  ].map((card, index) => withCartoon(card, index + 11));
   const actions = [
     { id: 'eat', ...photo('먹고 싶어요', 'play_rice/eating-rice.webp'),
       items: [rice, banana, tart, soup, kitchen('계란프라이', 'fried-egg'), kitchen('반찬', 'side-dishes')] },
     { id: 'drink', ...photo('마시고 싶어요', 'play_household/drink-banana.png'), items: [water, juice, milk] },
     { id: 'wear', ...photo('입어요', 'photo_aac/routine_ai_11.jpg'), particle: '', items: clothes },
     { id: 'remove', ...photo('벗어요', 'photo_aac/home_leisure_08.jpg'), particle: '', items: clothes },
-    { id: 'go', ...photo('가다', 'photo_aac/outing_weather_02.jpg'), spoken: '가고 싶어요', particle: '에',
-      items: [SCHOOL_PLACE_CARD, { ...photo('산책', 'shoes.png'), particle: '' },
-        photo('마트', 'photo_aac/places_answers_04.jpg'), photo('빵가게', 'photo_aac/outing_weather_12.jpg'),
-        photo('커피숍', 'places/cafe_with_dad.png'), photo('놀이터', 'photo_aac/places_answers_02.jpg'),
-        photo('공원', 'photo_aac/places_answers_13.jpg')] },
-    { id: 'ride', ...photo('타다', 'photo_aac/feelings_hobbies_08.jpg'), spoken: '타요', particle: '',
-      items: [photo('차', 'traffic_game/car_red.png'), photo('버스', 'bus.png'),
-        photo('자전거', 'photo_aac/feelings_hobbies_10.jpg'), photo('지하철', 'photo_aac/transport/subway.webp'),
-        photo('기차', 'communication_board/train.webp')] },
+    { id: 'go', ...withCartoon(photo('가다', 'communication_board/go-photo.webp'), 0),
+      spoken: '가고 싶어요', particle: '에', items: destinations },
+    { id: 'ride', ...withCartoon(photo('타다', 'communication_board/ride-photo.webp'), 10),
+      spoken: '타요', particle: '', items: vehicles },
     { id: 'watch', ...photo('보고 싶어요', 'photo_aac/routine_ai_tv_bebefinn.jpg'),
       items: [tv, photo('유튜브', 'youtube.png')] },
     { id: 'do', ...photo('하고 싶어요', 'photo_aac/feelings_hobbies_16.jpg'),

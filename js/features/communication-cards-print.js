@@ -5,7 +5,15 @@
     { id: 'actions', title: '동사 카드와 문장 띠', items: actions },
     { id: 'all', title: '모든 사진 카드', items: library.flatMap(group => group.items) },
     ...library,
-    ...actions.map(action => ({ id: action.id, title: action.label + ' · 고르는 사진', items: action.items }))
+    ...actions.flatMap(action => {
+      if (!action.cartoon) return [{ id: action.id, title: action.label + ' · 고르는 사진', items: action.items }];
+      const items = [action, ...action.items];
+      return [
+        { id: action.id, title: action.label + ' · 실물 사진', items, compact: true },
+        { id: action.id + '-cartoon', title: action.label + ' · 만화 그림',
+          items: items.map(item => ({ ...item, ...item.cartoon })), compact: true }
+      ];
+    })
   ];
   const picker = document.getElementById('printSet');
   const sheets = document.getElementById('printSheets');
@@ -53,9 +61,9 @@
     const downloads = [];
     const pages = [];
     print.disabled = true;
-    const pageSize = 9;
+    const pageSize = set.compact ? 15 : 9;
     for (let i = 0; i < set.items.length; i += pageSize) {
-      const page = node('section', 'cp-page');
+      const page = node('section', set.compact ? 'cp-page cp-page--compact' : 'cp-page');
       page.append(node('h2', '', set.title));
       const cards = node('div', 'cp-cards');
       for (const item of set.items.slice(i, i + pageSize)) {
