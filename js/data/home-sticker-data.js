@@ -869,6 +869,13 @@ window.STICKER_BOOKS = [Object.assign(window.STICKER_BOOK, {id: "bathroom", labe
     "height": 1024,
     "room": "./images/home_books/living-room.png",
     "empty": "./images/home_books/living-room.png",
+    "activities": [
+      {
+        "label": "거실 가전 켜기",
+        "description": "선풍기, 에어컨, 텔레비전을 켜요",
+        "nav": "playSchool_appliances"
+      }
+    ],
     "compose": true,
     "chapters": [
       {

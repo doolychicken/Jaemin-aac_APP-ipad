@@ -1,0 +1,120 @@
+.ap-board { display: grid; justify-items: center; gap: 8px; }
+.ap-heading { margin: 0; text-align: center; font-size: clamp(21px, 3.2vw, 32px); }
+.ap-scene {
+  position: relative;
+  width: min(100%, 920px, 98vh);
+  width: min(100%, 920px, 98dvh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  background: #ede3d3 url('../../images/home_books/living-room.png') center 58% / cover no-repeat;
+}
+.ap-object { position: absolute; pointer-events: none; }
+.ap-sofa { left: 9%; top: 45%; width: 34%; height: 25%; opacity: .91; }
+.ap-console { left: 49%; top: 65%; width: 46%; height: 28%; }
+.ap-table { left: 35%; top: 72%; width: 21%; height: 17.6%; }
+[data-appliance="fan"] .ap-device { left: 65%; top: 15%; width: 22%; height: 74%; }
+[data-appliance="aircon"] .ap-device { left: 74%; top: 8%; width: 12.8%; height: 83.5%; }
+[data-appliance="tv"] .ap-device { left: 51%; top: 22%; width: 42%; height: 46.65%; }
+.ap-child { left: 17%; bottom: 7%; height: 76%; width: auto; }
+.ap-child--cool { left: 9.8%; transform-origin: 52% 88%; animation: ap-cool 2.7s ease-in-out infinite alternate; }
+.ap-child--dancing { left: 13%; transform-origin: 50% 84%; animation: ap-dance .78s ease-in-out infinite alternate; }
+.ap-temperature {
+  position: absolute; left: 80.4%; top: 17.4%; width: 7.6%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%; color: transparent; background: #a6aeb2;
+  font-size: clamp(10px, 2.1vw, 22px); font-weight: 900;
+}
+.ap-on .ap-temperature { color: #dffffa; background: #246d83; box-shadow: 0 0 14px #86ecff; }
+.ap-spinning-fan {
+  position: absolute; left: 68.7%; top: 23.5%; width: 14.6%; aspect-ratio: 1; border-radius: 50%;
+  background: repeating-conic-gradient(from 13deg, #e6faff90 0deg 24deg, #ffffff08 34deg 90deg);
+  mask-image: radial-gradient(circle, transparent 16%, #000 21% 63%, transparent 73%);
+  animation: ap-spin .28s linear infinite;
+  pointer-events: none;
+}
+.ap-breeze { position: absolute; left: 24%; top: 28%; width: 54%; height: 31%; pointer-events: none; }
+[data-appliance="aircon"] .ap-breeze { top: 22%; transform: rotate(-10deg); }
+.ap-air-line {
+  position: absolute; right: 2%; top: 9%; width: 41%; height: 31%; border-top: 3px solid #edfdff;
+  border-radius: 56% 47% 0 0; filter: drop-shadow(0 0 3px #43a5d9);
+  animation: ap-breeze 1.42s linear infinite;
+}
+.ap-air-line:nth-child(2) { top: 27%; width: 34%; animation-delay: -.25s; }
+.ap-air-line:nth-child(3) { top: 48%; width: 42%; animation-delay: -.6s; }
+.ap-air-line:nth-child(4) { top: 67%; width: 28%; animation-delay: -.95s; }
+.ap-scene button { position: absolute; padding: 0; }
+.ap-active { background: #f8fff3ad; border: 3px dashed #258455; border-radius: 12px; box-shadow: 0 0 0 3px #f7fff6df; }
+.ap-pick { left: 40%; top: 63%; width: max(45px, 7%); height: 17%; transform: rotate(34deg); }
+.ap-remote { width: 100%; height: 100%; display: block; pointer-events: none; }
+.ap-held { position: absolute; width: max(44px, 5.5%); height: 17%; }
+.ap-held--ready { left: 27.5%; top: 35.7%; transform: rotate(47deg); }
+.ap-held--aiming { left: 33%; top: 24%; transform: rotate(83deg); pointer-events: none; }
+[data-appliance="aircon"] .ap-held--aiming { transform: rotate(68deg); }
+.ap-device-target { background: #e3fff22b; }
+[data-appliance="aircon"] .ap-device-target { left: 72%; top: 7%; width: 17%; height: 85%; }
+[data-appliance="tv"] .ap-device-target { left: 50%; top: 21%; width: 44%; height: 47%; }
+.ap-closeup {
+  position: absolute; left: 1.6%; top: 10%; width: max(56px, 12.5%); height: 66%;
+  border: 2px solid #c2dfce; border-radius: 15px; background: #fffffff0; padding: 6px;
+}
+.ap-closeup .ap-remote { object-fit: contain; }
+.ap-remote-power, .ap-fan-power {
+  display: grid; place-items: center; width: clamp(44px, 6%, 56px); aspect-ratio: 1; min-height: 44px;
+  border-radius: 50%; background: #fff; transform: translate(-50%, -50%);
+}
+.ap-held-power {
+  left: 39.5%; top: 31.5%; width: 44px; height: 44px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: #f8fff32b;
+}
+[data-appliance="aircon"] .ap-held-power { left: 36.3%; top: 31.2%; }
+.ap-fan-power { left: 76%; top: 84.1%; }
+[data-appliance="aircon"] .ap-remote-power { left: 35%; top: 43%; }
+[data-appliance="tv"] .ap-remote-power { left: 35%; top: 13%; }
+.ap-power-icon { color: #14684a; font-size: clamp(20px, 3.4vw, 33px); font-weight: 900; line-height: 1; }
+.ap-signal {
+  position: absolute; left: 38%; top: 29%; width: 10%; height: 3%;
+  background: radial-gradient(circle, #effffc 0 27%, #75d3f4 33% 43%, transparent 53%) 0 center / 28% 100% repeat-x;
+  animation: ap-signal .68s ease-out both; pointer-events: none;
+}
+.ap-cartoon {
+  position: absolute; left: 51.8%; top: 23.7%; width: 40.35%; height: 39.6%;
+  overflow: hidden; border-radius: 2px; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 16% 116%, #82d275 0 48%, transparent 49%),
+    radial-gradient(ellipse at 83% 123%, #74bf66 0 53%, transparent 54%),
+    radial-gradient(circle at 85% 19%, #fffab4 0 7%, transparent 7.5%),
+    linear-gradient(#75d7f7, #e0faff);
+}
+[data-step="3"] .ap-cartoon { animation: ap-screen-on .32s ease-out; }
+.ap-cloud { position: absolute; top: 17%; left: 12%; width: 22%; height: 11%; background: #fffdf4; border-radius: 50%; animation: ap-cloud 5s ease-in-out infinite alternate; }
+.ap-cloud--small { top: 32%; left: 47%; width: 14%; animation-direction: alternate-reverse; }
+.ap-cartoon-friend { position: absolute; bottom: 9%; height: 70%; width: 35%; transform-origin: 50% 95%; animation: ap-hop .76s ease-in-out infinite alternate; }
+.ap-cartoon-friend--0 { left: 14%; }
+.ap-cartoon-friend--1 { right: 13%; animation-delay: -.38s; }
+.ap-listen { justify-self: center; }
+@keyframes ap-spin { to { transform: rotate(1turn); } }
+@keyframes ap-breeze {
+  0% { opacity: 0; transform: translateX(20%) scaleX(.45); }
+  22% { opacity: .9; }
+  80% { opacity: .7; }
+  100% { opacity: 0; transform: translateX(-142%) scaleX(1.25); }
+}
+@keyframes ap-signal {
+  0% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(280%); }
+}
+@keyframes ap-cool { from { transform: rotate(1deg); } to { transform: rotate(-2.2deg); } }
+@keyframes ap-dance { from { transform: translateX(-3%) rotate(-6deg); } to { transform: translate(4%, -3%) rotate(6deg); } }
+@keyframes ap-hop { from { transform: rotate(-8deg); } to { transform: translateY(-15%) rotate(8deg); } }
+@keyframes ap-cloud { to { transform: translateX(40%); } }
+@keyframes ap-screen-on { from { opacity: 0; } to { opacity: 1; } }
+.ps-still .ap-scene *, .ps-still .ap-scene *::before { animation: none; }
+.ps-still .ap-air-line { opacity: .85; transform: translateX(-54%); }
+.ps-still .ap-signal { display: none; }
+@media (max-width: 600px) {
+  .ap-closeup { left: 1%; height: 76%; }
+  .ap-active { border-width: 2px; }
+  .ap-held--ready { width: 44px; min-height: 44px; }
+}

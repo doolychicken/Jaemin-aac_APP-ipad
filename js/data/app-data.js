@@ -455,6 +455,7 @@ const DATA = {
     playSchool_christmas: { title: "크리스마스 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "christmas" },
     playSchool_kiosk: { title: "식당 키오스크", helper: "", hero: [], items: [], layout: "playSchool", game: "kiosk" },
     playSchool_dishwash: { title: "설거지 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "dishwash" },
+    playSchool_appliances: { title: "거실 가전 켜기", helper: "", hero: [], items: [], layout: "playSchool", game: "appliances" },
     playSchool_watersteps: { title: "물 마시기 순서", helper: "", hero: [], items: [], layout: "playSchool", game: "watersteps" },
     playSchool_fryegg: { title: "계란프라이 만들기", helper: "", hero: [], items: [], layout: "playSchool", game: "fryegg" },
     playSchool_riceserving: { title: "밥통에서 밥 푸기", helper: "", hero: [], items: [], layout: "playSchool", game: "riceserving" },
