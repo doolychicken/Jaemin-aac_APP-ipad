@@ -6,7 +6,7 @@
 
 importScripts('./js/data/speech-manifest.js?v=543');
 
-const CACHE_VERSION = 'v543';
+const CACHE_VERSION = 'v544';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -62,6 +62,8 @@ const PRECACHE_ASSETS = [
   './images/face_sticker_book/photo-face-background.webp',
   './images/face_sticker_book/photo-face-stickers.webp',
   './images/face_sticker_book/photo-girl-background.webp',
+  './images/face_sticker_book/photo-girl-blank.webp',
+  './images/face_sticker_book/photo-girl-features.webp',
   './images/face_sticker_book/photo-girl-accessories.webp',
   './images/body_sticker_game/body-parts.webp',
   './images/body_sticker_game/body-back.webp',

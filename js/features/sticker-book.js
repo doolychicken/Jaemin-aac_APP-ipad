@@ -37,14 +37,27 @@
       (crop[2] - crop[0]) * catalog.width, (crop[3] - crop[1]) * catalog.height
     ] : [roomFrame[0], top, roomFrame[2], roomFrame[1] + roomFrame[3] - top];
     const { gridEl, appMainEl, spotlightViewEl, spotlightBtnEl, heroEl, helperEl, speak, playPuzzleSound } = deps;
+    function nextUnplaced(chapter, state) {
+      const next = chapter.pieces.findIndex(piece => !state.placed.includes(piece.id));
+      return next < 0 ? chapter.pieces.length : next;
+    }
     const saved = window.appStorage.load(KEY, { version: 1, sound: true, hints: true, progress: {} }, value => {
       if (!value || value.version !== 1 || typeof value.sound !== 'boolean' || typeof value.hints !== 'boolean'
         || !value.progress || typeof value.progress !== 'object' || Array.isArray(value.progress)) return false;
       return Object.entries(value.progress).every(([id, state]) => {
         const chapter = chapterById(id);
         if (!chapter || !state || !Number.isInteger(state.cursor) || state.cursor < 0
-          || !Array.isArray(state.placed) || new Set(state.placed).size !== state.placed.length
-          || state.cursor > state.placed.length || state.placed.length > state.cursor + 1) return false;
+          || !Array.isArray(state.placed) || new Set(state.placed).size !== state.placed.length) return false;
+        if (catalog.preservePlacedOnReorder) {
+          if (state.placed.some(id => !chapter.pieces.some(piece => piece.id === id))) return false;
+          // A saved match can still show its Next button if it occupies the same slot.
+          const current = chapter.pieces[state.cursor];
+          if (!current || current.id !== state.placed[state.placed.length - 1]) {
+            state.cursor = nextUnplaced(chapter, state);
+          }
+          return true;
+        }
+        if (state.cursor > state.placed.length || state.placed.length > state.cursor + 1) return false;
         const retired = catalog.retiredPieces?.[id];
         if (retired) {
           // Keep saved order and whether the child already advanced past the last sticker.
@@ -396,8 +409,10 @@
       const isRoutine = chapter.id === 'routines';
       const active = chapter.pieces[state.cursor];
       const last = state.cursor >= chapter.pieces.length ? chapter.pieces[chapter.pieces.length - 1] : active;
+      const portrait = chapter.completedPortrait;
+      const portraitComplete = portrait?.parts.every(id => state.placed.includes(id));
       const background = el('img', 'sb-room');
-      background.src = chapter.room || (isFixture || isRoutine ? catalog.empty : catalog.room);
+      background.src = (portraitComplete && portrait.image) || chapter.room || (isFixture || isRoutine ? catalog.empty : catalog.room);
       background.alt = '스티커를 붙이는 ' + roomName + ' 배경'; background.draggable = false;
       stage.appendChild(background);
       const layer = el('div', 'sb-piece-layer'); stage.appendChild(layer);
@@ -442,7 +457,8 @@
       } else {
         if (catalog.compose) catalog.chapters[0].pieces.forEach(piece => placedSprite(piece, layer));
         const visible = chapter.single ? (last ? [last] : []) : chapter.pieces;
-        visible.filter(piece => state.placed.includes(piece.id)).forEach(piece => placedSprite(piece, layer));
+        visible.filter(piece => state.placed.includes(piece.id) && (!portraitComplete || !portrait.parts.includes(piece.id)))
+          .forEach(piece => placedSprite(piece, layer));
       }
       return layer;
     }
@@ -550,7 +566,7 @@
       const footer = el('div', 'sb-footer');
       const undo = button('하나 되돌리기', () => {
         const last = state.placed.pop();
-        if (last) { state.cursor = chapter.pieces.findIndex(p => p.id === last); save(); render({ chapter: chapter.id }); }
+        if (last) { state.cursor = nextUnplaced(chapter, state); save(); render({ chapter: chapter.id }); }
       });
       undo.disabled = !state.placed.length;
       footer.append(undo, button('쉬어요', () => dialog('잠깐 쉬어요', '붙인 스티커는 그대로 있어요. 준비되면 이어서 해요.')),
@@ -569,8 +585,9 @@
       } else if (matched) {
         tray.classList.add('sb-tray--matched');
         tray.append(el('span', 'sb-star', '✓'), el('h2', '', piece.label), el('p', '', '잘 붙였어요'));
-        tray.append(button(state.cursor === chapter.pieces.length - 1 ? '완성 보기' : '다음 스티커', () => {
-          state.cursor++; save(); render({ chapter: chapter.id });
+        const next = nextUnplaced(chapter, state);
+        tray.append(button(next === chapter.pieces.length ? '완성 보기' : '다음 스티커', () => {
+          state.cursor = next; save(); render({ chapter: chapter.id });
         }, 'sb-button sb-primary sb-next'));
       } else {
         tray.append(el('span', 'sb-kicker', piece.positionCue || '이번 스티커'), el('h2', 'sb-piece-label', piece.label));
@@ -657,6 +674,7 @@
       const localEpoch = epoch;
       const urls = new Set([catalog.room, catalog.empty, ...chapter.pieces.map(p => p.image)]);
       if (chapter.room) urls.add(chapter.room);
+      if (chapter.completedPortrait) urls.add(chapter.completedPortrait.image);
       for (const prop of chapter.sceneProps || []) urls.add(prop.image);
       if (catalog.sharedStorage) {
         catalog.chapters.forEach(group => group.pieces.forEach(piece => urls.add(piece.image)));
