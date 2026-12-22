@@ -26,6 +26,7 @@
 const THERAPY_MAX_SELECT = 3;
 const BIG_TREE_CENTER = "큰나무병원";
 const PURME_CENTER = "푸르메병원";
+const COMMUNICATION_CENTER = "사람과소통";
 const THERAPY_PHOTO_CLASSES = {
   [BIG_TREE_CENTER]: ["언어", "작업", "음악"],
   [PURME_CENTER]: ["음악", "언어"]
@@ -36,15 +37,15 @@ const THERAPY_OPTIONS_BY_CENTER = {
   [BIG_TREE_CENTER]: [...THERAPY_PHOTO_CLASSES[BIG_TREE_CENTER], "인지"],
   "세브란스병원": ["언어", "작업", "연하", "물리"],
   [PURME_CENTER]: THERAPY_PHOTO_CLASSES[PURME_CENTER],
-  "사람과소통":  ["언어"]
+  [COMMUNICATION_CENTER]: ["언어"]
 };
 const THERAPY_CENTERS = Object.keys(THERAPY_OPTIONS_BY_CENTER);
 const THERAPY_CENTER_EMOJI = {
-  [BIG_TREE_CENTER]: "🌳", "세브란스병원": "🏥", [PURME_CENTER]: "🏥", "사람과소통": "🗣️"
+  [BIG_TREE_CENTER]: "🌳", "세브란스병원": "🏥", [PURME_CENTER]: "🏥", [COMMUNICATION_CENTER]: "🗣️"
 };
 const THERAPY_CENTER_IMAGE = {
   "세브란스병원": "./images/therapy_center_severance.png",
-  "사람과소통": "./images/therapy/communication_with_people.png"
+  [COMMUNICATION_CENTER]: COMMUNICATION_TEACHER_PHOTO
 };
 const THERAPY_CLASS_IMAGE = {
   "언어": "./images/therapy_class_speech.png",
@@ -70,6 +71,7 @@ function isTherapyPhotoPack(pack) {
 let therapyPhotoPack = window.appStorage.load(THERAPY_PHOTO_KEY, null, isTherapyPhotoPack);
 
 function therapyClassImage(center, name) {
+  if (center === COMMUNICATION_CENTER && name === "언어") return COMMUNICATION_TEACHER_PHOTO;
   if (THERAPY_PHOTO_CLASSES[center]?.includes(name)) {
     const photo = therapyPhotoPack?.images[center]?.[name];
     if (photo || center === PURME_CENTER) return photo;
@@ -146,7 +148,7 @@ const SCHEDULE_ACTIVITY_DEFS = [
   { type: "home",       label: "집",         shortLabel: "집",      image: "./images/home.png",                     emoji: "🏠" },
   { type: "큰나무",     label: "큰나무병원", shortLabel: "큰나무",  image: null,                                    emoji: "🌳" },
   { type: "세브란스",   label: "세브란스병원", shortLabel: "세브란스", image: "./images/therapy_center_severance.png", emoji: "🏥" },
-  { type: "사람과소통", label: "사람과소통", shortLabel: "소통",    image: "./images/therapy/communication_with_people.png", emoji: "🗣️" },
+  { type: COMMUNICATION_CENTER, label: COMMUNICATION_CENTER, shortLabel: "소통", image: COMMUNICATION_TEACHER_PHOTO, emoji: "🗣️" },
   { type: "mart",       label: "마트",       shortLabel: "마트",    image: "./images/outing_mart1.png",             emoji: "🛒" },
   { type: "bakery",     label: "빵가게",     shortLabel: "빵가게",  image: "./images/outing_bakery.png",            emoji: "🥐" },
   { type: "cafe",       label: "카페",       shortLabel: "카페",    image: "./images/places/cafe_with_dad.png",     emoji: "☕" },
@@ -172,7 +174,7 @@ const SCHEDULE_PERSON_DEFS = [
   { label: "세브란스 작업 선생님", image: null, emoji: "🖐️", groups: ["세브란스"] },
   { label: "세브란스 연하 선생님", image: null, emoji: "💧",  groups: ["세브란스"] },
   { label: "세브란스 물리 선생님", image: "./images/therapy/severance_physical_therapy.png", emoji: "🏃",  groups: ["세브란스"] },
-  { label: "사람과소통 선생님",   image: "./images/therapy/communication_with_people.png", emoji: "🗣️", groups: ["사람과소통"] },
+  { label: "사람과소통 선생님", image: COMMUNICATION_TEACHER_PHOTO, emoji: "🗣️", groups: [COMMUNICATION_CENTER] },
   { label: "담임선생님",        image: "./images/school_homeroom_teacher.png",       emoji: "👩‍🏫", groups: ["school"] },
   { label: "건민",             image: "./images/school_friends_건민.png",            emoji: "🧒",  groups: ["school"] },
   { label: "동하",             image: "./images/school_friends_동하.png",            emoji: "🧒",  groups: ["school"] },

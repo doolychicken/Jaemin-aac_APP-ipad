@@ -32,6 +32,7 @@ function photoAacCard(label, assetName, directory = "./images/photo_aac/") {
 }
 
 const SCHOOL_PLACE_CARD = photoAacCard("학교", "outing_school1.png", "./images/");
+const COMMUNICATION_TEACHER_PHOTO = "./images/person/사람과소통 김지은선생님1.png";
 
 const PHOTO_AAC_CELEBRATION = {
   birthday: photoAacCard("생일 축하해요", "birthday-celebration.webp"),
@@ -390,7 +391,7 @@ const DATA = {
         calltaxi: { label: "장애인 콜택시", speech: "장애인 콜택시를 타요", image: "./images/transport_calltaxi.png" },
         bignamu: { label: "강서 큰나무 병원", speech: "강서 큰나무 병원에 가요", symbol: "🏥" },
         taxi: { label: "택시", speech: "택시를 타요", image: "./images/taxi.png" },
-        communication: { label: "사람과소통", speech: "사람과소통에 가요", image: "./images/therapy/communication_with_people.png" },
+        communication: { label: "사람과소통", speech: "사람과소통에 가요", image: COMMUNICATION_TEACHER_PHOTO },
         walk: { label: "걸어가기", speech: "걸어서 가요", image: "./images/transport_walk.png" },
         severance: { label: "세브란스병원", speech: "세브란스병원에 가요", image: "./images/therapy_center_severance.png" },
         purme: { label: "푸르메 재활병원", speech: "푸르메 재활병원에 가요", symbol: "🏥" },
@@ -685,7 +686,7 @@ const DATA = {
         { label: "활동보조 선생님", image: "./images/outing_person_activity_support.png" },
         { label: "담임선생님", image: "./images/school_homeroom_teacher.png" },
         { label: "실무사 선생님", icon: "👩‍🏫" },
-        { label: "사람과소통 김지은 선생님", image: "./images/person/사람과소통 김지은선생님1.png", imageFit: "cover" },
+        { label: "사람과소통 김지은 선생님", image: COMMUNICATION_TEACHER_PHOTO, imageFit: "cover" },
         { label: "큰나무병원 선생님", image: "./images/therapy_class_cognitive.png" },
         { label: "세브란스 병원 선생님", image: "./images/therapy_center_severance.png" }
       ],
@@ -739,7 +740,7 @@ const DATA = {
         { label: "활동보조 선생님", image: "./images/outing_person_activity_support.png" },
         { label: "담임선생님", image: "./images/school_homeroom_teacher.png" },
         { label: "실무사 선생님", icon: "👩‍🏫" },
-        { label: "사람과소통 김지은 선생님", image: "./images/person/사람과소통 김지은선생님1.png", imageFit: "cover" },
+        { label: "사람과소통 김지은 선생님", image: COMMUNICATION_TEACHER_PHOTO, imageFit: "cover" },
         { label: "큰나무병원 선생님", image: "./images/therapy_class_cognitive.png" },
         { label: "세브란스 병원 선생님", image: "./images/therapy_center_severance.png" },
         { label: "건민", image: "./images/school_friends_건민.png" },
