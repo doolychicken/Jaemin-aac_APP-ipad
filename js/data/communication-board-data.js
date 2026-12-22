@@ -64,9 +64,6 @@
       spoken: '타요', particle: '', items: vehicles },
     { id: 'watch', ...photo('보고 싶어요', 'photo_aac/routine_ai_tv_bebefinn.jpg'),
       items: [tv, photo('유튜브', 'youtube.png')] },
-    { id: 'do', ...photo('하고 싶어요', 'photo_aac/feelings_hobbies_16.jpg'),
-      items: [photo('공놀이', 'photo_aac/feelings_hobbies_16.jpg'), photo('공부', 'photo_aac/feelings_hobbies_15.jpg'),
-        photo('양치', 'brush.png')] },
     { id: 'give', ...photo('주세요', 'communication_board/give-photo.webp'), particle: '',
       items: [rice, banana, tart, juice, water, milk, ipad, shoe] }
   ];
