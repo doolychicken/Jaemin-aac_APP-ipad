@@ -13,6 +13,7 @@
     kidswardrobe: [.012, .012, .99, .99],
     linen: [.10, .025, .93, .955],
     dress: [.31, 0, .68, .985],
+    face: [.11, 0, .89, 1],
     tray: [.015, .05, .99, .94]
   };
 
@@ -23,6 +24,7 @@
     const roomName = catalog.label || '화장실';
     const navKey = catalog.nav || 'stickerBathroom';
     const isKitchen = catalog.id === 'kitchen';
+    const matchPlacementPreview = catalog.id === 'face';
     const controls = document.getElementById('stickerControls');
     const roomFrame = catalog.sceneCrop || [0, 0, catalog.width, catalog.height];
     const fridge = isKitchen && catalog.chapters[0].pieces.find(piece => piece.id === 'fridge');
@@ -613,13 +615,15 @@
         attachDrag(card, stage, target, piece, accept, select);
       }
       if (controls) tray.prepend(status);
+      const preview = matchPlacementPreview ? tray.querySelector('.sb-card .sb-sprite') : null;
       const resize = () => {
         const rect = canvasWrap.getBoundingClientRect();
         const [left, top, frameWidth, frameHeight] = frame;
         const width = Math.max(1, Math.min(rect.width, rect.height * frameWidth / frameHeight));
         const naturalHeight = width * frameHeight / frameWidth;
         // Use spare vertical space while keeping every placement in view.
-        const fillHeight = window.matchMedia('(min-width: 601px) and (orientation: landscape)').matches;
+        const fillHeight = !matchPlacementPreview
+          && window.matchMedia('(min-width: 601px) and (orientation: landscape)').matches;
         const height = fillHeight ? Math.max(1, Math.min(rect.height, isKitchen ? Infinity : naturalHeight * 1.32)) : naturalHeight;
         const verticalScale = height / naturalHeight;
         stage.style.width = width + 'px'; stage.style.height = height + 'px';
@@ -629,8 +633,15 @@
         const target = stage.querySelector('.sb-target');
         if (target) {
           const [x, y, w, h] = displayBounds(piece);
-          sizeDropTarget(target, [(x * catalog.width - left) / frameWidth, (y * catalog.height - top) / frameHeight,
-            w * catalog.width / frameWidth, h * catalog.height / frameHeight], width, height, verticalScale);
+          const bounds = [(x * catalog.width - left) / frameWidth, (y * catalog.height - top) / frameHeight,
+            w * catalog.width / frameWidth, h * catalog.height / frameHeight];
+          sizeDropTarget(target, bounds, width, height, verticalScale);
+          if (preview) {
+            const artWidth = bounds[2] * width;
+            const artHeight = bounds[3] * height;
+            preview.style.aspectRatio = `${artWidth} / ${artHeight}`;
+            preview.style.width = `min(${artWidth}px, 100cqw, ${100 * artWidth / artHeight}cqh)`;
+          }
         }
       };
       observer = new ResizeObserver(resize); observer.observe(canvasWrap); resize();
