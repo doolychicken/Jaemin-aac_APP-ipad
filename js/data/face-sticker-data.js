@@ -6,6 +6,7 @@
   const room = assets + 'blank-face.webp';
   const cover = assets + 'cover.webp';
   const photoRoom = assets + 'photo-face-background.webp';
+  const girlRoom = assets + 'photo-girl-background.webp';
   const width = 1448;
   const height = 1086;
   // Positions are measured on a 610 × 458 preview of the face background.
@@ -49,6 +50,21 @@
   const photoGlasses = photoSticker(glasses, [0, 600, 469, 167], [191, 146, 227, 79]);
   const photoHat = photoSticker(hat, [480, 600, 349, 238], [174, 4, 262, 128]);
 
+  // Accessory placement coordinates are measured directly on the portrait.
+  function accessory(id, label, crop, [x, y, w, h], positionCue, previewScale = 1) {
+    return {
+      id, label, crop, image: assets + 'photo-girl-accessories.webp', sheet: [1536, 1024],
+      target: [x / width, y / height, w / width, h / height], fit: true, positionCue, previewScale
+    };
+  }
+  const girlAccessories = [
+    accessory('headband', '머리띠', [38, 553, 433, 423], [481, 119, 481, 240], '머리 위'),
+    accessory('hairpin', '머리핀', [1084, 150, 387, 196], [848, 351, 124, 63], '머리 옆', 2),
+    accessory('left-earring', '귀걸이', [183, 151, 151, 239], [486, 602, 40, 65], '화면 왼쪽 귀', 4),
+    accessory('right-earring', '귀걸이', [692, 151, 151, 239], [910, 601, 40, 65], '화면 오른쪽 귀', 4),
+    accessory('necklace', '목걸이', [560, 581, 415, 382], [560, 814, 327, 184], '목 아래')
+  ];
+
   window.STICKER_BOOKS.push({
     id: 'face',
     nav: 'stickerFace',
@@ -66,7 +82,9 @@
       { id: 'photoShortHair', title: '실물 사진 · 짧은 머리', subtitle: '사진 속 얼굴을 완성해요.', room: photoRoom,
         pieces: [...photoFeatures, photoStraight, photoGlasses, photoHat] },
       { id: 'photoWavyHair', title: '실물 사진 · 물결 머리', subtitle: '물결 머리 사진으로 꾸며요.', room: photoRoom,
-        pieces: [...photoFeatures, photoWavy, photoGlasses, photoHat] }
+        pieces: [...photoFeatures, photoWavy, photoGlasses, photoHat] },
+      { id: 'photoGirl', title: '실물 사진 · 여자아이', subtitle: '머리띠, 머리핀, 귀걸이, 목걸이를 붙여요.',
+        room: girlRoom, thumbnail: girlRoom, pieces: girlAccessories }
     ],
     completeMessage: '얼굴 꾸미기를 완성했어요!'
   });

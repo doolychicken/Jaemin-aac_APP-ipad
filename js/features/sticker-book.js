@@ -142,7 +142,7 @@
       return svg;
     }
     function displayBounds(piece) {
-      if (catalog.sharedStorage || piece.nameLabelX !== undefined) return piece.target;
+      if (catalog.sharedStorage || matchPlacementPreview || piece.nameLabelX !== undefined) return piece.target;
       const [x, y, w, h] = piece.target;
       // Keep the remotes within the console surface and the air conditioner's front panel.
       if (catalog.id === 'living' && ['remote', 'acremote', 'flowering-pot', 'watering-can', 'plant-sprayer'].includes(piece.id)) {
@@ -295,12 +295,17 @@
       const photo = coverPhoto(catalog);
       cover.append(photo, el('span', 'sb-cover-caption', '우리 아이의 ' + roomName + ' 스티커북'));
       layout.append(cover);
-      const choices = el('div', 'sb-chapters');
+      const choices = el('div', catalog.id === 'face' ? 'sb-chapters sb-chapters--face' : 'sb-chapters');
       catalog.chapters.forEach((item, index) => {
         const state = stateFor(item.id);
         const card = button('', () => go(navKey + '_' + item.id, item.title), 'sb-chapter');
         card.dataset.chapter = item.id;
-        card.append(el('span', 'sb-chapter-number', String(index + 1)));
+        if (item.thumbnail) {
+          const thumbnail = el('img', 'sb-chapter-thumbnail');
+          thumbnail.src = item.thumbnail;
+          thumbnail.alt = '';
+          card.append(thumbnail);
+        } else card.append(el('span', 'sb-chapter-number', String(index + 1)));
         const copy = el('span', 'sb-chapter-copy');
         copy.append(el('strong', '', item.title), el('span', '', item.subtitle));
         const count = state.placed.length;
@@ -644,7 +649,7 @@
             const artWidth = bounds[2] * width;
             const artHeight = bounds[3] * height;
             preview.style.aspectRatio = `${artWidth} / ${artHeight}`;
-            preview.style.width = `min(${artWidth}px, 100cqw, ${100 * artWidth / artHeight}cqh)`;
+            preview.style.width = `min(${artWidth * (piece.previewScale ?? 1)}px, 100cqw, ${100 * artWidth / artHeight}cqh)`;
           }
         }
       };
