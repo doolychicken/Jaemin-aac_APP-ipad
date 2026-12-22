@@ -67,7 +67,7 @@
     { id: 'do', ...photo('하고 싶어요', 'photo_aac/feelings_hobbies_16.jpg'),
       items: [photo('공놀이', 'photo_aac/feelings_hobbies_16.jpg'), photo('공부', 'photo_aac/feelings_hobbies_15.jpg'),
         photo('양치', 'brush.png')] },
-    { id: 'give', ...photo('주세요', 'photo_aac/actions_05.jpg'), particle: '',
+    { id: 'give', ...photo('주세요', 'communication_board/give-photo.webp'), particle: '',
       items: [rice, banana, tart, juice, water, milk, ipad, shoe] }
   ];
   const library = [
