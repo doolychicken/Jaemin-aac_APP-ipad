@@ -25,6 +25,7 @@
     const navKey = catalog.nav || 'stickerBathroom';
     const isKitchen = catalog.id === 'kitchen';
     const matchPlacementPreview = catalog.id === 'face';
+    const speakPartOnPlacement = ['face', 'body'].includes(catalog.id);
     const controls = document.getElementById('stickerControls');
     const roomFrame = catalog.sceneCrop || [0, 0, catalog.width, catalog.height];
     const fridge = isKitchen && catalog.chapters[0].pieces.find(piece => piece.id === 'fridge');
@@ -606,8 +607,11 @@
           if (accepted || epoch !== localEpoch || !ready || root.querySelector('.sb-modal')) return;
           accepted = true; state.placed.push(piece.id); save();
           if (saved.sound) {
-            playPuzzleSound('success');
-            say(piece.nameLabelX !== undefined ? piece.label : '잘했어요');
+            if (speakPartOnPlacement) say(piece.label);
+            else {
+              playPuzzleSound('success');
+              say('잘했어요');
+            }
           }
           render({ chapter: chapter.id });
           root.querySelector('.sb-next')?.focus({ preventScroll: true });
