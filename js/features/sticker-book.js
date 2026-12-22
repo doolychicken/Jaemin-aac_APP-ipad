@@ -553,7 +553,11 @@
       else root.append(footer);
       if (done) {
         tray.classList.add('sb-tray--complete');
-        tray.append(el('span', 'sb-star', '★'), el('h2', '', '다 붙였어요!'), el('p', '', '하나씩, 정말 잘했어요.'), button('다른 활동', menu, 'sb-button sb-primary'));
+        const nextChapter = chapterById(chapter.nextChapter);
+        const next = nextChapter
+          ? button(nextChapter.title + ' 보기', () => go(navKey + '_' + nextChapter.id, nextChapter.title), 'sb-button sb-primary')
+          : button('다른 활동', menu, 'sb-button sb-primary');
+        tray.append(el('span', 'sb-star', '★'), el('h2', '', '다 붙였어요!'), el('p', '', '하나씩, 정말 잘했어요.'), next);
       } else if (matched) {
         tray.classList.add('sb-tray--matched');
         tray.append(el('span', 'sb-star', '✓'), el('h2', '', piece.label), el('p', '', '잘 붙였어요'));

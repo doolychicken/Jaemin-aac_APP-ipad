@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=527');
+importScripts('./js/data/speech-manifest.js?v=540');
 
-const CACHE_VERSION = 'v539';
+const CACHE_VERSION = 'v540';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -62,6 +62,8 @@ const PRECACHE_ASSETS = [
   './images/face_sticker_book/photo-face-background.webp',
   './images/face_sticker_book/photo-face-stickers.webp',
   './images/body_sticker_game/body-parts.webp',
+  './images/body_sticker_game/body-back.webp',
+  './images/body_sticker_game/body-head-face.webp',
   './images/sticker_food/drinks.png',
   './images/sticker_food/produce.png',
   './images/sticker_food/meals.png',
