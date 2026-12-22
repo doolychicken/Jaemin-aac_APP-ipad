@@ -160,6 +160,9 @@
 .ps-quantity img { width: 100%; height: 45px; object-fit: contain; mix-blend-mode: multiply; }
 .ps-pair-check { position: absolute; right: 10px; top: 8px; border-radius: 50%; width: 25px; height: 25px; background: #39784d; color: white; font-size: 18px; display: grid; place-items: center; }
 .ps-pair-status { min-height: 24px; margin: 0; text-align: center; color: #46695b; font-weight: 700; }
+.ps-animal-column-label { margin: 0; text-align: center; font-size: 17px; }
+.ps-animal-pairs .ps-pair-face img { height: clamp(90px, 17dvh, 158px); }
+.ps-animal-pairs.ps-three-pairs .ps-pair-face img { height: clamp(60px, 10dvh, 112px); }
 .ps-memory-board { display: grid; grid-template-columns: repeat(var(--pairs), minmax(0, 1fr)); gap: 14px; width: min(820px, 100%); align-self: center; }
 .ps-memory-card { min-height: 158px; background: #427b74; border-color: #6eaaa0; box-shadow: 0 5px 0 #27594f; }
 .ps-memory-card.is-revealed { background: #fff; border-color: #d7e3d7; }

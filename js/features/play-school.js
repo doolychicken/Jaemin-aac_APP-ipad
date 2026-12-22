@@ -28,6 +28,8 @@
     { id: 'photosentences', title: '사진으로 문장 만들기', subtitle: '우리 사진으로 낱말과 동사를 붙여요', image: './images/play_rice/eating-rice.webp', tone: 'mint', group: 'study', rounds: 3 },
     { id: 'symbolsentences', title: '그림카드로 문장 만들기', subtitle: '먹고 싶은 음식 카드를 골라요', image: './images/play_sentences/eat.webp', tone: 'peach', group: 'study', rounds: 1 },
     { id: 'communication', title: '사진 의사소통판', subtitle: '원하는 사진을 골라 상대에게 전달해요', image: './images/play_rice/eating-rice.webp', tone: 'mint', group: 'study' },
+    { id: 'animals', title: '동물 짝 맞추기', subtitle: '동물 사진과 그림을 연결해요', image: './images/play_animals/dog-photo.webp', tone: 'mint', group: 'pairs' },
+    { id: 'symbolmatching', nav: 'studySymbolMatchingMenu', title: '상징 매칭', subtitle: '그림을 보고 맞는 말을 골라요', image: './images/birthday.png', tone: 'lavender', group: 'pairs' },
     { id: 'numbers', title: '숫자 짝 맞추기', subtitle: '숫자와 자동차 수를 연결해요', badge: '1 2 3', tone: 'blue', group: 'pairs' },
     { id: 'pairs', title: '그림 짝 맞추기', subtitle: '끌어서 같은 그림을 연결해요', badge: '● ●', tone: 'mint', group: 'pairs' },
     { id: 'memory', title: '기억 카드 놀이', subtitle: '카드를 뒤집어 같은 짝을 찾아요', badge: '★ ?', tone: 'lavender', group: 'pairs' },
@@ -56,7 +58,14 @@
   ];
   const KEY = 'jaemin-play-school-v1';
   const DEFAULTS = { choices: 2, rounds: 3, motion: 'slow', vocabulary: 'familiar', sound: true, numberRange: 3 };
-  const PAIR_GAMES = ['numbers', 'pairs', 'memory'];
+  const PAIR_GAMES = ['animals', 'numbers', 'pairs', 'memory'];
+  const ANIMALS = [
+    ['dog', '강아지'], ['cat', '고양이'], ['rabbit', '토끼'],
+    ['elephant', '코끼리'], ['giraffe', '기린'], ['lion', '사자']
+  ].map(([id, label]) => ({
+    id, label, image: './images/play_animals/' + id + '-photo.webp',
+    drawing: './images/play_animals/' + id + '-drawing.webp'
+  }));
 
   window.createPlaySchoolFeature = function (deps) {
     const { gridEl, appMainEl, spotlightViewEl, spotlightBtnEl, heroEl, helperEl, speak, render, pushScreen } = deps;
@@ -223,7 +232,7 @@
     function button(text, action, className = 'ps-control') {
       const node = element('button', className, text);
       node.type = 'button';
-      node.addEventListener('click', () => { if (performance.now() >= Number(node.dataset.suppressClickUntil || 0)) action(); });
+      node.addEventListener('click', event => { if (performance.now() >= Number(node.dataset.suppressClickUntil || 0)) action(event); });
       return node;
     }
     function photo(item, className = 'ps-photo') {
@@ -414,7 +423,9 @@
         const pool = id === 'numbers'
           ? Array.from({ length: settings.numberRange }, (_, i) => ({ id: String(i + 1), label: String(i + 1), number: i + 1 }))
           : [ITEMS[3], ITEMS[0], ITEMS[4], ITEMS[2], ITEMS[5]];
-        state.pairItems = Array.from({ length: settings.choices }, (_, i) => pool[(state.round + i) % pool.length]);
+        const start = state.round * settings.choices;
+        state.pairItems = id === 'animals' ? ANIMALS.slice(start, start + settings.choices)
+          : Array.from({ length: settings.choices }, (_, i) => pool[(state.round + i) % pool.length]);
         state.left = shuffled(state.pairItems);
         state.right = shuffled(state.pairItems);
         state.matched = [];
@@ -448,6 +459,7 @@
       if (state.id === 'family') return state.target.label + ' 찾아주세요';
       if (state.id === 'name') return '글자를 끌어서 파란 칸에 놓아요';
       if (state.id === 'numbers') return '숫자를 끌어서 자동차 수와 맞춰요';
+      if (state.id === 'animals') return '같은 동물을 찾아요';
       if (state.id === 'pairs') return '그림을 끌어서 같은 짝에 놓아요';
       if (state.id === 'memory') return '카드 두 장을 눌러 같은 짝을 찾아요';
       if (state.id === 'drive') return '출발을 누르면 자동차가 지나가요';
@@ -476,7 +488,7 @@
       say('이 그림을 함께 찾아요');
       render();
     }
-    function answer(id) {
+    function answer(id, rewardSpeech) {
       if (!state || state.phase !== 'question' || state.paused) return;
       tasks.clear();
       if (state.id !== 'drive' && id !== state.target.id) {
@@ -497,12 +509,14 @@
       }
       state.phase = 'reward';
       save();
-      if (state.id === 'peoplenames') say(state.target.label);
+      if (rewardSpeech) say(rewardSpeech);
+      else if (state.id === 'peoplenames') say(state.target.label);
       else say(state.id === 'drive' ? '자동차 출발' : state.id === 'name' ? '내 이름은 홍재민이야' : '찾았어요. 잘했어요');
       render();
     }
     function roundLimit() {
       if (state.christmasDecoration) return 1;
+      if (state.id === 'animals') return Math.ceil(ANIMALS.length / settings.choices);
       return state.id === 'peoplenames' ? state.people.length : GAMES.find(game => game.id === state.id)?.rounds || settings.rounds;
     }
     function next() {
@@ -547,9 +561,10 @@
       state.matched.push(id);
       state.selected = null;
       state.openCards = [];
-      state.pairMessage = '짝을 찾았어요!';
-      if (state.matched.length === state.pairItems.length) answer('board');
-      else { say('짝을 찾았어요'); render(); }
+      const animal = state.id === 'animals' && state.pairItems.find(item => item.id === id);
+      state.pairMessage = animal ? animal.label + ' 짝을 찾았어요!' : '짝을 찾았어요!';
+      if (state.matched.length === state.pairItems.length) answer('board', animal?.label);
+      else { say(animal ? animal.label : '짝을 찾았어요'); render(); }
     }
     function dropPair(id, targetId) {
       if (!state || state.paused || state.phase !== 'question' || state.matched.includes(id) || state.matched.includes(targetId)) return;
@@ -583,7 +598,9 @@
       return face;
     }
     function renderPairs() {
+      const animals = state.id === 'animals';
       gridEl.classList.add('ps-pair-game');
+      gridEl.classList.toggle('ps-animal-pairs', animals);
       gridEl.classList.toggle('ps-three-pairs', settings.choices === 3);
       gridEl.appendChild(element('h2', 'ps-question', prompt()));
       const meter = element('div', 'ps-pair-meter', state.matched.length + ' / ' + state.pairItems.length + ' 짝');
@@ -611,33 +628,55 @@
         const board = element('div', 'ps-pair-board');
         ['left', 'right'].forEach(side => {
           const column = element('div', 'ps-pair-column');
+          if (animals) column.appendChild(element('h3', 'ps-animal-column-label', side === 'left' ? '동물 사진' : '동물 그림'));
           state[side].forEach(item => {
             const matched = state.matched.includes(item.id);
             const selected = state.selected?.side === side && state.selected.id === item.id;
             const hinted = state.hint && state.selected?.id === item.id;
-            const card = button('', () => {}, 'ps-pair-card' + (matched ? ' is-matched' : ' ps-drop-target') + (selected ? ' is-selected' : '') + (hinted ? ' ps-hint' : ''));
+            function selectCard() {
+              if (state.selected && state.selected.side !== side) {
+                dropPair(state.selected.id, item.id);
+              } else {
+                tasks.clear();
+                state.selected = { side, id: item.id };
+                say(item.label);
+                render();
+                gridEl.querySelector(`[data-side="${side}"][data-pair="${item.id}"]`)?.focus({ preventScroll: true });
+              }
+            }
+            const card = button('', event => {
+              if (animals && event.detail === 0) selectCard();
+            }, 'ps-pair-card' + (matched ? ' is-matched' : ' ps-drop-target') + (selected ? ' is-selected' : '') + (hinted ? ' ps-hint' : ''));
             card.dataset.side = side; card.dataset.pair = item.id;
             card.disabled = matched;
             card.setAttribute('aria-pressed', String(selected));
             card.setAttribute('aria-label', (side === 'left' ? '왼쪽 ' : '오른쪽 ') + (item.number && side === 'right' ? '자동차 ' + item.number + '대' : item.label) + (matched ? ' 짝 완료' : ''));
-            card.appendChild(pairFace(item, side === 'right'));
+            const art = animals && side === 'right' ? { ...item, image: item.drawing } : item;
+            card.appendChild(pairFace(art, side === 'right' && !animals));
             if (matched) card.appendChild(element('span', 'ps-pair-check', '✓'));
             if (!matched) drag(card, (x, y) => {
               const target = dropTarget([...gridEl.querySelectorAll('.ps-pair-card:not(:disabled)')].filter(node => node.dataset.side !== side), x, y);
               if (target) dropPair(item.id, target.dataset.pair);
-            }, () => [...gridEl.querySelectorAll('.ps-pair-card:not(:disabled)')].filter(node => node.dataset.side !== side));
+            }, () => [...gridEl.querySelectorAll('.ps-pair-card:not(:disabled)')].filter(node => node.dataset.side !== side),
+            animals ? selectCard : undefined);
             column.appendChild(card);
           });
           board.appendChild(column);
         });
         gridEl.appendChild(board);
       }
-      const status = element('p', 'ps-pair-status', state.pairMessage || (state.id === 'memory' ? '카드 두 장을 하나씩 눌러요' : '조각을 끌어서 반대쪽 짝에 놓아요'));
+      const instruction = animals ? '같은 동물 카드 두 장을 누르거나 연결해요'
+        : state.id === 'memory' ? '카드 두 장을 하나씩 눌러요' : '조각을 끌어서 반대쪽 짝에 놓아요';
+      const status = element('p', 'ps-pair-status', state.pairMessage || instruction);
       status.setAttribute('role', 'status');
       gridEl.appendChild(status);
       const assist = element('div', 'ps-assist');
-      assist.appendChild(button('다시 듣기', () => say(prompt())));
-      assist.appendChild(button('도와주세요', hint));
+      if (state.phase === 'reward') {
+        assist.appendChild(button(state.round + 1 === roundLimit() ? '다 했어요' : '다음', next, 'ps-primary'));
+      } else {
+        assist.appendChild(button('다시 듣기', () => say(prompt())));
+        assist.appendChild(button('도와주세요', hint));
+      }
       gridEl.appendChild(assist);
       gridEl.appendChild(footer());
       if (!state.prompted) {
@@ -645,7 +684,7 @@
         tasks.setTimeout(() => { if (state && !state.paused && state.phase === 'question') say(prompt()); }, 200);
       }
     }
-    function drag(source, onDrop, targets = () => [...gridEl.querySelectorAll('.ps-drop-target')]) {
+    function drag(source, onDrop, targets = () => [...gridEl.querySelectorAll('.ps-drop-target')], onTap) {
       source.classList.add('ps-draggable');
       source.addEventListener('pointerdown', event => {
         if (event.button !== 0 || event.isPrimary === false || !state || state.phase !== 'question' || state.paused || dragCleanup) return;
@@ -691,6 +730,7 @@
           const dropped = !!ghost && ev.type === 'pointerup';
           clean();
           if (dropped) onDrop(ev.clientX, ev.clientY);
+          else if (ev.type === 'pointerup') onTap?.();
         };
         dragCleanup = clean;
         source.addEventListener('pointermove', move);
@@ -940,6 +980,7 @@
         gridEl.appendChild(footer());
         return;
       }
+      if (game.id === 'animals') { renderPairs(); return; }
       if (game.id === 'peoplenames') { renderPeopleNames(); return; }
       if (activityViews[game.id]) {
         const board = element('div', 'ps-activity');

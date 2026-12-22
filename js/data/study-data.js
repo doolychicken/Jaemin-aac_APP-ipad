@@ -83,7 +83,6 @@ function buildStudyScreensMap() {
     { label: "사람",   nav: "studyPeople",     image: "./images/outing_person_me.png" },
     { label: "얼굴", nav: "studyFacePartsMenu", image: "./images/face_game/jaemin_face_complete.png" },
     { label: "신체 이름 맞추기", nav: "stickerBody", image: "./images/body_sticker_game/body-parts.webp" },
-    { label: "상징 매칭", nav: "studySymbolMatchingMenu", image: "./images/birthday.png" },
     { label: "탈것",   nav: "studyVehicles",   image: "./images/transport_bus.png" },
     { label: "분리수거", nav: "studyRecyclingGame", image: "./images/recycling_station.png" },
     { label: "신호등", nav: "studyTrafficLightGame", image: "./images/traffic_game/traffic_tile.jpg" },

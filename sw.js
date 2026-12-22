@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=543');
+importScripts('./js/data/speech-manifest.js?v=545');
 
-const CACHE_VERSION = 'v544';
+const CACHE_VERSION = 'v545';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -188,6 +188,18 @@ const PRECACHE_ASSETS = [
   './images/play_christmas/seated-santa.webp',
   './images/play_christmas/sleigh-team.webp',
   './images/play_christmas/sleigh-snowfield.webp',
+  './images/play_animals/dog-photo.webp',
+  './images/play_animals/dog-drawing.webp',
+  './images/play_animals/cat-photo.webp',
+  './images/play_animals/cat-drawing.webp',
+  './images/play_animals/rabbit-photo.webp',
+  './images/play_animals/rabbit-drawing.webp',
+  './images/play_animals/elephant-photo.webp',
+  './images/play_animals/elephant-drawing.webp',
+  './images/play_animals/giraffe-photo.webp',
+  './images/play_animals/giraffe-drawing.webp',
+  './images/play_animals/lion-photo.webp',
+  './images/play_animals/lion-drawing.webp',
   './images/play_rice/counter.webp',
   './images/play_rice/dining.webp',
   './images/play_rice/eating-rice.webp',

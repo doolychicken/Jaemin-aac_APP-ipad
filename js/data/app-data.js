@@ -482,6 +482,7 @@ const DATA = {
     playSchool_symbolsentences: { title: "그림카드로 문장 만들기", helper: "", hero: [], items: [], layout: "playSchool", game: "symbolsentences" },
     playSchool_communication: { title: "사진 의사소통판", helper: "", hero: [], items: [], layout: "playSchool", game: "communication" },
     playSchool_numbers: { title: "숫자 짝 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "numbers" },
+    playSchool_animals: { title: "동물 짝 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "animals" },
     playSchool_pairs: { title: "그림 짝 맞추기", helper: "", hero: [], items: [], layout: "playSchool", game: "pairs" },
     playSchool_memory: { title: "기억 카드 놀이", helper: "", hero: [], items: [], layout: "playSchool", game: "memory" },
     playSchool_drive: { title: "자동차 출발", helper: "", hero: [], items: [], layout: "playSchool", game: "drive" },
