@@ -24,11 +24,23 @@
       setupImageElement
     } = ctx;
 const THERAPY_MAX_SELECT = 3;
+const BIG_TREE_CENTER = "큰나무병원";
+const PURME_CENTER = "푸르메병원";
+const THERAPY_PHOTO_CLASSES = {
+  [BIG_TREE_CENTER]: ["언어", "작업", "음악"],
+  [PURME_CENTER]: ["음악", "언어"]
+};
+const THERAPY_PHOTO_KEY = "jaemin-therapy-photos-v1";
 const THERAPY_OPTIONS = ["언어", "인지", "음악", "연하", "작업", "물리"];
 const THERAPY_OPTIONS_BY_CENTER = {
-  "큰나무병원":  ["언어", "인지", "음악"],
+  [BIG_TREE_CENTER]: [...THERAPY_PHOTO_CLASSES[BIG_TREE_CENTER], "인지"],
   "세브란스병원": ["언어", "작업", "연하", "물리"],
+  [PURME_CENTER]: THERAPY_PHOTO_CLASSES[PURME_CENTER],
   "사람과소통":  ["언어"]
+};
+const THERAPY_CENTERS = Object.keys(THERAPY_OPTIONS_BY_CENTER);
+const THERAPY_CENTER_EMOJI = {
+  [BIG_TREE_CENTER]: "🌳", "세브란스병원": "🏥", [PURME_CENTER]: "🏥", "사람과소통": "🗣️"
 };
 const THERAPY_CENTER_IMAGE = {
   "세브란스병원": "./images/therapy_center_severance.png",
@@ -44,6 +56,78 @@ const THERAPY_CLASS_EMOJI = {
   "언어": "🗣️", "인지": "🧠", "음악": "🎵",
   "연하": "💧", "작업": "🖐️", "물리": "🏃"
 };
+
+function isTherapyPhotoPack(pack) {
+  return pack?.version === 1 && Object.entries(THERAPY_PHOTO_CLASSES).every(([center, names]) =>
+    names.every((name) => {
+      const source = pack.images?.[center]?.[name];
+      return typeof source === "string" && source.length <= 500000
+        && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(source);
+    })
+  );
+}
+
+let therapyPhotoPack = window.appStorage.load(THERAPY_PHOTO_KEY, null, isTherapyPhotoPack);
+
+function therapyClassImage(center, name) {
+  if (THERAPY_PHOTO_CLASSES[center]?.includes(name)) {
+    const photo = therapyPhotoPack?.images[center]?.[name];
+    if (photo || center === PURME_CENTER) return photo;
+  }
+  return THERAPY_CLASS_IMAGE[name];
+}
+
+function appendTherapyPhotoImport(center) {
+  if (!THERAPY_PHOTO_CLASSES[center]) return;
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = ".json,application/json";
+  picker.hidden = true;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn";
+  button.textContent = "치료 사진 불러오기";
+  button.addEventListener("click", () => picker.click());
+  const status = document.createElement("span");
+  status.style.gridColumn = "1 / -1";
+  status.setAttribute("role", "status");
+  const prompt = "치료 사진 모음 파일을 선택해 주세요.";
+  status.textContent = therapyPhotoPack ? "이 기기에 치료 사진이 저장되어 있어요." : "";
+  status.hidden = !therapyPhotoPack;
+  picker.addEventListener("change", async () => {
+    const file = picker.files[0];
+    if (!file) return;
+    button.disabled = true;
+    try {
+      if (file.size > 2600000) throw new Error(prompt);
+      const pack = JSON.parse(await file.text());
+      if (!isTherapyPhotoPack(pack)) throw new Error(prompt);
+      const images = Object.fromEntries(Object.entries(THERAPY_PHOTO_CLASSES).map(([hospital, names]) =>
+        [hospital, Object.fromEntries(names.map((name) => [name, pack.images[hospital][name]]))]
+      ));
+      await Promise.all(Object.values(images).flatMap(Object.values).map((source) => {
+        const image = new Image();
+        image.src = source;
+        return image.decode();
+      }));
+      const saved = { version: 1, images };
+      if (!window.appStorage.save(THERAPY_PHOTO_KEY, saved)) {
+        status.hidden = false;
+        status.textContent = "사진을 저장하지 못했어요. 기기의 저장 공간을 확인해 주세요.";
+        return;
+      }
+      therapyPhotoPack = saved;
+      if (button.isConnected) render();
+    } catch (_) {
+      status.hidden = false;
+      status.textContent = prompt;
+    } finally {
+      button.disabled = false;
+      picker.value = "";
+    }
+  });
+  gridEl.append(picker, button, status);
+}
 const therapySelection = {
   centers: [],          // 선택한 병원 이름 배열 (최대 2)
   classesByCenter: {}   // { "큰나무병원": ["언어", "인지"], ... }
@@ -454,10 +538,7 @@ function buildTherapyPlanItems() {
       label: `${idx++}. ${center} 치료실 가요`,
       ...(THERAPY_CENTER_IMAGE[center] ? { image: THERAPY_CENTER_IMAGE[center] } : {})
     });
-    classes.forEach((cls) => result.push({
-      label: `${idx++}. ${cls} 수업 받아요`,
-      ...(THERAPY_CLASS_IMAGE[cls] ? { image: THERAPY_CLASS_IMAGE[cls] } : {})
-    }));
+    classes.forEach((cls) => result.push({ label: `${idx++}. ${cls} 수업 받아요`, image: therapyClassImage(center, cls) }));
     result.push({ label: `${idx++}. 장애인 콜택시 타요`, image: "./images/transport_calltaxi.png" });
   });
   result.push({ label: `${idx}. 집에 와요`, image: "./images/home.png" });
@@ -481,11 +562,9 @@ function renderCenterPicker() {
     therapySelection.classesByCenter = {};
   }
 
-  const CENTERS = ["큰나무병원", "세브란스병원", "사람과소통"];
-  const CENTER_EMOJI = { "큰나무병원": "🌳", "세브란스병원": "🏥", "사람과소통": "🗣️" };
   const MAX_CENTERS = 2;
 
-  CENTERS.forEach((name) => {
+  THERAPY_CENTERS.forEach((name) => {
     const btn = document.createElement("button");
     const selected = therapySelection.centers.includes(name);
     btn.className = `tile${selected ? " is-selected" : ""}`;
@@ -498,7 +577,7 @@ function renderCenterPicker() {
     } else {
       const art = document.createElement("div");
       art.className = "tile-art";
-      art.textContent = CENTER_EMOJI[name] || "🏥";
+      art.textContent = THERAPY_CENTER_EMOJI[name] || "🏥";
       btn.appendChild(art);
     }
     const label = document.createElement("div");
@@ -562,9 +641,10 @@ function renderClassPicker(centerIndex) {
     const btn = document.createElement("button");
     const isSelected = selected.includes(name);
     btn.className = `tile${isSelected ? " is-selected" : ""}`;
-    if (THERAPY_CLASS_IMAGE[name]) {
+    const source = therapyClassImage(center, name);
+    if (source) {
       const img = document.createElement("img");
-      img.src = THERAPY_CLASS_IMAGE[name];
+      img.src = source;
       img.alt = name;
       setupImageElement(img, true);
       btn.appendChild(img);
@@ -616,6 +696,7 @@ function renderClassPicker(centerIndex) {
     render();
   });
   gridEl.appendChild(doneBtn);
+  appendTherapyPhotoImport(center);
 }
 
 // 이전 코드 호환용
@@ -2060,7 +2141,7 @@ function buildFridayPlanItems() {
   const addSlot = (slot) => {
     if (slot.center) {
       result.push({ label: `${idx++}. ${slot.center} 치료실 가요`, ...(THERAPY_CENTER_IMAGE[slot.center] ? { image: THERAPY_CENTER_IMAGE[slot.center] } : {}) });
-      slot.classes.forEach((cls) => result.push({ label: `${idx++}. ${cls} 수업 받아요`, ...(THERAPY_CLASS_IMAGE[cls] ? { image: THERAPY_CLASS_IMAGE[cls] } : {}) }));
+      slot.classes.forEach((cls) => result.push({ label: `${idx++}. ${cls} 수업 받아요`, image: therapyClassImage(slot.center, cls) }));
     }
   };
   addTaxi();
@@ -2084,12 +2165,9 @@ function renderFridaySlotPicker(slotKey) {
   gridEl.className = "grid";
 
   const slot = fridayTherapySelection[slotKey];
-  const CENTERS = ["큰나무병원", "세브란스병원", "사람과소통"];
-  const CENTER_EMOJI = { "큰나무병원": "🌳", "세브란스병원": "🏥", "사람과소통": "🗣️" };
-
   if (!slot.center) {
     titleEl.textContent = "치료실 선택";
-    CENTERS.forEach((name) => {
+    THERAPY_CENTERS.forEach((name) => {
       const btn = document.createElement("button");
       btn.className = "tile";
       if (THERAPY_CENTER_IMAGE[name]) {
@@ -2100,7 +2178,7 @@ function renderFridaySlotPicker(slotKey) {
       } else {
         const art = document.createElement("div");
         art.className = "tile-art";
-        art.textContent = CENTER_EMOJI[name] || "🏥";
+        art.textContent = THERAPY_CENTER_EMOJI[name] || "🏥";
         btn.appendChild(art);
       }
       const lbl = document.createElement("div");
@@ -2117,9 +2195,10 @@ function renderFridaySlotPicker(slotKey) {
       const isSelected = slot.classes.includes(name);
       const btn = document.createElement("button");
       btn.className = `tile${isSelected ? " is-selected" : ""}`;
-      if (THERAPY_CLASS_IMAGE[name]) {
+      const source = therapyClassImage(slot.center, name);
+      if (source) {
         const img = document.createElement("img");
-        img.src = THERAPY_CLASS_IMAGE[name]; img.alt = name;
+        img.src = source; img.alt = name;
         setupImageElement(img, true);
         btn.appendChild(img);
       } else {
@@ -2169,6 +2248,7 @@ function renderFridaySlotPicker(slotKey) {
       render();
     });
     gridEl.appendChild(doneBtn);
+    appendTherapyPhotoImport(slot.center);
   }
 }
 
