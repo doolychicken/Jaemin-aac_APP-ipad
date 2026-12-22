@@ -27,6 +27,8 @@ vm.runInNewContext(read('js/data/sticker-book-data.js'), stickerContext);
 vm.runInNewContext(read('js/data/home-sticker-data.js'), stickerContext);
 vm.runInNewContext(read('js/data/storage-dress-data.js'), stickerContext);
 vm.runInNewContext(read('js/data/entry-utility-sticker-data.js'), stickerContext);
+vm.runInNewContext(read('js/data/face-sticker-data.js'), stickerContext);
+vm.runInNewContext(read('js/data/body-sticker-data.js'), stickerContext);
 walk(stickerContext.window.STICKER_BOOKS);
 const fridge = stickerContext.window.STICKER_BOOKS.find(book => book.id === 'fridge');
 const groceries = [...data.screens.studyMartCartGame.martCart.items, ...fridge.chapters.flatMap(chapter => chapter.pieces)];

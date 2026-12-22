@@ -30,7 +30,7 @@
     { id: 'wear', ...photo('입어요', 'photo_aac/routine_ai_11.jpg'), particle: '', items: clothes },
     { id: 'remove', ...photo('벗어요', 'photo_aac/home_leisure_08.jpg'), particle: '', items: clothes },
     { id: 'go', ...photo('가다', 'photo_aac/outing_weather_02.jpg'), spoken: '가고 싶어요', particle: '에',
-      items: [photo('학교', 'photo_aac/places_answers_01.jpg'), { ...photo('산책', 'shoes.png'), particle: '' },
+      items: [SCHOOL_PLACE_CARD, { ...photo('산책', 'shoes.png'), particle: '' },
         photo('마트', 'photo_aac/places_answers_04.jpg'), photo('빵가게', 'photo_aac/outing_weather_12.jpg'),
         photo('커피숍', 'places/cafe_with_dad.png'), photo('놀이터', 'photo_aac/places_answers_02.jpg'),
         photo('공원', 'photo_aac/places_answers_13.jpg')] },

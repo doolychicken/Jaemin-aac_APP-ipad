@@ -56,6 +56,7 @@
     });
     let root = null;
     let chapter = null;
+    let libraryPage = 0;
     let observer = null;
     let dragCancel = null;
     let epoch = 0;
@@ -138,7 +139,7 @@
       return svg;
     }
     function displayBounds(piece) {
-      if (catalog.sharedStorage) return piece.target;
+      if (catalog.sharedStorage || piece.nameLabelX !== undefined) return piece.target;
       const [x, y, w, h] = piece.target;
       // Keep the remotes within the console surface and the air conditioner's front panel.
       if (catalog.id === 'living' && ['remote', 'acremote', 'flowering-pot', 'watering-can', 'plant-sprayer'].includes(piece.id)) {
@@ -175,8 +176,9 @@
     function sizeDropTarget(target, bounds, width, height, verticalScale) {
       const [x, y, w, h] = bounds;
       const artWidth = w * width, artHeight = h * height;
-      const zoneWidth = Math.min(width, Math.max(84, artWidth + 16));
-      const zoneHeight = Math.min(height, Math.max(84, artHeight + 16));
+      const minimum = catalog.dropMinimum || 84;
+      const zoneWidth = Math.min(width, Math.max(minimum, artWidth + 16));
+      const zoneHeight = Math.min(height, Math.max(minimum, artHeight + 16));
       const left = Math.max(0, Math.min(width - zoneWidth, x * width + (artWidth - zoneWidth) / 2));
       const top = Math.max(0, Math.min(height - zoneHeight, y * height + (artHeight - zoneHeight) / 2));
       Object.assign(target.style, { left: left + 'px', top: top + 'px', width: zoneWidth + 'px', height: zoneHeight + 'px' });
@@ -185,6 +187,18 @@
         transform: `scaleY(${verticalScale})`, transformOrigin: 'top left' });
     }
     function placedSprite(piece, layer, bounds = displayBounds(piece)) {
+      if (piece.nameLabelX !== undefined) {
+        const [left, top, width, height] = bounds;
+        const x = left + width / 2;
+        const y = top + height / 2;
+        const labelX = piece.nameLabelX;
+        const marker = el('div', 'sb-name-marker' + (labelX < x ? ' sb-name-marker--left' : ''));
+        marker.dataset.placed = piece.id;
+        position(marker, [Math.min(x, labelX), y, Math.abs(labelX - x), 0]);
+        marker.append(el('span', 'sb-name-dot'), el('span', 'sb-name-caption', piece.label));
+        layer.append(marker);
+        return;
+      }
       const wrap = el('div', 'sb-placed');
       wrap.dataset.placed = piece.id;
       position(wrap, bounds);
@@ -322,23 +336,52 @@
       const frame = el('div', 'sb-cover-photo');
       const [, , width, height] = book.sceneCrop || [0, 0, book.width, book.height];
       frame.style.aspectRatio = width + ' / ' + height;
+      frame.style.setProperty('--sb-cover-ratio', width / height);
       const scene = sceneLayer(frame, book);
-      const photo = el('img', 'sb-room'); photo.src = book.room; photo.alt = (book.label || '화장실') + ' 배경';
+      const photo = el('img', 'sb-room'); photo.src = book.cover || book.room; photo.alt = (book.label || '화장실') + ' 그림';
       scene.append(photo);
       if (book.compose) book.chapters[0].pieces.forEach(piece => placedSprite(piece, scene, piece.target));
       return frame;
     }
     function library() {
       chapter = null;
-      root.append(el('span', 'sb-kicker', '그림을 붙이며 배우는 시간'), el('h2', 'sb-library-title', '내 스티커북'));
+      root.classList.add('sb-root--library');
+      const books = (window.STICKER_BOOKS || [catalog]).filter(book => !book.hidden);
+      const pageSize = 4;
+      const pages = Math.max(1, Math.ceil(books.length / pageSize));
+      libraryPage = Math.min(libraryPage, pages - 1);
       const shelf = el('div', 'sb-library-grid');
-      (window.STICKER_BOOKS || [catalog]).filter(book => !book.hidden).forEach(book => {
-        const name = book.title || (book.label || '화장실') + ' 스티커북';
-        const card = button('', () => go(book.nav || 'stickerBathroom', name), 'sb-library-card');
-        card.append(coverPhoto(book), el('strong', '', name), el('span', '', book.description || (book.compose ? '큰 가구 · 생활용품' : '큰 물건 · 생활용품 · 생활 연습')));
-        shelf.append(card);
-      });
-      root.append(shelf, el('p', 'sb-note', '스티커는 하나씩 나와요. 붙인 곳부터 이어서 할 수 있어요.'));
+      const pager = el('nav', 'sb-library-pager');
+      pager.setAttribute('aria-label', '스티커북 페이지');
+      const count = el('span', 'sb-library-count');
+      count.setAttribute('aria-live', 'polite');
+      const previous = button('이전 장', () => turn(-1));
+      const next = button('다음 장', () => turn(1), 'sb-button sb-primary');
+      pager.append(previous, count, next);
+      root.append(el('h2', 'sb-library-title', '내 스티커북'), shelf, pager);
+
+      function drawPage() {
+        const start = libraryPage * pageSize;
+        shelf.replaceChildren();
+        for (const book of books.slice(start, start + pageSize)) {
+          const name = book.title || (book.label || '화장실') + ' 스티커북';
+          const card = button('', () => go(book.nav || 'stickerBathroom', name), 'sb-library-card');
+          const art = el('div', 'sb-library-art');
+          art.setAttribute('aria-hidden', 'true');
+          art.append(coverPhoto(book));
+          card.append(art, el('strong', '', name));
+          shelf.append(card);
+        }
+        count.textContent = `${libraryPage + 1} / ${pages}`;
+        previous.disabled = libraryPage === 0;
+        next.disabled = libraryPage === pages - 1;
+        pager.hidden = pages === 1;
+      }
+      function turn(step) {
+        libraryPage = Math.max(0, Math.min(libraryPage + step, pages - 1));
+        drawPage();
+      }
+      drawPage();
     }
     function renderScene(stage, state) {
       const isFixture = chapter.id === 'fixtures';
@@ -346,7 +389,7 @@
       const active = chapter.pieces[state.cursor];
       const last = state.cursor >= chapter.pieces.length ? chapter.pieces[chapter.pieces.length - 1] : active;
       const background = el('img', 'sb-room');
-      background.src = isFixture || isRoutine ? catalog.empty : catalog.room;
+      background.src = chapter.room || (isFixture || isRoutine ? catalog.empty : catalog.room);
       background.alt = '스티커를 붙이는 ' + roomName + ' 배경'; background.draggable = false;
       stage.appendChild(background);
       const layer = el('div', 'sb-piece-layer'); stage.appendChild(layer);
@@ -406,7 +449,7 @@
         const hit = (x, y) => {
           const rect = (compartment || target).getBoundingClientRect();
           const room = stage.getBoundingClientRect();
-          const pad = compartment ? 0 : 18;
+          const pad = compartment ? 0 : (catalog.dropPadding ?? 18);
           return x >= Math.max(room.left, rect.left - pad) && x <= Math.min(room.right, rect.right + pad)
             && y >= Math.max(room.top, rect.top - pad) && y <= Math.min(room.bottom, rect.bottom + pad);
         };
@@ -556,7 +599,10 @@
         function accept() {
           if (accepted || epoch !== localEpoch || !ready || root.querySelector('.sb-modal')) return;
           accepted = true; state.placed.push(piece.id); save();
-          if (saved.sound) { playPuzzleSound('success'); say('잘했어요'); }
+          if (saved.sound) {
+            playPuzzleSound('success');
+            say(piece.nameLabelX !== undefined ? piece.label : '잘했어요');
+          }
           render({ chapter: chapter.id });
           root.querySelector('.sb-next')?.focus({ preventScroll: true });
         }
@@ -586,6 +632,7 @@
       observer = new ResizeObserver(resize); observer.observe(canvasWrap); resize();
       const localEpoch = epoch;
       const urls = new Set([catalog.room, catalog.empty, ...chapter.pieces.map(p => p.image)]);
+      if (chapter.room) urls.add(chapter.room);
       for (const prop of chapter.sceneProps || []) urls.add(prop.image);
       if (catalog.sharedStorage) {
         catalog.chapters.forEach(group => group.pieces.forEach(piece => urls.add(piece.image)));

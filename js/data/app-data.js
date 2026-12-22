@@ -31,6 +31,8 @@ function photoAacCard(label, assetName, directory = "./images/photo_aac/") {
   };
 }
 
+const SCHOOL_PLACE_CARD = photoAacCard("학교", "outing_school1.png", "./images/");
+
 const PHOTO_AAC_CELEBRATION = {
   birthday: photoAacCard("생일 축하해요", "birthday-celebration.webp"),
   cake: photoAacCard("생일 케이크", "birthday-cake.webp"),
@@ -143,7 +145,7 @@ const PHOTO_AAC_SECTIONS = [
     key: "photoAacPlaces",
     title: "장소",
     items: [
-      photoAacItem("places_answers", 1, "학교"),
+      SCHOOL_PLACE_CARD,
       photoAacItem("places_answers", 2, "놀이터"),
       photoAacItem("places_answers", 3, "도서관"),
       photoAacItem("places_answers", 4, "마트"),
@@ -382,7 +384,7 @@ const DATA = {
       title: "아침 일정", helper: "날짜와 날씨를 보고 오늘 일정을 붙여요.",
       layout: "morningRoutine", hero: [], items: [], showPlayer: false,
       cards: {
-        school: { label: "학교", speech: "학교에 가요", image: "./images/outing_school1.png" },
+        school: { ...SCHOOL_PLACE_CARD, speech: "학교에 가요" },
         lunch: { label: "점심 먹기", speech: "점심을 먹어요", image: "./images/meal.png" },
         lesson: { label: "수업", speech: "수업을 해요", image: "./images/school_classroom.png" },
         calltaxi: { label: "장애인 콜택시", speech: "장애인 콜택시를 타요", image: "./images/transport_calltaxi.png" },

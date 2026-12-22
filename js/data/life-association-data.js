@@ -114,13 +114,13 @@
     group('life-day', '하루 일과·학교', 'acRemote shampoo kettle', [
       ['routine_ai_01', 'bedroom:bed'],
       ['routine_ai_15', 'routine_ai_17', '학교 갈 준비가 끝났어요. 이제 어디로 갈까요?'],
-      ['routine_ai_17', 'places_answers_01'],
+      ['routine_ai_17', 'outing_school1'],
       ['routine_ai_18', 'classRoom'],
       ['feelings_hobbies_15', 'classRoom'],
       ['routine_ai_20', 'actions_13', '친구와 손바닥을 마주치는 놀이를 찾아요'],
       ['routine_ai_21', 'routine_ai_18', '숙제처럼 책상에서 공부하는 사진을 찾아요'],
       ['routine_ai_24', 'bedroom:bed'],
-      ['places_answers_01', 'classRoom'],
+      ['outing_school1', 'classRoom'],
       ['routine_ai_elevator_1_badge', 'liftButton'],
       ['routine_ai_elevator_10_badge', 'liftButton']
     ]),

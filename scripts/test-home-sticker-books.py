@@ -71,8 +71,31 @@ def main():
    assert placement['left']<placement['table'] and placement['right']>placement['tableEnd']
    def shelf():
     page.evaluate("pushScreen('stickerBookHome','스티커북');render()")
-    assert page.locator('.sb-library-card').count()==6
+    assert page.locator('.sb-library-card').count()==4
    shelf();page.screenshot(path=str(out/'shelf.png'))
+   previous = page.get_by_role('button', name='이전 장')
+   next_page = page.get_by_role('button', name='다음 장')
+   expected_books = page.evaluate("STICKER_BOOKS.filter(book => !book.hidden).map(book => book.title || book.label + ' 스티커북')")
+   shown = []
+   assert previous.is_disabled()
+   while True:
+    current = page.locator('.sb-library-card strong').all_text_contents()
+    assert 1 <= len(current) <= 4
+    shown.extend(current)
+    if next_page.is_disabled():
+     break
+    next_page.tap()
+   assert shown == expected_books
+   while previous.is_enabled():
+    previous.tap()
+   for width,height in [(1024,768),(768,1024),(1194,834)]:
+    page.set_viewport_size({'width':width,'height':height})
+    root = page.locator('.sb-root--library')
+    assert root.evaluate("(node) => node.scrollHeight <= node.clientHeight + 1")
+    bounds = next_page.bounding_box()
+    assert bounds['y'] + bounds['height'] <= height
+    page.screenshot(path=str(out/f'shelf-{width}x{height}.png'))
+   page.set_viewport_size({'width':1180,'height':820})
    chapter_counts = {'kitchen': {'fixtures':10, 'items':25, 'cooking':3},
                      'living': {'fixtures':9, 'items':8}, 'bedroom': {'fixtures':8, 'items':5}}
    for id,label in [('kitchen','주방'),('living','거실'),('bedroom','침실')]:

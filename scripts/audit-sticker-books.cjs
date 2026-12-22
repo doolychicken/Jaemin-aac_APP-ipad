@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const context = vm.createContext({window: {}});
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-for (const file of ['sticker-book-data','home-sticker-data','storage-dress-data','entry-utility-sticker-data']) vm.runInContext(read(`js/data/${file}.js`), context);
+for (const file of ['sticker-book-data','home-sticker-data','storage-dress-data','entry-utility-sticker-data','face-sticker-data','body-sticker-data']) vm.runInContext(read(`js/data/${file}.js`), context);
 const data = vm.runInContext(read('js/data/study-data.js') + '\n' + read('js/data/app-data.js') + '\nDATA.screens', context);
 const ids = new Set(), keys = new Set(), assets = new Set();
 let placements=0;
@@ -15,9 +15,11 @@ for (const book of context.window.STICKER_BOOKS) {
   assert(!keys.has(book.storageKey), `Duplicate storage key ${book.id}`); keys.add(book.storageKey);
   assert(data[book.nav], `Missing book route ${book.nav}`);
   assets.add(book.room); assets.add(book.empty);
+  if (book.cover) assets.add(book.cover);
   const chapters = new Set();
   for (const chapter of book.chapters) {
     assert(!chapters.has(chapter.id), `Duplicate chapter ${book.id}/${chapter.id}`); chapters.add(chapter.id);
+    if (chapter.room) assets.add(chapter.room);
     const route = data[book.nav + '_' + chapter.id];
     assert(route && route.chapter === chapter.id, `Missing chapter route ${book.id}/${chapter.id}`);
     const pieces = new Set();

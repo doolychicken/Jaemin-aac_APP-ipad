@@ -39,6 +39,8 @@ vm.runInContext(read('js/data/sticker-book-data.js'), context);
 vm.runInContext(read('js/data/home-sticker-data.js'), context);
 vm.runInContext(read('js/data/storage-dress-data.js'), context);
 vm.runInContext(read('js/data/entry-utility-sticker-data.js'), context);
+vm.runInContext(read('js/data/face-sticker-data.js'), context);
+vm.runInContext(read('js/data/body-sticker-data.js'), context);
 walk(context.window.STICKER_BOOKS, 'STICKER_BOOKS');
 vm.runInContext(read('js/data/life-prep-data.js'), context);
 const lifePrep = context.window.LIFE_PREP;
