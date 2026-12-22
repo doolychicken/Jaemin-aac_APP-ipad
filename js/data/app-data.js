@@ -438,6 +438,7 @@ const DATA = {
         ...STUDY_SCREEN_MAP.homeItems,
         { label: "바로 말하기", nav: "quickTalk", image: "./images/meal_eggtart.png" },
         { label: "아침 일정", nav: "morningRoutine", image: "./images/app_schedule.svg" },
+        { label: "치료실 일정", nav: "scheduleToday", image: "./images/therapy_center_severance.png" },
         { label: "강화물",   nav: "ipadReinforcers", image: "./images/meal_juice.png" },
         { label: "사진 AAC", nav: "photoAacHome", image: "./images/photo_aac/actions_01.jpg", imageFit: "contain" },
         { label: "사진 의사소통판", nav: "playSchool_communication", image: "./images/play_rice/eating-rice.webp", imageFit: "contain" },
