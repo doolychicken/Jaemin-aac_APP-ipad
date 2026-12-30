@@ -4,9 +4,9 @@
  * On first visit, pre-caches all images so subsequent loads are instant.
  */
 
-importScripts('./js/data/speech-manifest.js?v=550');
+importScripts('./js/data/speech-manifest.js?v=551');
 
-const CACHE_VERSION = 'v550';
+const CACHE_VERSION = 'v551';
 const CACHE_NAME = `jaemin-aac-${CACHE_VERSION}`;
 
 self.addEventListener('message', (event) => {
@@ -39,6 +39,7 @@ const PRECACHE_ASSETS = [
   './css/features/play-christmas-decoration.css',
   './css/features/play-water-steps.css',
   './css/features/play-appliances.css',
+  './css/features/play-laundry.css',
   './css/features/play-kitchen.css',
   './css/features/play-sentences.css',
   './css/sentence-cards-print.css',
@@ -150,6 +151,7 @@ const PRECACHE_ASSETS = [
   './js/features/play-christmas-decoration.js',
   './js/features/play-water-steps.js',
   './js/features/play-appliances.js',
+  './js/features/play-laundry.js',
   './js/features/play-kitchen.js',
   './js/features/play-sentences.js',
   './js/features/sentence-cards-print.js',
@@ -179,6 +181,9 @@ const PRECACHE_ASSETS = [
   './audio/effects/appliance-cartoon.wav',
   './images/play_appliances/child-poses.webp',
   './images/play_appliances/cartoon-friends.webp',
+  './images/play_laundry/washer-closed.webp',
+  './images/play_laundry/drying-rack.webp',
+  './images/play_laundry/clothes.webp',
   './js/data/life-prep-data.js',
   './js/data/life-association-data.js',
   './images/play_life_prep/comb.webp',

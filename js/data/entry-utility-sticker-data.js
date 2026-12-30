@@ -42,7 +42,7 @@
       { id: 'dress-shoes', label: '구두 칸', bounds: [.09, .37, .82, .223], target: [.5, .402] },
       { id: 'sandals', label: '샌들·슬리퍼 칸', bounds: [.09, .63, .82, .25], target: [.5, .667] }
     ], '신발을 모두 정리했어요!'),
-    book('utility-room', '다용도실', 'stickerUtilityRoom', 'utility-room.webp', {
+    { ...book('utility-room', '다용도실', 'stickerUtilityRoom', 'utility-room.webp', {
       id: 'items',
       title: '빨래 준비하기',
       subtitle: '빨랫감은 세탁기에, 세탁용품은 선반에 놓아요',
@@ -60,6 +60,8 @@
       { id: 'supplies', label: '세탁용품 칸', bounds: [.582, .100, .371, .226], target: [.764, .113] },
       { id: 'cleaning', label: '청소용품 칸', bounds: [.582, .363, .371, .211], target: [.764, .378] },
       { id: 'basket', label: '빨래 바구니 칸', bounds: [.582, .608, .371, .241], target: [.764, .620] }
-    ], '다용도실을 모두 정리했어요!')
+    ], '다용도실을 모두 정리했어요!'),
+      activities: [{ label: '세탁기 돌리기', description: '빨래를 세탁하고 건조대에 널어요', nav: 'playSchool_laundry' }]
+    }
   );
 })();
