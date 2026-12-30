@@ -29,8 +29,8 @@
     { id: 'photosentences', title: '사진으로 문장 만들기', subtitle: '우리 사진으로 낱말과 동사를 붙여요', image: './images/play_rice/eating-rice.webp', tone: 'mint', group: 'study', rounds: 3 },
     { id: 'symbolsentences', title: '그림카드로 문장 만들기', subtitle: '먹고 싶은 음식 카드를 골라요', image: './images/play_sentences/eat.webp', tone: 'peach', group: 'study', rounds: 1 },
     { id: 'communication', title: '사진 의사소통판', subtitle: '원하는 사진을 골라 상대에게 전달해요', image: './images/play_rice/eating-rice.webp', tone: 'mint', group: 'study' },
-    { id: 'animals', title: '동물 짝 맞추기', subtitle: '동물 사진과 그림을 연결해요', image: './images/play_animals/dog-photo.webp', tone: 'mint', group: 'pairs' },
-    { id: 'animalphotos', title: '동물 사진 짝 맞추기', subtitle: '똑같은 동물 사진을 찾아요', image: './images/play_animals/rabbit-photo.webp', tone: 'peach', group: 'pairs' },
+    { id: 'animals', title: '동물 짝 맞추기', subtitle: '동물 사진과 그림을 선으로 이어요', image: './images/play_animals/dog-photo.webp', tone: 'mint', group: 'pairs' },
+    { id: 'animalphotos', title: '동물 사진 짝 맞추기', subtitle: '사진을 끌어서 같은 사진에 놓아요', image: './images/play_animals/rabbit-photo.webp', tone: 'peach', group: 'pairs' },
     { id: 'symbolmatching', nav: 'studySymbolMatchingMenu', title: '상징 매칭', subtitle: '그림을 보고 맞는 말을 골라요', image: './images/birthday.png', tone: 'lavender', group: 'pairs' },
     { id: 'numbers', title: '숫자 짝 맞추기', subtitle: '숫자와 자동차 수를 연결해요', badge: '1 2 3', tone: 'blue', group: 'pairs' },
     { id: 'pairs', title: '그림 짝 맞추기', subtitle: '끌어서 같은 그림을 연결해요', badge: '● ●', tone: 'mint', group: 'pairs' },
@@ -177,6 +177,7 @@
     const stats = saved.stats;
     let state = null;
     let dragCleanup = null;
+    let pairLineObserver = null;
     let settingsOpen = false;
     const activityViews = {
       pianokeys: window.renderPianoKeys, hangulsongs: window.renderHangulSongs,
@@ -216,6 +217,8 @@
     }
     function clear() {
       dragCleanup?.();
+      pairLineObserver?.disconnect();
+      pairLineObserver = null;
       tasks.clear();
       stopInstruments();
       stopActivityEffect();
@@ -463,8 +466,8 @@
       if (state.id === 'family') return state.target.label + ' 찾아주세요';
       if (state.id === 'name') return '글자를 끌어서 파란 칸에 놓아요';
       if (state.id === 'numbers') return '숫자를 끌어서 자동차 수와 맞춰요';
-      if (state.id === 'animals') return '같은 동물을 찾아요';
-      if (state.id === 'animalphotos') return '같은 동물 사진을 찾아요';
+      if (state.id === 'animals') return '같은 동물을 선으로 이어요';
+      if (state.id === 'animalphotos') return '사진을 끌어서 같은 사진에 놓아요';
       if (state.id === 'pairs') return '그림을 끌어서 같은 짝에 놓아요';
       if (state.id === 'memory') return '카드 두 장을 눌러 같은 짝을 찾아요';
       if (state.id === 'drive') return '출발을 누르면 자동차가 지나가요';
@@ -602,9 +605,56 @@
       else face.appendChild(photo(item));
       return face;
     }
+    function pairLines(board) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const overlay = document.createElementNS(ns, 'svg');
+      overlay.classList.add('ps-pair-lines');
+      overlay.setAttribute('aria-hidden', 'true');
+      function line(className) {
+        const path = document.createElementNS(ns, 'line');
+        path.classList.add(className);
+        overlay.append(path);
+        return path;
+      }
+      const completed = state.matched.map(id => {
+        const path = line('ps-pair-connection');
+        path.dataset.pair = id;
+        path.style.stroke = ['#147653', '#335fa4', '#9d5227'][state.pairItems.findIndex(item => item.id === id)];
+        return path;
+      });
+      const preview = line('ps-pair-trace');
+      preview.setAttribute('visibility', 'hidden');
+      board.append(overlay);
+
+      const center = node => {
+        const rect = node.getBoundingClientRect();
+        return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+      };
+      function positionLine(path, start, end) {
+        const rect = board.getBoundingClientRect();
+        path.setAttribute('x1', start[0] - rect.left);
+        path.setAttribute('y1', start[1] - rect.top);
+        path.setAttribute('x2', end[0] - rect.left);
+        path.setAttribute('y2', end[1] - rect.top);
+      }
+      return {
+        refresh() {
+          for (const path of completed) {
+            const ends = board.querySelectorAll(`.ps-pair-card[data-pair="${path.dataset.pair}"] .ps-pair-dot`);
+            positionLine(path, center(ends[0]), center(ends[1]));
+          }
+        },
+        trace(card, x, y) {
+          if (x === undefined) { preview.setAttribute('visibility', 'hidden'); return; }
+          positionLine(preview, center(card.querySelector('.ps-pair-dot')), [x, y]);
+          preview.setAttribute('visibility', 'visible');
+        }
+      };
+    }
     function renderPairs() {
       const animals = ANIMAL_PAIR_GAMES.includes(state.id);
-      const useDrawings = state.id === 'animals';
+      const lineMode = state.id === 'animals';
+      const photoDrop = state.id === 'animalphotos';
       gridEl.classList.add('ps-pair-game');
       gridEl.classList.toggle('ps-animal-pairs', animals);
       gridEl.classList.toggle('ps-three-pairs', settings.choices === 3);
@@ -631,15 +681,17 @@
           gridEl.appendChild(button('다시 뒤집기', () => { state.openCards = []; state.showCards = false; state.pairMessage = ''; render(); }, 'ps-primary ps-flip-again'));
         }
       } else {
-        const board = element('div', 'ps-pair-board');
+        const board = element('div', 'ps-pair-board' + (lineMode ? ' ps-pair-board--lines' : photoDrop ? ' ps-pair-board--photo-drop' : ''));
+        const connections = lineMode ? pairLines(board) : null;
         ['left', 'right'].forEach(side => {
           const column = element('div', 'ps-pair-column');
-          if (useDrawings) column.appendChild(element('h3', 'ps-animal-column-label', side === 'left' ? '동물 사진' : '동물 그림'));
+          if (lineMode) column.appendChild(element('h3', 'ps-animal-column-label', side === 'left' ? '동물 사진' : '동물 그림'));
           state[side].forEach(item => {
             const matched = state.matched.includes(item.id);
             const selected = state.selected?.side === side && state.selected.id === item.id;
             const hinted = state.hint && state.selected?.id === item.id;
             function selectCard() {
+              if (photoDrop && side === 'right' && !state.selected) { say(item.label); return; }
               if (state.selected && state.selected.side !== side) {
                 dropPair(state.selected.id, item.id);
               } else {
@@ -657,21 +709,32 @@
             card.disabled = matched;
             card.setAttribute('aria-pressed', String(selected));
             card.setAttribute('aria-label', (side === 'left' ? '왼쪽 ' : '오른쪽 ') + (item.number && side === 'right' ? '자동차 ' + item.number + '대' : item.label) + (matched ? ' 짝 완료' : ''));
-            const art = useDrawings && side === 'right' ? { ...item, image: item.drawing } : item;
+            const art = lineMode && side === 'right' ? { ...item, image: item.drawing } : item;
             card.appendChild(pairFace(art, side === 'right' && !animals));
+            if (lineMode) card.appendChild(element('span', 'ps-pair-dot'));
+            if (photoDrop && matched && side === 'right') {
+              const placed = pairFace(item, false);
+              placed.classList.add('ps-pair-landed');
+              card.prepend(placed);
+            }
             if (matched) card.appendChild(element('span', 'ps-pair-check', '✓'));
-            if (!matched) drag(card, (x, y) => {
-              const target = dropTarget([...gridEl.querySelectorAll('.ps-pair-card:not(:disabled)')].filter(node => node.dataset.side !== side), x, y);
+            const targets = () => [...board.querySelectorAll('.ps-pair-card:not(:disabled)')].filter(node => node.dataset.side !== side);
+            if (!matched && (!photoDrop || side === 'left')) drag(card, (x, y) => {
+              const target = dropTarget(targets(), x, y);
               if (target) dropPair(item.id, target.dataset.pair);
-            }, () => [...gridEl.querySelectorAll('.ps-pair-card:not(:disabled)')].filter(node => node.dataset.side !== side),
-            animals ? selectCard : undefined);
+            }, targets, lineMode ? selectCard : undefined, connections ? (x, y) => connections.trace(card, x, y) : undefined);
             column.appendChild(card);
           });
           board.appendChild(column);
         });
         gridEl.appendChild(board);
+        if (connections) {
+          connections.refresh();
+          pairLineObserver = new ResizeObserver(connections.refresh);
+          pairLineObserver.observe(board);
+        }
       }
-      const instruction = animals ? '같은 동물 카드 두 장을 누르거나 연결해요'
+      const instruction = animals ? ''
         : state.id === 'memory' ? '카드 두 장을 하나씩 눌러요' : '조각을 끌어서 반대쪽 짝에 놓아요';
       const status = element('p', 'ps-pair-status', state.pairMessage || instruction);
       status.setAttribute('role', 'status');
@@ -690,12 +753,13 @@
         tasks.setTimeout(() => { if (state && !state.paused && state.phase === 'question') say(prompt()); }, 200);
       }
     }
-    function drag(source, onDrop, targets = () => [...gridEl.querySelectorAll('.ps-drop-target')], onTap) {
+    function drag(source, onDrop, targets = () => [...gridEl.querySelectorAll('.ps-drop-target')], onTap, trace) {
       source.classList.add('ps-draggable');
       source.addEventListener('pointerdown', event => {
         if (event.button !== 0 || event.isPrimary === false || !state || state.phase !== 'question' || state.paused || dragCleanup) return;
         const rect = source.getBoundingClientRect();
         let ghost = null;
+        let moved = false;
         const clean = () => {
           source.removeEventListener('pointermove', move);
           source.removeEventListener('pointerup', finish);
@@ -703,37 +767,44 @@
           source.removeEventListener('lostpointercapture', finish);
           if (source.hasPointerCapture(event.pointerId)) source.releasePointerCapture(event.pointerId);
           ghost?.remove();
+          trace?.();
           source.classList.remove('ps-dragging');
           gridEl.querySelectorAll('.ps-drop-over').forEach(node => node.classList.remove('ps-drop-over'));
           dragCleanup = null;
         };
         const move = ev => {
           if (ev.pointerId !== event.pointerId) return;
-          if (!ghost && Math.hypot(ev.clientX - event.clientX, ev.clientY - event.clientY) < 8) return;
+          if (!moved && Math.hypot(ev.clientX - event.clientX, ev.clientY - event.clientY) < 8) return;
           ev.preventDefault();
-          if (!ghost) {
+          if (!moved) {
+            moved = true;
             tasks.clear();
-            ghost = source.cloneNode(true);
-            ghost.removeAttribute('id');
-            ghost.classList.add('ps-drag-ghost');
-            ghost.setAttribute('aria-hidden', 'true');
-            ghost.tabIndex = -1;
-            ghost.style.width = rect.width + 'px';
-            ghost.style.height = rect.height + 'px';
-            document.body.appendChild(ghost);
-            source.classList.add('ps-dragging');
+            if (!trace) {
+              ghost = source.cloneNode(true);
+              ghost.removeAttribute('id');
+              ghost.classList.add('ps-drag-ghost');
+              ghost.setAttribute('aria-hidden', 'true');
+              ghost.tabIndex = -1;
+              ghost.style.width = rect.width + 'px';
+              ghost.style.height = rect.height + 'px';
+              document.body.appendChild(ghost);
+              source.classList.add('ps-dragging');
+            }
           }
-          ghost.style.left = ev.clientX - rect.width / 2 + 'px';
-          ghost.style.top = ev.clientY - rect.height / 2 + 'px';
+          if (ghost) {
+            ghost.style.left = ev.clientX - rect.width / 2 + 'px';
+            ghost.style.top = ev.clientY - rect.height / 2 + 'px';
+          }
+          trace?.(ev.clientX, ev.clientY);
           gridEl.querySelectorAll('.ps-drop-over').forEach(node => node.classList.remove('ps-drop-over'));
           dropTarget(targets(), ev.clientX, ev.clientY)?.classList.add('ps-drop-over');
         };
         const finish = ev => {
           if (ev.pointerId !== event.pointerId) return;
-          if (ghost) {
+          if (moved) {
             source.dataset.suppressClickUntil = String(performance.now() + 350);
           }
-          const dropped = !!ghost && ev.type === 'pointerup';
+          const dropped = moved && ev.type === 'pointerup';
           clean();
           if (dropped) onDrop(ev.clientX, ev.clientY);
           else if (ev.type === 'pointerup') onTap?.();
@@ -1111,6 +1182,8 @@
     }
     function renderFeature(screen) {
       dragCleanup?.();
+      pairLineObserver?.disconnect();
+      pairLineObserver = null;
       appMainEl.classList.remove('app--spotlight');
       spotlightViewEl.style.display = 'none';
       spotlightBtnEl.onclick = null;

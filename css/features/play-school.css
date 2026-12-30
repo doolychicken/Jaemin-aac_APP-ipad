@@ -163,6 +163,23 @@
 .ps-animal-column-label { margin: 0; text-align: center; font-size: 17px; }
 .ps-animal-pairs .ps-pair-face img { height: clamp(90px, 17dvh, 158px); }
 .ps-animal-pairs.ps-three-pairs .ps-pair-face img { height: clamp(60px, 10dvh, 112px); }
+.ps-pair-board--lines { position: relative; gap: clamp(40px, 8vw, 110px); }
+.ps-pair-board--lines .ps-pair-card.ps-draggable { cursor: crosshair; }
+.ps-pair-lines { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.ps-pair-lines line { stroke-linecap: round; stroke-width: 5; }
+.ps-pair-trace { stroke: #2467a3; }
+.ps-pair-dot {
+  position: absolute; z-index: 2; top: 50%; width: 20px; height: 20px; border-radius: 50%;
+  transform: translateY(-50%); border: 3px solid #286b69; background: #fff;
+}
+[data-side="left"] .ps-pair-dot { right: -11px; }
+[data-side="right"] .ps-pair-dot { left: -11px; }
+.ps-pair-card.is-matched .ps-pair-dot { background: #286b69; border-color: #fff; }
+.ps-pair-card.is-selected .ps-pair-dot, .ps-pair-card.ps-drop-over .ps-pair-dot { background: #2467a3; }
+.ps-pair-board--photo-drop [data-side="right"]:not(.is-matched) { border-style: dashed; border-color: #7baba1; }
+.ps-pair-board--photo-drop [data-side="left"].is-matched .ps-pair-face { visibility: hidden; }
+.ps-pair-board--photo-drop [data-side="right"].is-matched { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.ps-pair-landed { border-radius: 10px; background: #f6fff1; }
 .ps-memory-board { display: grid; grid-template-columns: repeat(var(--pairs), minmax(0, 1fr)); gap: 14px; width: min(820px, 100%); align-self: center; }
 .ps-memory-card { min-height: 158px; background: #427b74; border-color: #6eaaa0; box-shadow: 0 5px 0 #27594f; }
 .ps-memory-card.is-revealed { background: #fff; border-color: #d7e3d7; }
@@ -206,6 +223,7 @@
   .ps-collection-note { margin-left: 0; }
   .ps-tab { padding: 8px 12px; font-size: 13px !important; }
   .ps-pair-board { gap: 16px; }
+  .ps-pair-board--lines { gap: 36px; }
   .ps-pair-card { min-height: 112px; }
   .ps-pair-face img { height: 80px; }
   .ps-memory-card { min-height: 128px; padding: 6px; }
