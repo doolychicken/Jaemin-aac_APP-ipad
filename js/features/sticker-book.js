@@ -219,7 +219,8 @@
       wrap.dataset.placed = piece.id;
       position(wrap, bounds);
       wrap.appendChild(sprite(piece));
-      layer.appendChild(wrap);
+      if (piece.behind) layer.prepend(wrap);
+      else layer.appendChild(wrap);
     }
     function clearView() {
       epoch++;
