@@ -310,12 +310,15 @@ function buildStudyScreensMap() {
     ["tray", "stickerTray", [["rice", "밥과 국 차리기"], ["meal", "반찬 바꾸기"], ["fruit", "과일 간식 차리기"], ["snack", "맛있는 간식 차리기"]]],
     ["face", "stickerFace", [["shortHair", "짧은 머리 얼굴"], ["wavyHair", "물결 머리 얼굴"],
       ["photoShortHair", "실물 사진 · 짧은 머리"], ["photoWavyHair", "실물 사진 · 물결 머리"],
-      ["photoGirl", "실물 사진 · 여자아이"]]],
+      ["photoGirl", "실물 여자아이"]]],
     ["body", "stickerBody", [["parts", "앞모습"], ["back", "뒤모습"]]]
   ]) {
     for (const [chapter, title] of chapters) rest[nav + "_" + chapter] = { title, book, chapter, helper: "", hero: [], items: [], layout: "stickerBook", showPlayer: false };
   }
   rest.stickerFace = { title: "얼굴 스티커북", book: "face", helper: "", hero: [], items: [], layout: "stickerBook", showPlayer: false };
+  for (const [id, title] of [["cartoon", "만화 얼굴"], ["photoBoy", "실물 남자아이"]]) {
+    rest["stickerFace_" + id] = { ...rest.stickerFace, title, chapterMenu: id };
+  }
   rest.stickerBody = { title: "신체 이름 맞추기", book: "body", helper: "", hero: [], items: [], layout: "stickerBook", showPlayer: false };
 
   rest.studyRecyclingGame = {

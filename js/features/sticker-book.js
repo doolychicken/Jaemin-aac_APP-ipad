@@ -309,17 +309,12 @@
       const photo = coverPhoto(catalog);
       cover.append(photo, el('span', 'sb-cover-caption', '우리 아이의 ' + roomName + ' 스티커북'));
       layout.append(cover);
-      const choices = el('div', catalog.id === 'face' ? 'sb-chapters sb-chapters--face' : 'sb-chapters');
+      const choices = el('div', 'sb-chapters');
       catalog.chapters.forEach((item, index) => {
         const state = stateFor(item.id);
         const card = button('', () => go(navKey + '_' + item.id, item.title), 'sb-chapter');
         card.dataset.chapter = item.id;
-        if (item.thumbnail) {
-          const thumbnail = el('img', 'sb-chapter-thumbnail');
-          thumbnail.src = item.thumbnail;
-          thumbnail.alt = '';
-          card.append(thumbnail);
-        } else card.append(el('span', 'sb-chapter-number', String(index + 1)));
+        card.append(el('span', 'sb-chapter-number', String(index + 1)));
         const copy = el('span', 'sb-chapter-copy');
         copy.append(el('strong', '', item.title), el('span', '', item.subtitle));
         const count = state.placed.length;
@@ -333,13 +328,63 @@
         card.append(copy, el('span', 'sb-chevron', '›')); choices.append(card);
       });
       layout.append(choices); root.append(layout);
+      bookOptions();
+    }
+    function bookOptions() {
       const options = el('div', 'sb-options');
       const sound = button(saved.sound ? '소리 켜짐' : '소리 꺼짐', () => { saved.sound = !saved.sound; save(); render({}); });
       sound.setAttribute('aria-pressed', String(saved.sound));
       const hint = button(saved.hints ? '붙일 자리 표시 켜짐' : '붙일 자리 표시 꺼짐', () => { saved.hints = !saved.hints; save(); render({}); });
       hint.setAttribute('aria-pressed', String(saved.hints));
-      options.append(sound, hint, el('p', 'sb-note', '붙인 내용은 자동으로 저장돼요. 큰 물건부터 시작해 보세요.'));
+      const note = catalog.chapterMenus ? '붙인 내용은 자동으로 저장돼요.' : '붙인 내용은 자동으로 저장돼요. 큰 물건부터 시작해 보세요.';
+      options.append(sound, hint, el('p', 'sb-note', note));
       root.append(options);
+    }
+    function chapterProgress(item) {
+      const state = stateFor(item.id);
+      const total = item.pieces.length - Number(!!item.startingPiece);
+      const count = state.placed.filter(id => id !== item.startingPiece).length;
+      return { total, count };
+    }
+    function faceMenu(group) {
+      root.classList.add('sb-root--face-menu');
+      root.append(el('h2', 'sb-face-menu-title', group ? '머리 모양을 골라요' : '얼굴을 골라요'));
+      const list = el('div', 'sb-face-options' + (group ? ' sb-face-options--hair' : ''));
+      if (group) {
+        group.chapters.map(chapterById).forEach(item => {
+          const hair = item.pieces.find(piece => piece.id === item.startingPiece);
+          const choice = button('', () => {
+            say(hair.label);
+            go(navKey + '_' + item.id, item.title);
+          }, 'sb-face-option');
+          choice.dataset.chapter = item.id;
+          const art = el('span', 'sb-face-hair-art');
+          art.append(sprite({ ...hair, fit: false }));
+          choice.append(art, el('strong', '', hair.label));
+          const { count, total } = chapterProgress(item);
+          if (count) choice.append(el('small', '', count === total ? '완성했어요' : `${count} / ${total}개 · 이어서 하기`));
+          list.append(choice);
+        });
+      } else {
+        catalog.chapterMenus.forEach(item => {
+          const sample = chapterById(item.chapters[0]);
+          const choice = button('', () => {
+            say(item.title);
+            go(navKey + '_' + item.id, item.title);
+          }, 'sb-face-option');
+          choice.dataset.faceMenu = item.id;
+          const art = coverPhoto({ ...catalog, cover: sample.thumbnail || sample.room || catalog.room, sceneCrop: frame });
+          if (sample.startingPiece) {
+            const picture = art.querySelector('.sb-scene');
+            const hairIndex = sample.pieces.findIndex(piece => piece.id === sample.startingPiece);
+            sample.pieces.slice(0, hairIndex + 1).forEach(piece => placedSprite(piece, picture));
+          }
+          choice.append(art, el('strong', '', item.title));
+          list.append(choice);
+        });
+      }
+      root.append(list);
+      if (!group) bookOptions();
     }
     // Keep photos and placed stickers in their original room coordinates. Only the
     // outside frame clips the room, so the same crop works at every screen size.
@@ -530,6 +575,18 @@
     }
     function play() {
       const state = stateFor(chapter.id);
+      const starter = chapter.startingPiece;
+      if (starter) {
+        if (state.placed[0] !== starter) {
+          state.placed = [starter, ...state.placed.filter(id => id !== starter)];
+          save();
+        }
+        if (chapter.pieces[state.cursor]?.id === starter) {
+          state.cursor = nextUnplaced(chapter, state);
+          save();
+        }
+      }
+      const { count, total } = chapterProgress(chapter);
       const piece = chapter.pieces[state.cursor];
       const done = !piece;
       const matched = !!piece && state.placed.includes(piece.id);
@@ -538,9 +595,9 @@
       const toolbar = el('div', 'sb-toolbar');
       toolbar.append(button('목록', menu), el('strong', 'sb-chapter-title', chapter.title));
       const progress = el('div', 'sb-progress');
-      const progressText = el('span', '', `${state.placed.length} / ${chapter.pieces.length}`);
+      const progressText = el('span', '', `${count} / ${total}`);
       progress.append(progressText);
-      const meter = el('progress', ''); meter.max = chapter.pieces.length; meter.value = state.placed.length;
+      const meter = el('progress', ''); meter.max = total; meter.value = count;
       meter.setAttribute('aria-label', '붙인 스티커'); progress.append(meter); toolbar.append(progress);
       if (controls) controls.append(toolbar);
       else root.append(toolbar);
@@ -569,10 +626,10 @@
         const last = state.placed.pop();
         if (last) { state.cursor = nextUnplaced(chapter, state); save(); render({ chapter: chapter.id }); }
       });
-      undo.disabled = !state.placed.length;
+      undo.disabled = !count;
       footer.append(undo, button('쉬어요', () => dialog('잠깐 쉬어요', '붙인 스티커는 그대로 있어요. 준비되면 이어서 해요.')),
         button('처음부터', () => dialog('이 활동을 다시 할까요?', '이 활동에서 붙인 스티커만 지워져요.', '처음부터', () => {
-          saved.progress[chapter.id] = { placed: [], cursor: 0 }; save(); render({ chapter: chapter.id });
+          saved.progress[chapter.id] = { placed: starter ? [starter] : [], cursor: 0 }; save(); render({ chapter: chapter.id });
         })));
       if (controls) toolbar.append(footer);
       else root.append(footer);
@@ -697,7 +754,10 @@
     function render(screen) {
       mount();
       chapter = chapterById(screen.chapter);
-      if (chapter) play(); else if (screen.bookShelf) library(); else bookHome();
+      if (chapter) play();
+      else if (screen.bookShelf) library();
+      else if (catalog.chapterMenus) faceMenu(catalog.chapterMenus.find(item => item.id === screen.chapterMenu));
+      else bookHome();
     }
     return { render, clear };
   };

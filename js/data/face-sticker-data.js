@@ -87,16 +87,21 @@
     storageKey: 'jaemin-face-stickers-v1',
     preservePlacedOnReorder: true,
     width, height, room, empty: room, cover,
+    chapterMenus: [
+      { id: 'cartoon', title: '만화 얼굴', chapters: ['shortHair', 'wavyHair'] },
+      { id: 'photoBoy', title: '실물 남자아이', chapters: ['photoShortHair', 'photoWavyHair'] },
+      { id: 'photoGirl', title: '실물 여자아이', chapters: ['photoGirl'] }
+    ],
     chapters: [
       { id: 'shortHair', title: '짧은 머리 얼굴', subtitle: '짧은 머리에 안경과 모자를 씌워요.',
-        pieces: [...features, straight, glasses, hat] },
+        startingPiece: straight.id, pieces: [...features, straight, glasses, hat] },
       { id: 'wavyHair', title: '물결 머리 얼굴', subtitle: '물결 머리에 안경과 모자를 씌워요.',
-        pieces: [...features, wavy, glasses, hat] },
+        startingPiece: wavy.id, pieces: [...features, wavy, glasses, hat] },
       { id: 'photoShortHair', title: '실물 사진 · 짧은 머리', subtitle: '사진 속 얼굴을 완성해요.', room: photoRoom,
-        pieces: [...photoFeatures, photoStraight, photoGlasses, photoHat] },
+        startingPiece: photoStraight.id, pieces: [...photoFeatures, photoStraight, photoGlasses, photoHat] },
       { id: 'photoWavyHair', title: '실물 사진 · 물결 머리', subtitle: '물결 머리 사진으로 꾸며요.', room: photoRoom,
-        pieces: [...photoFeatures, photoWavy, photoGlasses, photoHat] },
-      { id: 'photoGirl', title: '실물 사진 · 여자아이', subtitle: '얼굴을 맞추고 장신구를 붙여요.',
+        startingPiece: photoWavy.id, pieces: [...photoFeatures, photoWavy, photoGlasses, photoHat] },
+      { id: 'photoGirl', title: '실물 여자아이', subtitle: '얼굴을 맞추고 장신구를 붙여요.',
         room: girlBlank, thumbnail: girlRoom, pieces: [...girlFeatures, ...girlAccessories],
         completedPortrait: { image: girlRoom, parts: girlFeatures.map(piece => piece.id) } }
     ],
