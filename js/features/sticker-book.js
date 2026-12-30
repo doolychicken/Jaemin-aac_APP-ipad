@@ -351,7 +351,8 @@
           go(navKey + '_' + item.id, item.title);
         }, 'sb-face-option');
         choice.dataset.faceMenu = item.id;
-        const art = coverPhoto({ ...catalog, cover: sample.thumbnail || sample.room || catalog.room, sceneCrop: frame });
+        const art = coverPhoto({ ...catalog, cover: sample.thumbnail || sample.room || catalog.room,
+          sceneCrop: frame, squarePortrait: sample.squarePortrait });
         if (!sample.thumbnail) {
           const picture = art.querySelector('.sb-scene');
           const pieces = el('div', 'sb-piece-layer');
@@ -384,6 +385,10 @@
       frame.style.setProperty('--sb-cover-ratio', width / height);
       const scene = sceneLayer(frame, book);
       const photo = el('img', 'sb-room'); photo.src = book.cover || book.room; photo.alt = (book.label || '화장실') + ' 그림';
+      if (book.squarePortrait) {
+        scene.classList.add('sb-scene--square-portrait');
+        photo.classList.add('sb-room--square-portrait');
+      }
       scene.append(photo);
       if (book.compose) book.chapters[0].pieces.forEach(piece => placedSprite(piece, scene, piece.target));
       return frame;
@@ -433,12 +438,21 @@
       const isRoutine = chapter.id === 'routines';
       const active = chapter.pieces[state.cursor];
       const last = state.cursor >= chapter.pieces.length ? chapter.pieces[chapter.pieces.length - 1] : active;
-      const portrait = chapter.completedPortrait;
-      const portraitComplete = portrait?.parts.every(id => state.placed.includes(id));
       const background = el('img', 'sb-room');
-      background.src = (portraitComplete && portrait.image) || chapter.room || (isFixture || isRoutine ? catalog.empty : catalog.room);
+      background.src = chapter.room || (isFixture || isRoutine ? catalog.empty : catalog.room);
       background.alt = '스티커를 붙이는 ' + roomName + ' 배경'; background.draggable = false;
+      if (chapter.squarePortrait) {
+        stage.classList.add('sb-scene--square-portrait');
+        background.classList.add('sb-room--square-portrait');
+      }
       stage.appendChild(background);
+      if (chapter.hairOverlay && state.placed.includes(chapter.pieces[0].id)) {
+        const hair = el('img', 'sb-room sb-room--square-portrait sb-room--hair-overlay');
+        hair.src = chapter.hairOverlay;
+        hair.alt = '';
+        hair.draggable = false;
+        stage.append(hair);
+      }
       const layer = el('div', 'sb-piece-layer'); stage.appendChild(layer);
       for (const prop of chapter.sceneProps || []) {
         const holder = el('div', 'sb-scene-prop');
@@ -481,8 +495,14 @@
       } else {
         if (catalog.compose) catalog.chapters[0].pieces.forEach(piece => placedSprite(piece, layer));
         const visible = chapter.single ? (last ? [last] : []) : chapter.pieces;
-        visible.filter(piece => state.placed.includes(piece.id) && (!portraitComplete || !portrait.parts.includes(piece.id)))
+        visible.filter(piece => state.placed.includes(piece.id) && !piece.photoMatch)
           .forEach(piece => placedSprite(piece, layer));
+        if (active?.photoMatch && state.placed.includes(active.id)) {
+          const mark = el('span', 'sb-photo-match');
+          mark.setAttribute('aria-hidden', 'true');
+          position(mark, active.target);
+          layer.append(mark);
+        }
       }
       return layer;
     }
@@ -631,6 +651,7 @@
         tray.append(el('span', 'sb-kicker', piece.positionCue || '이번 스티커'),
           el('h2', 'sb-piece-label', group ? '머리 모양을 골라요' : piece.label));
         const target = button('', () => { if (armed && ready) accept(); }, 'sb-target');
+        target.classList.toggle('sb-target--photo', !!piece.photoMatch);
         target.setAttribute('aria-label', [group ? '머리' : piece.label, piece.positionCue, '붙일 자리'].filter(Boolean).join(' '));
         target.append(sprite(targetPiece, 'sb-guide'), el('span', 'sb-target-tag', piece.positionCue || '여기에'));
         if (saved.hints) target.classList.add('sb-show-hint');
@@ -737,7 +758,8 @@
       const localEpoch = epoch;
       const urls = new Set([catalog.room, catalog.empty, ...chapter.pieces.map(p => p.image)]);
       if (chapter.room) urls.add(chapter.room);
-      if (chapter.completedPortrait) urls.add(chapter.completedPortrait.image);
+      if (chapter.hairOverlay) urls.add(chapter.hairOverlay);
+      if (group) group.chapters.forEach(id => urls.add(chapterById(id).pieces[0].image));
       for (const prop of chapter.sceneProps || []) urls.add(prop.image);
       if (catalog.sharedStorage) {
         catalog.chapters.forEach(group => group.pieces.forEach(piece => urls.add(piece.image)));

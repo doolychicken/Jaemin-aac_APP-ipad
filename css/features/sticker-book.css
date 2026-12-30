@@ -60,6 +60,14 @@
 .sb-stage { flex: 0 0 auto; position: relative; overflow: hidden; isolation: isolate; }
 .sb-scene { position: absolute; }
 .sb-room { display: block; width: 100%; height: 100%; user-select: none; pointer-events: none; }
+.sb-scene--square-portrait { background: #f5f8fb; }
+.sb-room--square-portrait { object-fit: contain; }
+.sb-room--hair-overlay {
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(#000 36%, transparent 44%);
+  mask-image: linear-gradient(#000 36%, transparent 44%);
+}
+.sb-photo-match { position: absolute; border: 3px solid #318564; border-radius: 14px; box-shadow: 0 0 0 2px #eefff8d9; }
 .sb-piece-layer { position: absolute; inset: 0; pointer-events: none; }
 .sb-storage-area { position: absolute; pointer-events: none; border-radius: 8px; }
 .sb-storage-over { outline: 3px solid #318276; outline-offset: -2px; background: #b7efcd34; }
@@ -86,6 +94,7 @@
 .sb-target.sb-tap-ready { outline: 5px solid #16735c; background: #cef6d58c; }
 .sb-tap-ready .sb-guide { opacity: .57; }
 .sb-target.sb-over .sb-guide { opacity: .55; }
+.sb-target.sb-target--photo .sb-guide { opacity: 0; }
 .sb-tray { min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 10px; padding: 15px; border-radius: 18px; border: 1px solid #dce6de; background: #f0f5eb; text-align: center; }
 .sb-tray h2 { font-size: 24px; margin: 0; letter-spacing: -.05em; }
 .sb-tray p { font-size: 15px; margin: 4px 0; line-height: 1.5; }

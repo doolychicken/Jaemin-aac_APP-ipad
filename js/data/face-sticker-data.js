@@ -5,9 +5,9 @@
   const assets = './images/face_sticker_book/';
   const room = assets + 'blank-face.webp';
   const cover = assets + 'cover.webp';
-  const photoRoom = assets + 'photo-face-background.webp';
+  const boyRoom = './images/face_game/jaemin_face_complete.png';
+  const boyWavy = assets + 'photo-boy-wavy.webp';
   const girlRoom = assets + 'photo-girl-background.webp';
-  const girlBlank = assets + 'photo-girl-blank.webp';
   const width = 1448;
   const height = 1086;
   // Positions are measured on a 610 × 458 preview of the face background.
@@ -31,27 +31,31 @@
   const straight = { ...sticker('straight-hair', '짧은 머리', [45, 563, 407, 236], [115, 53, 377, 184], '머리 위'), behind: true };
   const wavy = { ...sticker('wavy-hair', '물결 머리', [501, 549, 433, 250], [103, 42, 399, 183], '머리 위'), behind: true };
 
-  function photoSticker(part, crop, [x, y, w, h]) {
-    return {
-      ...part, image: assets + 'photo-face-stickers.webp', sheet: [1920, 900], crop,
-      target: [x / 610, y / 458, w / 610, h / 458]
-    };
+  function portraitBounds([x, y, w, h], [imageWidth, imageHeight]) {
+    const scale = Math.min(width / imageWidth, height / imageHeight);
+    const left = (width - imageWidth * scale) / 2;
+    const top = (height - imageHeight * scale) / 2;
+    return [(left + x * scale) / width, (top + y * scale) / height, w * scale / width, h * scale / height];
   }
-  const photoGeometry = [
-    [[0, 0, 446, 149], [217, 155, 176, 53]],
-    [[480, 0, 465, 82], [211, 135, 187, 27]],
-    [[960, 0, 259, 230], [276, 177, 58, 69]],
-    [[1440, 0, 393, 204], [249, 252, 111, 50]],
-    [[0, 300, 167, 240], [150, 174, 45, 81]],
-    [[480, 300, 164, 240], [414, 174, 45, 81]]
+  function photoPart(piece, image, sheet, crop) {
+    return { ...piece, image, sheet, crop, target: portraitBounds(crop, sheet), photoMatch: true };
+  }
+  const boySheet = [768, 768];
+  function boyAccessory(part, crop, bounds) {
+    return { ...part, image: assets + 'photo-face-stickers.webp', sheet: [1920, 900], crop,
+      target: portraitBounds(bounds, boySheet) };
+  }
+  const boyCrops = [
+    [196, 344, 369, 83], [192, 293, 378, 61], [320, 401, 129, 104],
+    [311, 497, 145, 82], [103, 410, 104, 152], [553, 408, 99, 155]
   ];
-  const photoFeatures = features.map((part, index) => photoSticker(part, ...photoGeometry[index]));
-  const photoStraight = photoSticker(straight, [960, 300, 407, 277], [171, 33, 268, 119]);
-  const photoWavy = photoSticker(wavy, [1440, 300, 434, 275], [166, 26, 277, 122]);
-  const photoGlasses = photoSticker(glasses, [0, 600, 469, 167], [191, 146, 227, 79]);
-  const photoHat = photoSticker(hat, [480, 600, 349, 238], [174, 4, 262, 128]);
+  const photoFeatures = features.map((piece, index) => photoPart(piece, boyRoom, boySheet, boyCrops[index]));
+  const photoStraight = photoPart(straight, boyRoom, boySheet, [113, 66, 527, 249]);
+  const photoWavy = photoPart(wavy, boyWavy, boySheet, [113, 66, 527, 249]);
+  const photoGlasses = boyAccessory(glasses, [0, 600, 469, 167], [190, 337, 391, 108]);
+  const photoHat = boyAccessory(hat, [480, 600, 349, 238], [119, 54, 530, 199]);
 
-  // The girl's stickers and portrait use the same placement coordinates.
+  // The girl's photo cards use the portrait itself, without replacing the face.
   function portraitSticker(image, sheet, id, label, crop, [x, y, w, h], positionCue, previewScale = 1) {
     return {
       id, label, crop, image: assets + image, sheet,
@@ -59,14 +63,13 @@
     };
   }
   const girlFeature = portraitSticker.bind(null, 'photo-girl-features.webp', [1774, 887]);
+  const girlCrops = [
+    [555, 465, 336, 62], [545, 407, 349, 53], [655, 529, 134, 101],
+    [627, 646, 199, 64], [447, 454, 90, 183], [908, 454, 89, 183]
+  ];
   const girlFeatures = [
-    { ...girlFeature('long-hair', '머리', [39, 10, 367, 444], [387, 118, 656, 791], '머리 위'), behind: true },
-    girlFeature('eyes', '눈', [453, 171, 428, 112], [555, 460, 327, 84], '눈 자리'),
-    girlFeature('brows', '눈썹', [887, 616, 448, 87], [553, 407, 332, 60], '눈 위'),
-    girlFeature('nose', '코', [966, 112, 286, 260], [656, 517, 124, 113], '얼굴 가운데'),
-    girlFeature('mouth', '입', [1353, 152, 400, 167], [620, 638, 194, 70], '코 아래'),
-    girlFeature('left-ear', '왼쪽 귀', [96, 477, 229, 385], [438, 464, 95, 176], '얼굴 왼쪽'),
-    girlFeature('right-ear', '오른쪽 귀', [547, 477, 241, 385], [905, 463, 94, 176], '얼굴 오른쪽')
+    { ...girlFeature('long-hair', '머리', [39, 10, 367, 444], [387, 118, 656, 791], '머리 위'), photoMatch: true },
+    ...features.map((piece, index) => photoPart(piece, girlRoom, [width, height], girlCrops[index]))
   ];
   const accessory = portraitSticker.bind(null, 'photo-girl-accessories.webp', [1536, 1024]);
   const girlAccessories = [
@@ -97,13 +100,14 @@
         pieces: [straight, ...features, glasses, hat] },
       { id: 'wavyHair', title: '물결 머리 얼굴', subtitle: '물결 머리에 안경과 모자를 씌워요.',
         pieces: [wavy, ...features, glasses, hat] },
-      { id: 'photoShortHair', title: '실물 사진 · 짧은 머리', subtitle: '사진 속 얼굴을 완성해요.', room: photoRoom,
+      { id: 'photoShortHair', title: '실물 사진 · 짧은 머리', subtitle: '사진 속 얼굴을 맞춰요.',
+        room: boyRoom, thumbnail: boyRoom, squarePortrait: true,
         pieces: [photoStraight, ...photoFeatures, photoGlasses, photoHat] },
-      { id: 'photoWavyHair', title: '실물 사진 · 물결 머리', subtitle: '물결 머리 사진으로 꾸며요.', room: photoRoom,
+      { id: 'photoWavyHair', title: '실물 사진 · 물결 머리', subtitle: '물결 머리 사진으로 꾸며요.',
+        room: boyRoom, squarePortrait: true, hairOverlay: boyWavy,
         pieces: [photoWavy, ...photoFeatures, photoGlasses, photoHat] },
       { id: 'photoGirl', title: '실물 여자아이', subtitle: '얼굴을 맞추고 장신구를 붙여요.',
-        room: girlBlank, thumbnail: girlRoom, pieces: [...girlFeatures, ...girlAccessories],
-        completedPortrait: { image: girlRoom, parts: girlFeatures.map(piece => piece.id) } }
+        room: girlRoom, thumbnail: girlRoom, pieces: [...girlFeatures, ...girlAccessories] }
     ],
     completeMessage: '얼굴 꾸미기를 완성했어요!'
   });
