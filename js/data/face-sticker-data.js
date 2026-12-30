@@ -60,13 +60,13 @@
   }
   const girlFeature = portraitSticker.bind(null, 'photo-girl-features.webp', [1774, 887]);
   const girlFeatures = [
+    { ...girlFeature('long-hair', '머리', [39, 10, 367, 444], [387, 118, 656, 791], '머리 위'), behind: true },
     girlFeature('eyes', '눈', [453, 171, 428, 112], [555, 460, 327, 84], '눈 자리'),
     girlFeature('brows', '눈썹', [887, 616, 448, 87], [553, 407, 332, 60], '눈 위'),
     girlFeature('nose', '코', [966, 112, 286, 260], [656, 517, 124, 113], '얼굴 가운데'),
     girlFeature('mouth', '입', [1353, 152, 400, 167], [620, 638, 194, 70], '코 아래'),
     girlFeature('left-ear', '왼쪽 귀', [96, 477, 229, 385], [438, 464, 95, 176], '얼굴 왼쪽'),
-    girlFeature('right-ear', '오른쪽 귀', [547, 477, 241, 385], [905, 463, 94, 176], '얼굴 오른쪽'),
-    { ...girlFeature('long-hair', '머리', [39, 10, 367, 444], [387, 118, 656, 791], '머리 위'), behind: true }
+    girlFeature('right-ear', '오른쪽 귀', [547, 477, 241, 385], [905, 463, 94, 176], '얼굴 오른쪽')
   ];
   const accessory = portraitSticker.bind(null, 'photo-girl-accessories.webp', [1536, 1024]);
   const girlAccessories = [
@@ -94,13 +94,13 @@
     ],
     chapters: [
       { id: 'shortHair', title: '짧은 머리 얼굴', subtitle: '짧은 머리에 안경과 모자를 씌워요.',
-        startingPiece: straight.id, pieces: [...features, straight, glasses, hat] },
+        pieces: [straight, ...features, glasses, hat] },
       { id: 'wavyHair', title: '물결 머리 얼굴', subtitle: '물결 머리에 안경과 모자를 씌워요.',
-        startingPiece: wavy.id, pieces: [...features, wavy, glasses, hat] },
+        pieces: [wavy, ...features, glasses, hat] },
       { id: 'photoShortHair', title: '실물 사진 · 짧은 머리', subtitle: '사진 속 얼굴을 완성해요.', room: photoRoom,
-        startingPiece: photoStraight.id, pieces: [...photoFeatures, photoStraight, photoGlasses, photoHat] },
+        pieces: [photoStraight, ...photoFeatures, photoGlasses, photoHat] },
       { id: 'photoWavyHair', title: '실물 사진 · 물결 머리', subtitle: '물결 머리 사진으로 꾸며요.', room: photoRoom,
-        startingPiece: photoWavy.id, pieces: [...photoFeatures, photoWavy, photoGlasses, photoHat] },
+        pieces: [photoWavy, ...photoFeatures, photoGlasses, photoHat] },
       { id: 'photoGirl', title: '실물 여자아이', subtitle: '얼굴을 맞추고 장신구를 붙여요.',
         room: girlBlank, thumbnail: girlRoom, pieces: [...girlFeatures, ...girlAccessories],
         completedPortrait: { image: girlRoom, parts: girlFeatures.map(piece => piece.id) } }

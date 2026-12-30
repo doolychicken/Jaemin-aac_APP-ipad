@@ -340,51 +340,29 @@
       options.append(sound, hint, el('p', 'sb-note', note));
       root.append(options);
     }
-    function chapterProgress(item) {
-      const state = stateFor(item.id);
-      const total = item.pieces.length - Number(!!item.startingPiece);
-      const count = state.placed.filter(id => id !== item.startingPiece).length;
-      return { total, count };
-    }
-    function faceMenu(group) {
+    function faceMenu() {
       root.classList.add('sb-root--face-menu');
-      root.append(el('h2', 'sb-face-menu-title', group ? '머리 모양을 골라요' : '얼굴을 골라요'));
-      const list = el('div', 'sb-face-options' + (group ? ' sb-face-options--hair' : ''));
-      if (group) {
-        group.chapters.map(chapterById).forEach(item => {
-          const hair = item.pieces.find(piece => piece.id === item.startingPiece);
-          const choice = button('', () => {
-            say(hair.label);
-            go(navKey + '_' + item.id, item.title);
-          }, 'sb-face-option');
-          choice.dataset.chapter = item.id;
-          const art = el('span', 'sb-face-hair-art');
-          art.append(sprite({ ...hair, fit: false }));
-          choice.append(art, el('strong', '', hair.label));
-          const { count, total } = chapterProgress(item);
-          if (count) choice.append(el('small', '', count === total ? '완성했어요' : `${count} / ${total}개 · 이어서 하기`));
-          list.append(choice);
-        });
-      } else {
-        catalog.chapterMenus.forEach(item => {
-          const sample = chapterById(item.chapters[0]);
-          const choice = button('', () => {
-            say(item.title);
-            go(navKey + '_' + item.id, item.title);
-          }, 'sb-face-option');
-          choice.dataset.faceMenu = item.id;
-          const art = coverPhoto({ ...catalog, cover: sample.thumbnail || sample.room || catalog.room, sceneCrop: frame });
-          if (sample.startingPiece) {
-            const picture = art.querySelector('.sb-scene');
-            const hairIndex = sample.pieces.findIndex(piece => piece.id === sample.startingPiece);
-            sample.pieces.slice(0, hairIndex + 1).forEach(piece => placedSprite(piece, picture));
-          }
-          choice.append(art, el('strong', '', item.title));
-          list.append(choice);
-        });
-      }
+      root.append(el('h2', 'sb-face-menu-title', '얼굴을 골라요'));
+      const list = el('div', 'sb-face-options');
+      catalog.chapterMenus.forEach(item => {
+        const sample = chapterById(item.chapters[0]);
+        const choice = button('', () => {
+          say(item.title);
+          go(navKey + '_' + item.id, item.title);
+        }, 'sb-face-option');
+        choice.dataset.faceMenu = item.id;
+        const art = coverPhoto({ ...catalog, cover: sample.thumbnail || sample.room || catalog.room, sceneCrop: frame });
+        if (!sample.thumbnail) {
+          const picture = art.querySelector('.sb-scene');
+          const pieces = el('div', 'sb-piece-layer');
+          picture.append(pieces);
+          sample.pieces.filter(piece => piece.id !== 'glasses' && piece.id !== 'hat').forEach(piece => placedSprite(piece, pieces));
+        }
+        choice.append(art, el('strong', '', item.title));
+        list.append(choice);
+      });
       root.append(list);
-      if (!group) bookOptions();
+      bookOptions();
     }
     // Keep photos and placed stickers in their original room coordinates. Only the
     // outside frame clips the room, so the same crop works at every screen size.
@@ -508,10 +486,11 @@
       }
       return layer;
     }
-    function attachDrag(card, stage, target, piece, accept, select) {
+    function attachDrag(card, stage, target, piece, accept, select, prepare) {
       card.addEventListener('pointerdown', event => {
         if (!ready || dragCancel || event.button !== 0 || event.isPrimary === false) return;
         event.preventDefault();
+        prepare?.();
         const id = event.pointerId, x0 = event.clientX, y0 = event.clientY;
         const guide = target.querySelector('.sb-guide');
         const compartment = piece.storageZone && stage.querySelector(`.sb-storage-area[data-zone="${piece.storageZone}"]`);
@@ -573,27 +552,20 @@
         try { card.setPointerCapture(id); } catch (_) { /* Document listeners also cover older WebKit. */ }
       });
     }
-    function play() {
-      const state = stateFor(chapter.id);
-      const starter = chapter.startingPiece;
-      if (starter) {
-        if (state.placed[0] !== starter) {
-          state.placed = [starter, ...state.placed.filter(id => id !== starter)];
-          save();
-        }
-        if (chapter.pieces[state.cursor]?.id === starter) {
-          state.cursor = nextUnplaced(chapter, state);
-          save();
-        }
-      }
-      const { count, total } = chapterProgress(chapter);
+    function play(group, currentChapter) {
+      const state = group ? { placed: [], cursor: 0 } : stateFor(chapter.id);
+      const count = state.placed.length;
+      const total = chapter.pieces.length;
       const piece = chapter.pieces[state.cursor];
+      let targetPiece = piece;
+      const previews = [];
       const done = !piece;
       const matched = !!piece && state.placed.includes(piece.id);
       root.classList.add('sb-root--play');
+      root.classList.toggle('sb-root--hair-choice', !!group);
       root.dataset.book = catalog.id;
       const toolbar = el('div', 'sb-toolbar');
-      toolbar.append(button('목록', menu), el('strong', 'sb-chapter-title', chapter.title));
+      toolbar.append(button('목록', menu), el('strong', 'sb-chapter-title', group?.title || chapter.title));
       const progress = el('div', 'sb-progress');
       const progressText = el('span', '', `${count} / ${total}`);
       progress.append(progressText);
@@ -627,10 +599,11 @@
         if (last) { state.cursor = nextUnplaced(chapter, state); save(); render({ chapter: chapter.id }); }
       });
       undo.disabled = !count;
-      footer.append(undo, button('쉬어요', () => dialog('잠깐 쉬어요', '붙인 스티커는 그대로 있어요. 준비되면 이어서 해요.')),
-        button('처음부터', () => dialog('이 활동을 다시 할까요?', '이 활동에서 붙인 스티커만 지워져요.', '처음부터', () => {
-          saved.progress[chapter.id] = { placed: starter ? [starter] : [], cursor: 0 }; save(); render({ chapter: chapter.id });
-        })));
+      if (!group) footer.append(undo);
+      footer.append(button('쉬어요', () => dialog('잠깐 쉬어요', '붙인 스티커는 그대로 있어요. 준비되면 이어서 해요.')));
+      if (!group) footer.append(button('처음부터', () => dialog('이 활동을 다시 할까요?', '이 활동에서 붙인 스티커만 지워져요.', '처음부터', () => {
+        saved.progress[chapter.id] = { placed: [], cursor: 0 }; save(); render({ chapter: chapter.id });
+      })));
       if (controls) toolbar.append(footer);
       else root.append(footer);
       if (done) {
@@ -648,58 +621,89 @@
           state.cursor = next; save(); render({ chapter: chapter.id });
         }, 'sb-button sb-primary sb-next'));
       } else {
-        tray.append(el('span', 'sb-kicker', piece.positionCue || '이번 스티커'), el('h2', 'sb-piece-label', piece.label));
-        const card = button('', event => {
-          if (event.detail !== 0 || !ready) return;
-          select();
-          target.focus({ preventScroll: true });
-        }, 'sb-card');
-        card.dataset.piece = piece.id;
-        card.setAttribute('aria-label', `${piece.label} 스티커, 누르거나 끌어서 붙이기`);
-        card.setAttribute('aria-pressed', 'false');
-        card.disabled = true;
-        const closeUp = ['remote', 'acremote', 'paddle', 'ladle', 'scarf', 'winter-scarf'].includes(piece.id);
-        if (closeUp) card.classList.add('sb-card--close-up');
-        card.append(sprite(closeUp ? { ...piece, fit: false } : piece));
-        const applianceId = { remote: 'tv', acremote: 'aircon' }[piece.id];
-        if (catalog.id === 'living' && applianceId) {
-          const appliance = catalog.chapters.flatMap(group => group.pieces).find(item => item.id === applianceId);
-          if (appliance) card.append(sprite(appliance, 'sb-card-context'));
-        }
-        tray.append(card);
-        tray.append(button('이름 듣기', () => say(piece.label), 'sb-button sb-listen'));
+        const options = group ? group.chapters.map(id => {
+          const option = chapterById(id);
+          return { chapter: option, piece: option.pieces[0] };
+        }) : [{ chapter, piece }];
+        let active = options[0];
+        const cards = [];
+        const cardArea = group ? el('div', 'sb-card-options') : tray;
+        tray.append(el('span', 'sb-kicker', piece.positionCue || '이번 스티커'),
+          el('h2', 'sb-piece-label', group ? '머리 모양을 골라요' : piece.label));
         const target = button('', () => { if (armed && ready) accept(); }, 'sb-target');
-        target.setAttribute('aria-label', [piece.label, piece.positionCue, '붙일 자리'].filter(Boolean).join(' '));
-        target.append(sprite(piece, 'sb-guide'), el('span', 'sb-target-tag', piece.positionCue || '여기에'));
+        target.setAttribute('aria-label', [group ? '머리' : piece.label, piece.positionCue, '붙일 자리'].filter(Boolean).join(' '));
+        target.append(sprite(targetPiece, 'sb-guide'), el('span', 'sb-target-tag', piece.positionCue || '여기에'));
         if (saved.hints) target.classList.add('sb-show-hint');
-        function select() {
+        function activate(option) {
+          if (active === option) return;
+          active = option;
+          targetPiece = option.piece;
+          target.querySelector('.sb-guide').replaceWith(sprite(targetPiece, 'sb-guide'));
+          target.classList.remove('sb-tap-ready');
+          armed = false;
+          cards.forEach(card => card.setAttribute('aria-pressed', 'false'));
+          resize();
+        }
+        function select(option, card) {
+          activate(option);
           armed = true;
           card.setAttribute('aria-pressed', 'true');
           target.classList.add('sb-show-hint', 'sb-tap-ready');
           notice('불이 켜진 자리를 눌러요.');
-          say(piece.label);
+          say(option.piece.label);
         }
+        for (const option of options) {
+          const item = option.piece;
+          const card = button('', event => {
+            if (event.detail !== 0 || !ready) return;
+            select(option, card);
+            target.focus({ preventScroll: true });
+          }, 'sb-card');
+          card.dataset.piece = item.id;
+          card.setAttribute('aria-label', `${item.label} 스티커, 누르거나 끌어서 붙이기`);
+          card.setAttribute('aria-pressed', 'false');
+          card.disabled = true;
+          const closeUp = ['remote', 'acremote', 'paddle', 'ladle', 'scarf', 'winter-scarf'].includes(item.id);
+          if (closeUp) card.classList.add('sb-card--close-up');
+          const preview = sprite(closeUp ? { ...item, fit: false } : item);
+          card.append(preview);
+          if (matchPlacementPreview) previews.push({ item, preview });
+          if (group) card.append(el('span', 'sb-hair-label', item.label));
+          const applianceId = { remote: 'tv', acremote: 'aircon' }[item.id];
+          if (catalog.id === 'living' && applianceId) {
+            const appliance = catalog.chapters.flatMap(chapter => chapter.pieces).find(piece => piece.id === applianceId);
+            if (appliance) card.append(sprite(appliance, 'sb-card-context'));
+          }
+          cardArea.append(card);
+          cards.push(card);
+          attachDrag(card, stage, target, item, accept, () => select(option, card), group ? () => activate(option) : undefined);
+        }
+        if (group) tray.append(cardArea);
+        tray.append(button('이름 듣기', () => say(group && !armed ? '머리' : active.piece.label), 'sb-button sb-listen'));
         stage.append(target);
         tray.append(button('자리 보기', () => { target.classList.add('sb-show-hint'); notice('표시된 자리에 붙여요.'); }));
         let accepted = false;
         const localEpoch = epoch;
         function accept() {
           if (accepted || epoch !== localEpoch || !ready || root.querySelector('.sb-modal')) return;
-          accepted = true; state.placed.push(piece.id); save();
+          accepted = true;
+          const progress = group ? stateFor(active.chapter.id) : state;
+          if (!progress.placed.includes(active.piece.id)) progress.placed.push(active.piece.id);
+          if (group) progress.cursor = 0;
+          save();
           if (saved.sound) {
-            if (speakPartOnPlacement) say(piece.label);
+            if (speakPartOnPlacement) say(active.piece.label);
             else {
               playPuzzleSound('success');
               say('잘했어요');
             }
           }
-          render({ chapter: chapter.id });
+          if (group && active.chapter.id !== currentChapter) go(navKey + '_' + active.chapter.id, active.chapter.title);
+          else render({ chapter: active.chapter.id });
           root.querySelector('.sb-next')?.focus({ preventScroll: true });
         }
-        attachDrag(card, stage, target, piece, accept, select);
       }
       if (controls) tray.prepend(status);
-      const preview = matchPlacementPreview ? tray.querySelector('.sb-card .sb-sprite') : null;
       const resize = () => {
         const rect = canvasWrap.getBoundingClientRect();
         const [left, top, frameWidth, frameHeight] = frame;
@@ -716,15 +720,16 @@
         scene.style.transform = `scaleY(${verticalScale})`;
         const target = stage.querySelector('.sb-target');
         if (target) {
-          const [x, y, w, h] = displayBounds(piece);
+          const [x, y, w, h] = displayBounds(targetPiece);
           const bounds = [(x * catalog.width - left) / frameWidth, (y * catalog.height - top) / frameHeight,
             w * catalog.width / frameWidth, h * catalog.height / frameHeight];
           sizeDropTarget(target, bounds, width, height, verticalScale);
-          if (preview) {
-            const artWidth = bounds[2] * width;
-            const artHeight = bounds[3] * height;
+          for (const { item, preview } of previews) {
+            const [, , pieceWidth, pieceHeight] = displayBounds(item);
+            const artWidth = pieceWidth * catalog.width / frameWidth * width;
+            const artHeight = pieceHeight * catalog.height / frameHeight * height;
             preview.style.aspectRatio = `${artWidth} / ${artHeight}`;
-            preview.style.width = `min(${artWidth * (piece.previewScale ?? 1)}px, 100cqw, ${100 * artWidth / artHeight}cqh)`;
+            preview.style.width = `min(${artWidth * (item.previewScale ?? 1)}px, 100cqw, ${100 * artWidth / artHeight}cqh)`;
           }
         }
       };
@@ -744,19 +749,27 @@
       Promise.all([...urls].map(loadImage)).then(() => {
         if (epoch !== localEpoch) return;
         loading.remove(); ready = true;
-        const card = root.querySelector('.sb-card'); if (card) card.disabled = false;
+        root.querySelectorAll('.sb-card').forEach(card => { card.disabled = false; });
       }).catch(() => {
         if (epoch !== localEpoch) return;
-        loading.replaceChildren(el('p', '', '사진을 불러오지 못했어요.'), button('다시 불러오기', () => render({ chapter: chapter.id })));
+        loading.replaceChildren(el('p', '', '사진을 불러오지 못했어요.'), button('다시 불러오기', () =>
+          render(group ? { chapter: currentChapter, chapterMenu: group.id } : { chapter: chapter.id })));
         notice('처음에는 인터넷에 연결해 사진 저장을 마쳐 주세요.');
       });
     }
     function render(screen) {
       mount();
       chapter = chapterById(screen.chapter);
-      if (chapter) play();
+      const group = catalog.chapterMenus?.find(item => item.chapters.length > 1 &&
+        (item.id === screen.chapterMenu || item.chapters.includes(screen.chapter)));
+      const state = group && chapter && stateFor(chapter.id);
+      const chooseHair = group && (!state || (state.cursor === 0 && !state.placed.includes(chapter.pieces[0].id)));
+      if (chooseHair) {
+        chapter ||= chapterById(group.chapters[0]);
+        play(group, screen.chapter);
+      } else if (chapter) play();
       else if (screen.bookShelf) library();
-      else if (catalog.chapterMenus) faceMenu(catalog.chapterMenus.find(item => item.id === screen.chapterMenu));
+      else if (catalog.chapterMenus) faceMenu();
       else bookHome();
     }
     return { render, clear };
